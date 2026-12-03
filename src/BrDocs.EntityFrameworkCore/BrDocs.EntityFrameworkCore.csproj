@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>BrDocs.EntityFrameworkCore</PackageId>
+    <Title>BrDocs.EntityFrameworkCore — EF Core value converters for Brazilian documents</Title>
+    <Description>
+      Entity Framework Core ValueConverter&lt;T, string&gt; implementations and a pre-convention
+      (AddBrDocsConventions) that store the BrDocs value objects (CPF, CNPJ, CEP, ...) as their
+      digits-only text. EF Core 8 on net8.0, EF Core 10 on net10.0.
+    </Description>
+    <PackageTags>brazil;cpf;cnpj;cep;efcore;entityframeworkcore;valueconverter;brdocs</PackageTags>
+    <IsPackable>true</IsPackable>
+    <!--
+      EF Core itself is neither trimming- nor Native-AOT-safe (it builds models through reflection),
+      so this package does not claim either; see ReviewFixTests for the exemption.
+    -->
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BrDocs\BrDocs.csproj" />
+  </ItemGroup>
+
+</Project>

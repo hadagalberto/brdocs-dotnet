@@ -17,10 +17,24 @@ public sealed class ReviewFixTests
         foreach (string project in Directory.GetFiles(Path.Combine(RepoRoot, "src"), "*.csproj", SearchOption.AllDirectories))
         {
             string xml = File.ReadAllText(project);
+            if (s_notAotCompatible.Contains(Path.GetFileNameWithoutExtension(project)))
+            {
+                // Must say so explicitly rather than silently omitting the opt-in.
+                Assert.Contains("<IsAotCompatible>false</IsAotCompatible>", xml);
+                Assert.Contains("<IsTrimmable>false</IsTrimmable>", xml);
+                continue;
+            }
             Assert.Contains("<IsAotCompatible>true</IsAotCompatible>", xml);
             Assert.Contains("<IsTrimmable>true</IsTrimmable>", xml);
         }
     }
+
+    // EF Core builds its model through reflection and is not trimming/Native AOT safe, so the
+    // EF Core integration cannot claim either; its README says so. This is the only exemption.
+    private static readonly HashSet<string> s_notAotCompatible = new(StringComparer.Ordinal)
+    {
+        "BrDocs.EntityFrameworkCore",
+    };
 
     [Fact]
     public void Readmes_Describe_The_Arrecadacao_Layout_Correctly()
