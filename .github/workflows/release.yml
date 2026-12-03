@@ -1,0 +1,49 @@
+name: Release
+
+# Packs and publishes the five packages to NuGet. It runs ONLY when a maintainer pushes a
+# version tag (v*); ordinary pushes and pull requests never publish anything. The NuGet API key is
+# read from the NUGET_API_KEY repository secret.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET (8.0 + 10.0)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
+        run: |
+          dotnet build --configuration Release -warnaserror -p:Version=${{ steps.version.outputs.version }}
+          dotnet test --no-build --configuration Release
+
+      - name: Pack
+        run: |
+          for project in BrDocs BrDocs.DataAnnotations BrDocs.FluentValidation BrDocs.Json BrDocs.QrCode; do
+            dotnet pack "src/$project/$project.csproj" --no-build --configuration Release \
+              -p:Version=${{ steps.version.outputs.version }} --output ./artifacts
+          done
+
+      - name: Push to NuGet
+        run: dotnet nuget push "./artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

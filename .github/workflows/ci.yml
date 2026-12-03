@@ -40,9 +40,7 @@ jobs:
       - name: Build (warnings as errors)
         run: dotnet build --no-restore --configuration Release -warnaserror
 
-      - name: Test (net8.0 + net10.0)
-        run: dotnet test --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
-
+      # Packing before testing lets PackagingTests inspect the real nupkgs (BRDOCS_PACKAGES_DIR).
       - name: Pack
         run: |
           dotnet pack src/BrDocs/BrDocs.csproj --no-build --configuration Release --output ./artifacts
@@ -50,6 +48,11 @@ jobs:
           dotnet pack src/BrDocs.FluentValidation/BrDocs.FluentValidation.csproj --no-build --configuration Release --output ./artifacts
           dotnet pack src/BrDocs.Json/BrDocs.Json.csproj --no-build --configuration Release --output ./artifacts
           dotnet pack src/BrDocs.QrCode/BrDocs.QrCode.csproj --no-build --configuration Release --output ./artifacts
+
+      - name: Test (net8.0 + net10.0)
+        run: dotnet test --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+        env:
+          BRDOCS_PACKAGES_DIR: ${{ github.workspace }}/artifacts
 
       - name: Upload package artifacts
         if: matrix.os == 'ubuntu-latest'

@@ -35,6 +35,18 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Validates the package shape on pack. Add PackageValidationBaselineVersion once 0.1.0 is on NuGet. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- Each satellite package ships its own short README; the core package ships the repository README. -->
+    <BrDocsPackageReadme Condition="Exists('$(MSBuildProjectDirectory)/README.md')">$(MSBuildProjectDirectory)/README.md</BrDocsPackageReadme>
+    <BrDocsPackageReadme Condition="'$(BrDocsPackageReadme)' == ''">$(MSBuildThisFileDirectory)README.md</BrDocsPackageReadme>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(BrDocsPackageReadme)" Pack="true" PackagePath="/README.md" Visible="false" />
+  </ItemGroup>
 
 </Project>
