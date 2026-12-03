@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO.Compression;
 using System.Xml.Linq;
 using Xunit;
@@ -56,7 +55,8 @@ public sealed class PackagingTests
         using Mutex mutex = new(initiallyOwned: false, "BrDocsReadmeTests.PackAll");
         try
         {
-            mutex.WaitOne();
+            // Bounded: a stuck packer in the other process must fail this test, not hang it.
+            Assert.True(mutex.WaitOne(TimeSpan.FromMinutes(20)), "timed out waiting for the other test process to finish packing");
         }
         catch (AbandonedMutexException)
         {
@@ -78,21 +78,16 @@ public sealed class PackagingTests
         string output = Path.Combine(Path.GetTempPath(), "brdocs-pack-" + Guid.NewGuid().ToString("N"));
         foreach (string id in s_packages)
         {
-            ProcessStartInfo start = new("dotnet")
+            // ChildProcess never waits for the end of the output streams and turns off MSBuild
+            // node reuse, the MSBuild server and the compiler server, which used to keep the pipe
+            // open and hang the suite (2026-12 review follow-up).
+            ChildProcess.Result result = ChildProcess.Run(
+                ChildProcess.DotnetStartInfo(new[] { "pack", Path.Combine(root, "src", id, id + ".csproj"), "-c", "Release", "-o", output, "--nologo" }),
+                TimeSpan.FromMinutes(5));
+            if (result.TimedOut || result.ExitCode != 0)
             {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-            };
-            foreach (string argument in new[] { "pack", Path.Combine(root, "src", id, id + ".csproj"), "-c", "Release", "-o", output, "--nologo" })
-            {
-                start.ArgumentList.Add(argument);
+                Assert.Fail($"dotnet pack {id} {(result.TimedOut ? "timed out" : "failed with exit code " + result.ExitCode)}:{Environment.NewLine}{result.Output}");
             }
-            using Process process = Process.Start(start)!;
-            Task<string> stdout = process.StandardOutput.ReadToEndAsync();
-            Task<string> stderr = process.StandardError.ReadToEndAsync();
-            Assert.True(process.WaitForExit(TimeSpan.FromMinutes(5)), "dotnet pack timed out");
-            Assert.True(process.ExitCode == 0, $"dotnet pack {id} failed: {stdout.Result}{stderr.Result}");
         }
         return output;
     }
