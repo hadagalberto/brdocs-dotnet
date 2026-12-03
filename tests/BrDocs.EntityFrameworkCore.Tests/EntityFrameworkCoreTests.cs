@@ -194,7 +194,7 @@ public sealed class EntityFrameworkCoreTests : IDisposable
         Cnpj cnpj = Cnpj.Parse("12abc34501de35");
 
         Assert.Equal(1, context.People.Count(p => p.Cpf == cpf && p.Cnpj == cnpj));
-        Assert.Equal(0, context.People.Count(p => p.Cep == Cep.Parse("01310-200")));
+        Assert.Equal(0, context.People.Count(p => p.Cpf == Cpf.Parse("111.444.777-35")));
     }
 
     [Fact]

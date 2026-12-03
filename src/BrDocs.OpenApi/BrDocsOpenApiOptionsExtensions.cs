@@ -23,6 +23,10 @@ public static class BrDocsOpenApiOptionsExtensions
     /// The pattern accepts the formatted form (the example) and the digits-only form. It checks
     /// the shape only; check digits are validated by the BrDocs parsers.
     /// </para>
+    /// <para>
+    /// <see cref="InscricaoEstadual"/> (serialized as an object with its UF) and
+    /// <see cref="PixPayload"/> keep the generator's default schema.
+    /// </para>
     /// </remarks>
     /// <param name="options">The options passed to <c>AddOpenApi</c>.</param>
     /// <returns>The same <paramref name="options"/>, for chaining.</returns>

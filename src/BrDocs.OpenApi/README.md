@@ -24,4 +24,8 @@ form (the example) and the digits-only form; it checks the shape only, the check
 validated by the BrDocs parsers. Register the `BrDocs.Json` converters as well so the documented
 string is what the API actually reads and writes. Targets `net10.0` only.
 
+Not covered: `InscricaoEstadual`, whose JSON converter writes an object with the UF
+(`{"uf":"SP","numero":"110.042.490.114"}`), and `PixPayload` (a class, written as the BR Code
+string), which keep the generator's default schema.
+
 Documentation: <https://github.com/hadagalberto/brdocs-dotnet#readme>. License: MIT.
