@@ -86,10 +86,12 @@ public sealed class ExecutableReadmeTests
             .AddReferences(
                 typeof(BrDocs.Cpf).Assembly,
                 typeof(BrDocs.DataAnnotations.CpfAttribute).Assembly,
+                typeof(BrDocs.EntityFrameworkCore.CpfValueConverter).Assembly,
                 typeof(BrDocs.FluentValidation.BrDocsRuleExtensions).Assembly,
                 typeof(BrDocs.Json.BrDocsJsonOptions).Assembly,
                 typeof(BrDocs.QrCode.QrCode).Assembly,
                 typeof(FluentValidation.AbstractValidator<>).Assembly,
+                typeof(Microsoft.EntityFrameworkCore.DbContext).Assembly,
                 typeof(System.ComponentModel.DataAnnotations.Validator).Assembly,
                 typeof(System.Text.Json.JsonSerializer).Assembly)
             .AddImports("System", "System.Collections.Generic", "System.Linq");

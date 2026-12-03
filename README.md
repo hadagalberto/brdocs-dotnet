@@ -24,6 +24,8 @@ dotnet pack src/BrDocs.DataAnnotations/BrDocs.DataAnnotations.csproj -c Release 
 dotnet pack src/BrDocs.FluentValidation/BrDocs.FluentValidation.csproj -c Release -o ./artifacts
 dotnet pack src/BrDocs.Json/BrDocs.Json.csproj -c Release -o ./artifacts
 dotnet pack src/BrDocs.QrCode/BrDocs.QrCode.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.EntityFrameworkCore/BrDocs.EntityFrameworkCore.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.OpenApi/BrDocs.OpenApi.csproj -c Release -o ./artifacts
 ```
 
 Then, in your project, add `./artifacts` as a package source (for example
@@ -37,11 +39,13 @@ packages you need — or reference the `src/*` projects directly with `<ProjectR
 | `BrDocs.FluentValidation` | `MustBeCpf()`, `MustBeCnpj()`, ... |
 | `BrDocs.Json` | System.Text.Json converters |
 | `BrDocs.QrCode` | ISO/IEC 18004 QR Code + Pix SVG |
+| `BrDocs.EntityFrameworkCore` | EF Core value converters + `AddBrDocsConventions()` |
+| `BrDocs.OpenApi` | OpenAPI string schemas (`AddBrDocsSchemas()`, `net10.0` only) |
 
 Once the packages are published, `dotnet add package BrDocs` (and the satellite package names
 above) will be the way to install them.
 
-Targets `net8.0` and `net10.0`.
+Targets `net8.0` and `net10.0` (`BrDocs.OpenApi`: `net10.0` only).
 
 ## Supported documents
 
@@ -445,6 +449,52 @@ Console.WriteLine(back == cpf); // True
 
 Converters exist for every value object, for `Boleto`, `Arrecadacao` and for `PixPayload`.
 
+### Entity Framework Core
+
+`AddBrDocsConventions()` maps every `Cpf`, `Cnpj`, `Cep`, `Pis`, `TituloEleitor`, `Cnh`, `Renavam`,
+`Placa`, `TelefoneBr`, `Boleto`, `Arrecadacao`, `ChaveAcesso` and `Cns` property — nullable ones
+included — to a non-Unicode text column with the digits-only form (`ToString("N")`; boletos and
+arrecadação codes keep the 44-digit código de barras) and a per-document maximum length. The
+`ValueConverter<T, string>` classes (`CpfValueConverter`, ...) are public for `HasConversion<T>()`.
+`InscricaoEstadual` is not mapped, because a single column cannot carry its UF. EF Core 8 on
+`net8.0`, EF Core 10 on `net10.0`; unlike the rest of BrDocs this package is not trimming/AOT
+compatible, because EF Core is not.
+
+```csharp
+using BrDocs;
+using BrDocs.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+public sealed class Supplier
+{
+    public int Id { get; set; }
+    public Cnpj Cnpj { get; set; }          // column: "12ABC34501DE35"
+    public TelefoneBr? Phone { get; set; }  // column: NULL or "11912345678"
+}
+
+public sealed class SuppliersContext : DbContext
+{
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        => configurationBuilder.AddBrDocsConventions();
+}
+
+var cnpjConverter = new CnpjValueConverter();
+Console.WriteLine(cnpjConverter.ConvertToProvider(Cnpj.Parse("12.ABC.345/01DE-35"))); // 12ABC34501DE35
+Console.WriteLine(cnpjConverter.ConvertFromProvider("12ABC34501DE35"));               // 12.ABC.345/01DE-35
+```
+
+### OpenAPI (.NET 10)
+
+ASP.NET Core's OpenAPI generator reflects over the structs, so without help a `Cpf` is documented
+as `{"type": "object", "properties": {"fiscalRegion": ...}}` (and as an untyped `{}` once the JSON
+converters are registered). With `builder.Services.AddOpenApi(options => options.AddBrDocsSchemas())`
+from `BrDocs.OpenApi`, every value object becomes the string the converters read and write:
+`{"type": "string", "pattern": "^(\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}|\\d{11})$", "example": "529.982.247-25"}`.
+The pattern accepts the formatted and the digits-only forms; check digits are still validated by
+the parsers. See [src/BrDocs.OpenApi/README.md](src/BrDocs.OpenApi/README.md) and the sample API.
+
 ## Performance
 
 `benchmarks/BrDocs.Benchmarks` contains BenchmarkDotNet classes with `[MemoryDiagnoser]` for every
@@ -458,7 +508,8 @@ dotnet run -c Release --project benchmarks/BrDocs.Benchmarks -- --filter "*"
 ## Sample API
 
 `samples/BrDocs.Samples.Api` is a minimal API using DataAnnotations, FluentValidation, JSON
-converters and Pix QR generation. Run it with
+converters and Pix QR generation; on `net10.0` it also serves its OpenAPI document at
+`GET /openapi/v1.json` (with `BrDocs.OpenApi`). Run it with
 
 ```shell
 dotnet run --project samples/BrDocs.Samples.Api -f net10.0

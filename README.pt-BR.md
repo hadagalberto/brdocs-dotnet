@@ -25,6 +25,8 @@ dotnet pack src/BrDocs.DataAnnotations/BrDocs.DataAnnotations.csproj -c Release 
 dotnet pack src/BrDocs.FluentValidation/BrDocs.FluentValidation.csproj -c Release -o ./artifacts
 dotnet pack src/BrDocs.Json/BrDocs.Json.csproj -c Release -o ./artifacts
 dotnet pack src/BrDocs.QrCode/BrDocs.QrCode.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.EntityFrameworkCore/BrDocs.EntityFrameworkCore.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.OpenApi/BrDocs.OpenApi.csproj -c Release -o ./artifacts
 ```
 
 Depois, no seu projeto, adicione `./artifacts` como fonte de pacotes (por exemplo
@@ -38,11 +40,13 @@ pacotes necessários — ou referencie os projetos `src/*` diretamente com `<Pro
 | `BrDocs.FluentValidation` | `MustBeCpf()`, `MustBeCnpj()`, ... |
 | `BrDocs.Json` | conversores System.Text.Json |
 | `BrDocs.QrCode` | QR Code ISO/IEC 18004 + SVG do Pix |
+| `BrDocs.EntityFrameworkCore` | value converters do EF Core + `AddBrDocsConventions()` |
+| `BrDocs.OpenApi` | schemas OpenAPI como string (`AddBrDocsSchemas()`, só `net10.0`) |
 
 Quando os pacotes forem publicados, `dotnet add package BrDocs` (e os nomes dos pacotes satélites
 acima) passará a ser a forma de instalação.
 
-Alvos: `net8.0` e `net10.0`.
+Alvos: `net8.0` e `net10.0` (`BrDocs.OpenApi`: só `net10.0`).
 
 ## Documentos suportados
 
@@ -447,6 +451,52 @@ Console.WriteLine(back == cpf); // True
 
 Existem conversores para todos os value objects, `Boleto`, `Arrecadacao` e `PixPayload`.
 
+### Entity Framework Core
+
+`AddBrDocsConventions()` mapeia toda propriedade `Cpf`, `Cnpj`, `Cep`, `Pis`, `TituloEleitor`, `Cnh`,
+`Renavam`, `Placa`, `TelefoneBr`, `Boleto`, `Arrecadacao`, `ChaveAcesso` e `Cns` — inclusive as
+anuláveis — para uma coluna de texto não Unicode com a forma só com dígitos (`ToString("N")`; boletos
+e códigos de arrecadação guardam o código de barras de 44 dígitos) e um tamanho máximo por
+documento. As classes `ValueConverter<T, string>` (`CpfValueConverter`, ...) são públicas para uso
+com `HasConversion<T>()`. `InscricaoEstadual` não é mapeada, porque uma única coluna não guarda a
+UF. EF Core 8 no `net8.0`, EF Core 10 no `net10.0`; ao contrário do restante do BrDocs, este pacote
+não é compatível com trimming/AOT, porque o EF Core não é.
+
+```csharp
+using BrDocs;
+using BrDocs.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+public sealed class Supplier
+{
+    public int Id { get; set; }
+    public Cnpj Cnpj { get; set; }          // coluna: "12ABC34501DE35"
+    public TelefoneBr? Phone { get; set; }  // coluna: NULL ou "11912345678"
+}
+
+public sealed class SuppliersContext : DbContext
+{
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        => configurationBuilder.AddBrDocsConventions();
+}
+
+var cnpjConverter = new CnpjValueConverter();
+Console.WriteLine(cnpjConverter.ConvertToProvider(Cnpj.Parse("12.ABC.345/01DE-35"))); // 12ABC34501DE35
+Console.WriteLine(cnpjConverter.ConvertFromProvider("12ABC34501DE35"));               // 12.ABC.345/01DE-35
+```
+
+### OpenAPI (.NET 10)
+
+O gerador OpenAPI do ASP.NET Core inspeciona as structs por reflexão; sem ajuda, um `Cpf` é
+documentado como `{"type": "object", "properties": {"fiscalRegion": ...}}` (e como um `{}` sem tipo
+quando os conversores JSON estão registrados). Com `builder.Services.AddOpenApi(options => options.AddBrDocsSchemas())`
+do `BrDocs.OpenApi`, todo value object vira a string que os conversores leem e escrevem:
+`{"type": "string", "pattern": "^(\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}|\\d{11})$", "example": "529.982.247-25"}`.
+O padrão aceita a forma formatada e a só com dígitos; os dígitos verificadores continuam sendo
+validados pelos parsers. Veja [src/BrDocs.OpenApi/README.md](src/BrDocs.OpenApi/README.md) e a API de exemplo.
+
 ## Performance
 
 `benchmarks/BrDocs.Benchmarks` contém classes BenchmarkDotNet com `[MemoryDiagnoser]` para todas
@@ -460,7 +510,8 @@ dotnet run -c Release --project benchmarks/BrDocs.Benchmarks -- --filter "*"
 ## API de exemplo
 
 `samples/BrDocs.Samples.Api` é uma minimal API que usa DataAnnotations, FluentValidation,
-conversores JSON e geração de QR do Pix. Execute com
+conversores JSON e geração de QR do Pix; no `net10.0` ela também publica o documento OpenAPI em
+`GET /openapi/v1.json` (com o `BrDocs.OpenApi`). Execute com
 
 ```shell
 dotnet run --project samples/BrDocs.Samples.Api -f net10.0

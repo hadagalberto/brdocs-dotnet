@@ -2,10 +2,12 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using BrDocs;
 using BrDocs.DataAnnotations;
+using BrDocs.EntityFrameworkCore;
 using BrDocs.FluentValidation;
 using BrDocs.Json;
 using BrDocs.QrCode;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace BrDocsReadmeTests;
@@ -365,10 +367,23 @@ public sealed class ReadmeTests
         Assert.False(Cns.IsValid("898765432109871"));
     }
 
+    // README sample: Entity Framework Core.
+    [Fact]
+    public void Readme_15_EntityFrameworkCore()
+    {
+        var cnpjConverter = new CnpjValueConverter();
+        Console.WriteLine(cnpjConverter.ConvertToProvider(Cnpj.Parse("12.ABC.345/01DE-35"))); // 12ABC34501DE35
+        Console.WriteLine(cnpjConverter.ConvertFromProvider("12ABC34501DE35"));               // 12.ABC.345/01DE-35
+
+        Assert.Equal("12ABC34501DE35", cnpjConverter.ConvertToProvider(Cnpj.Parse("12.ABC.345/01DE-35")));
+        Assert.Equal(Cnpj.Parse("12.ABC.345/01DE-35"), cnpjConverter.ConvertFromProvider("12ABC34501DE35"));
+        Assert.Equal(typeof(DbContext), typeof(SuppliersContext).BaseType);
+    }
+
     [Fact]
     public void Readme_Code_Blocks_Are_All_Mirrored()
     {
-        const int mirroredSamples = 15;
+        const int mirroredSamples = 16;
 
         foreach (string fileName in new[] { "README.md", "README.pt-BR.md" })
         {
@@ -416,4 +431,23 @@ public sealed class CustomerValidator : AbstractValidator<Customer>
         RuleFor(x => x.Cnpj).MustBeCnpj(allowAlphanumeric: true);
         RuleFor(x => x.Phone).MustBeTelefoneBr(mobileOnly: true);
     }
+}
+
+/// <summary>The entity used by the Entity Framework Core README sample.</summary>
+public sealed class Supplier
+{
+    public int Id { get; set; }
+
+    public Cnpj Cnpj { get; set; }
+
+    public TelefoneBr? Phone { get; set; }
+}
+
+/// <summary>The context used by the Entity Framework Core README sample.</summary>
+public sealed class SuppliersContext : DbContext
+{
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        => configurationBuilder.AddBrDocsConventions();
 }
