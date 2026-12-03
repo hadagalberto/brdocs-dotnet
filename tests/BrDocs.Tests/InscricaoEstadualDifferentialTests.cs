@@ -7,7 +7,8 @@ namespace BrDocs.Tests;
 /// Differential tests against DocsBRValidator 1.4.2 (<c>DocumentValidator.InscricaoEstadualValidation</c>),
 /// an independent implementation of the per-UF Inscrição Estadual rules. Both libraries must agree
 /// on every vector of <see cref="InscricaoEstadualTests"/>, except for the disagreements listed in
-/// <see cref="s_disagreements"/>, where the SEFAZ source decides and BrDocs follows it.
+/// <see cref="s_disagreements"/>, where the cited SINTEGRA/SEFAZ source decides and BrDocs follows it
+/// (the TO 9-digit form is the one exception without a published source; see its entry).
 /// </summary>
 /// <remarks>
 /// DocsBRValidator keeps the accepted lengths in a static mutable field, so its calls are not
@@ -16,8 +17,9 @@ namespace BrDocs.Tests;
 public sealed class InscricaoEstadualDifferentialTests
 {
     /// <summary>
-    /// Vectors on which DocsBRValidator 1.4.2 differs from the SEFAZ rule, with the reason. In
-    /// every case DocsBRValidator rejects a value that the cited source makes valid.
+    /// Vectors on which DocsBRValidator 1.4.2 differs from BrDocs, with the reason. In every case
+    /// DocsBRValidator rejects a value that BrDocs accepts; all but the TO 9-digit form are backed by
+    /// the cited source.
     /// </summary>
     private static readonly Dictionary<string, string> s_disagreements = new()
     {
