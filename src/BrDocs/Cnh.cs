@@ -25,6 +25,10 @@ namespace BrDocs;
 /// result is negative, and yields 0 when the adjusted value is 10. Without the compensation
 /// roughly one CNH in eleven fails, so <c>012345678-07</c> is valid while <c>012345678-09</c>
 /// is not. Verified against the known vectors <c>000000001-19</c> and <c>026503064-61</c>.
+/// No primary source (SENATRAN/Detran publication) confirms the compensation branch, and
+/// DocsBRValidator implements it without the compensation; pass
+/// <see cref="CnhCheckDigitRule.NoDecrement"/> to <see cref="IsValid(ReadOnlySpan{char}, CnhCheckDigitRule)"/>
+/// or <see cref="TryParse(ReadOnlySpan{char}, CnhCheckDigitRule, out Cnh)"/> to use that variant.
 /// </para>
 /// <para>
 /// Sequences of 11 equal digits (such as <c>000000000-00</c> and <c>111111111-11</c>) are
@@ -68,6 +72,49 @@ public readonly record struct Cnh : IEquatable<Cnh>, ISpanFormattable, ISpanPars
     {
         Span<char> digits = stackalloc char[DigitsLength];
         return TryValidate(value, digits);
+    }
+
+    /// <summary>
+    /// Determines whether the given text is a valid CNH registration number under an explicit
+    /// check-digit rule for the disputed "first remainder 10" branch.
+    /// </summary>
+    /// <param name="value">Formatted or unformatted CNH text; dots, dashes, slashes and spaces are ignored.</param>
+    /// <param name="rule">The DV2 rule to apply when the first remainder is 10.</param>
+    /// <returns><see langword="true"/> when the text is a valid CNH under <paramref name="rule"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rule"/> is not a defined value.</exception>
+    /// <remarks>This method performs no allocations.</remarks>
+    public static bool IsValid(ReadOnlySpan<char> value, CnhCheckDigitRule rule)
+    {
+        ValidateRule(rule);
+        Span<char> digits = stackalloc char[DigitsLength];
+        return TryValidate(value, digits, rule);
+    }
+
+    /// <summary>Attempts to parse a CNH registration number under an explicit check-digit rule.</summary>
+    /// <param name="value">The text to parse; dots, dashes, slashes and spaces are ignored.</param>
+    /// <param name="rule">The DV2 rule to apply when the first remainder is 10.</param>
+    /// <param name="result">The parsed CNH when valid; <see langword="default"/> otherwise.</param>
+    /// <returns><see langword="true"/> when the text is a valid CNH under <paramref name="rule"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rule"/> is not a defined value.</exception>
+    public static bool TryParse(ReadOnlySpan<char> value, CnhCheckDigitRule rule, out Cnh result)
+    {
+        ValidateRule(rule);
+        Span<char> digits = stackalloc char[DigitsLength];
+        if (!TryValidate(value, digits, rule))
+        {
+            result = default;
+            return false;
+        }
+        result = new Cnh(PackDigits(digits));
+        return true;
+    }
+
+    private static void ValidateRule(CnhCheckDigitRule rule)
+    {
+        if (rule is not (CnhCheckDigitRule.Denatran2002WithDecrement or CnhCheckDigitRule.NoDecrement))
+        {
+            throw new ArgumentOutOfRangeException(nameof(rule), rule, "Unknown CNH check-digit rule.");
+        }
     }
 
     /// <summary>Attempts to parse a CNH registration number, formatted or not.</summary>
@@ -195,7 +242,7 @@ public readonly record struct Cnh : IEquatable<Cnh>, ISpanFormattable, ISpanPars
         return new Cnh(PackDigits(digits));
     }
 
-    private static bool TryValidate(ReadOnlySpan<char> value, Span<char> digits)
+    private static bool TryValidate(ReadOnlySpan<char> value, Span<char> digits, CnhCheckDigitRule rule = CnhCheckDigitRule.Denatran2002WithDecrement)
     {
         if (!DocumentText.TryNormalizeDigits(value, digits, out int written) || written != DigitsLength)
         {
@@ -213,7 +260,8 @@ public readonly record struct Cnh : IEquatable<Cnh>, ISpanFormattable, ISpanPars
         }
         // Decrement rule: when the first remainder is 10 the second DV is computed with a
         // compensation of 2 (r < 0 wraps back by 11; 10 still yields 0).
-        int adjusted = (CheckDigit.WeightedSum(digits[..9], s_weightsDv2) % 11) - (remainder1 > 9 ? 2 : 0);
+        int compensation = remainder1 > 9 && rule == CnhCheckDigitRule.Denatran2002WithDecrement ? 2 : 0;
+        int adjusted = (CheckDigit.WeightedSum(digits[..9], s_weightsDv2) % 11) - compensation;
         if (adjusted < 0)
         {
             adjusted += 11;

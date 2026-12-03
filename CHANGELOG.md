@@ -18,6 +18,10 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
   only sub-fields 01–09 keep the 25-character limit. Unreserved templates 80–99 accept any GUI.
   New `PixPayloadBuilder.WithAdditionalDataTemplate` and `PixTlv.CreateChildTemplate`.
 - **Added:** `Uf` enum (IBGE codes) with `UfExtensions`.
+- **Verified (P1-2):** the Título de Eleitor rule against 493,181 títulos of the TSE open-data
+  candidate files (2024, 2022) with the opt-in `tools/VerifyTitulosTse` (aggregate counts only, in
+  `docs/verification.md`). **Added** `CnhCheckDigitRule` and `Cnh.IsValid/TryParse` overloads,
+  because no primary source settles the CNH "remainder 10" branch.
 - **Added (P2-6):** `InscricaoEstadual` for the 27 UFs (SEFAZ/SINTEGRA algorithms, per-UF masks,
   `ISENTO`), `[InscricaoEstadual]`, `MustBeInscricaoEstadual` and `InscricaoEstadualJsonConverter`.
 - **Added (P2-7):** `ChaveAcesso` (NF-e/NFC-e/CT-e/CT-e OS/MDF-e access keys, alphanumeric issuer

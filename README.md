@@ -34,12 +34,13 @@ Targets `net8.0` and `net10.0`.
 | CEP | `Cep` | `01310-100` | none (structural) | `Generate()` |
 | PIS/PASEP/NIT | `Pis` | `120.70458.82-4` | mod 11 | `Generate()` |
 | Título de Eleitor | `TituloEleitor` | `1234 5678 20 97` | mod 11 × 2 | `Generate()` |
-| CNH | `Cnh` | `026503064-61` | mod 11 × 2 | `Generate()` |
+| CNH | `Cnh` | `026503064-61` | mod 11 × 2 [^cnh] | `Generate()` |
 | RENAVAM | `Renavam` | `00639884962` | mod 11 | `Generate()` |
 | Placa | `Placa` | `ABC-1234` / `ABC1D23` | none (structural) | `Generate()`, `GenerateLegacy()` |
 | Telefone BR | `TelefoneBr` | `(11) 91234-5678` / `+5511912345678` | none (DDD list) | `Generate()`, `GenerateFixed()` |
 | Boleto (FEBRABAN) | `Boleto` | 44-digit barcode / 47-digit linha digitável | mod 10 × 3 + mod 11 | `Generate()` |
 | Arrecadação / convênio | `Arrecadacao` | 44-digit barcode / 48-digit linha | mod 10 or 11 (chosen by the 3rd digit) for the general DV and all 4 field DVs | `Generate()` |
+| Inscrição Estadual | `InscricaoEstadual` | per UF, e.g. `110.042.490.114` (SP) | 27 SEFAZ rules | — |
 | Pix BR Code | `PixPayload` | EMV® QRCPS-MPM TLV string | CRC16/CCITT-FALSE | builder |
 | DF-e access key (NF-e, NFC-e, CT-e, CT-e OS, MDF-e) | `ChaveAcesso` | `5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615` | mod 11 (ASCII − 48 for alphanumeric CNPJ) | `Generate()` |
 | CNS (Cartão Nacional de Saúde) | `Cns` | `898 7654 3210 9870` | definitive: rebuilt from the base; provisional: Σ × 15..1 mod 11 | `Generate()`, `GenerateProvisional()` |
@@ -47,6 +48,13 @@ Targets `net8.0` and `net10.0`.
 All parsers ignore `.`, `-`, `/` and spaces (plus parentheses and a leading `+` for phones, and
 case normalization for letters). Any other character is rejected. The `default` value of every
 value object is invalid unless noted (a plate's all-zero default is structurally valid).
+
+[^cnh]: The CNH check-digit rule is **unverified against issued documents**: no SENATRAN/Detran
+    publication of the weights exists and there is no public dataset of CNH numbers. Validators
+    disagree only when the first remainder is 10 (about 9% of numbers); BrDocs keeps the common
+    "decrement" rule by default and offers `CnhCheckDigitRule.NoDecrement` (e.g.
+    `Cnh.IsValid(value, CnhCheckDigitRule.NoDecrement)`). The Título de Eleitor rule, by contrast,
+    was confirmed on 493,181 títulos from TSE open data — see [docs/verification.md](docs/verification.md).
 
 ## Quick start: documents
 

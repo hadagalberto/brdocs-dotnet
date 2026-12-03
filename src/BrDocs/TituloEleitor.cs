@@ -25,7 +25,9 @@ namespace BrDocs;
 /// (<c>01</c>) and Minas Gerais (<c>02</c>), a remainder of 0 yields 1 instead of 0. DV2
 /// multiplies the two UF digits and DV1 by the weights <c>7, 8, 9</c> and follows the same
 /// remainder rule, including the São Paulo/Minas Gerais exception. Verified against the
-/// known vectors <c>1023 8501 06 71</c> and <c>1111 1111 01 16</c>.
+/// known vectors <c>1023 8501 06 71</c> and <c>1111 1111 01 16</c>, and against every título in
+/// the TSE open-data candidate files of 2024 and 2022 (493,181 issued títulos, 100% valid; the
+/// 14,432 SP/MG rows whose DV1 remainder is 0 all carry DV1 = 1 — see <c>docs/verification.md</c>).
 /// </para>
 /// <para>
 /// Input may be formatted or not: dots, dashes, slashes and spaces are ignored; any other

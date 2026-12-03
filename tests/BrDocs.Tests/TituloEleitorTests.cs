@@ -492,4 +492,48 @@ public sealed class TituloEleitorTests
         TituloEleitor also = TituloEleitor.Generate(rng: null);
         Assert.True(TituloEleitor.IsValid(also.ToString("N")));
     }
+
+    // ---- Disputed branches (2026-12 review, P1-2) ----------------------------------------------
+    // The rule for these branches was confirmed on 493,181 issued títulos from the TSE open-data
+    // candidate files 2024 and 2022 (docs/verification.md): for SP (01) and MG (02) a remainder of 0
+    // yields DV 1, for every other UF it yields 0, and a remainder of 10 always yields 0. The vectors
+    // below are synthetic (bases chosen by hand) and each DV is derived by hand from that rule.
+    // DV1 = (Σ seq[i]·(i+2)) mod 11 over the 8 sequential digits; DV2 = (uf1·7 + uf2·8 + DV1·9) mod 11.
+
+    [Theory]
+    // UF 01/02, DV1 remainder 0 (→ 1):
+    [InlineData("1000 0001 01 16")] // Σ1 = 1·2 + 1·9 = 11 → r0 → DV1 1; Σ2 = 0·7 + 1·8 + 1·9 = 17 → r6 → DV2 6
+    [InlineData("2000 0002 01 16")] // Σ1 = 2·2 + 2·9 = 22 → r0 → 1;     Σ2 = 17 → 6
+    [InlineData("1357 9246 01 16")] // Σ1 = 2+9+20+35+54+14+32+54 = 220 → r0 → 1; Σ2 = 17 → 6
+    [InlineData("1000 0001 02 13")] // Σ1 = 11 → r0 → 1; Σ2 = 0·7 + 2·8 + 1·9 = 25 → r3 → 3
+    [InlineData("3000 0003 02 13")] // Σ1 = 3·2 + 3·9 = 33 → r0 → 1; Σ2 = 25 → 3
+    // UF 01/02, DV2 remainder 0 (→ 1):
+    [InlineData("0001 2340 01 41")] // Σ1 = 1·5 + 2·6 + 3·7 + 4·8 = 70 → r4 → 4; Σ2 = 1·8 + 4·9 = 44 → r0 → 1
+    [InlineData("0000 0301 02 81")] // Σ1 = 3·7 + 1·9 = 30 → r8 → 8; Σ2 = 2·8 + 8·9 = 88 → r0 → 1
+    // Remainder 10 (→ 0), including SP and MG:
+    [InlineData("1000 0010 01 08")] // Σ1 = 1·2 + 1·8 = 10 → r10 → 0; Σ2 = 1·8 + 0·9 = 8 → 8
+    [InlineData("1000 0010 02 05")] // Σ1 = 10 → 0; Σ2 = 2·8 = 16 → r5 → 5
+    [InlineData("1000 0010 04 00")] // Σ1 = 10 → 0; Σ2 = 4·8 = 32 → r10 → 0
+    [InlineData("1000 0010 13 09")] // Σ1 = 10 → 0; Σ2 = 1·7 + 3·8 = 31 → r9 → 9
+    [InlineData("1000 0010 28 01")] // Σ1 = 10 → 0; Σ2 = 2·7 + 8·8 = 78 → r1 → 1
+    [InlineData("0000 0003 13 50")] // Σ1 = 3·9 = 27 → r5 → 5; Σ2 = 7 + 24 + 45 = 76 → r10 → 0
+    // Other UFs, remainder 0 (→ 0):
+    [InlineData("1000 0001 05 07")] // Σ1 = 11 → r0 → 0; Σ2 = 5·8 + 0·9 = 40 → r7 → 7
+    [InlineData("1000 0001 09 06")] // Σ1 = 11 → r0 → 0; Σ2 = 9·8 = 72 → r6 → 6
+    public void Disputed_Branch_Vectors(string valid)
+    {
+        Assert.True(TituloEleitor.IsValid(valid));
+        TituloEleitor parsed = TituloEleitor.Parse(valid);
+        Assert.Equal(valid, parsed.ToString());
+    }
+
+    [Theory]
+    // The alternative readings of the disputed branches, rejected by the TSE data:
+    [InlineData("1000 0001 01 06")] // SP remainder 0 read as DV1 0 (Σ2 = 8 → 8 would follow; still wrong DV1)
+    [InlineData("1000 0001 01 08")] // SP remainder 0 read as DV1 0 with the matching DV2 (Σ2 = 1·8 + 0·9 = 8)
+    [InlineData("3393 5875 02 05")] // accepted by Caelum.Stella.CSharp 1.4.7 (MG remainder 0 read as 0)
+    [InlineData("1000 0001 05 16")] // a non-SP/MG UF given the SP/MG exception
+    [InlineData("0001 2340 01 40")] // SP DV2 remainder 0 read as 0
+    public void Disputed_Branch_Alternatives_Are_Rejected(string invalid)
+        => Assert.False(TituloEleitor.IsValid(invalid));
 }

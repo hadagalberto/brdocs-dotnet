@@ -35,12 +35,13 @@ Alvos: `net8.0` e `net10.0`.
 | CEP | `Cep` | `01310-100` | nenhum (estrutural) | `Generate()` |
 | PIS/PASEP/NIT | `Pis` | `120.70458.82-4` | mod 11 | `Generate()` |
 | Título de Eleitor | `TituloEleitor` | `1234 5678 20 97` | mod 11 × 2 | `Generate()` |
-| CNH | `Cnh` | `026503064-61` | mod 11 × 2 | `Generate()` |
+| CNH | `Cnh` | `026503064-61` | mod 11 × 2 [^cnh] | `Generate()` |
 | RENAVAM | `Renavam` | `00639884962` | mod 11 | `Generate()` |
 | Placa | `Placa` | `ABC-1234` / `ABC1D23` | nenhum (estrutural) | `Generate()`, `GenerateLegacy()` |
 | Telefone BR | `TelefoneBr` | `(11) 91234-5678` / `+5511912345678` | nenhum (lista ANATEL) | `Generate()`, `GenerateFixed()` |
 | Boleto (FEBRABAN) | `Boleto` | barras 44 dígitos / linha digitável 47 | mod 10 × 3 + mod 11 | `Generate()` |
 | Arrecadação / convênio | `Arrecadacao` | barras de 44 dígitos / linha 48 | mod 10 ou 11 (escolhido pelo 3º dígito) para o DV geral e os 4 DVs de campo | `Generate()` |
+| Inscrição Estadual | `InscricaoEstadual` | por UF, ex.: `110.042.490.114` (SP) | 27 regras das SEFAZ | — |
 | Pix BR Code | `PixPayload` | TLV EMV® QRCPS-MPM | CRC16/CCITT-FALSE | builder |
 | Chave de acesso de DF-e (NF-e, NFC-e, CT-e, CT-e OS, MDF-e) | `ChaveAcesso` | `5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615` | mod 11 (ASCII − 48 para CNPJ alfanumérico) | `Generate()` |
 | CNS (Cartão Nacional de Saúde) | `Cns` | `898 7654 3210 9870` | definitivo: reconstruído a partir da base; provisório: Σ × 15..1 mod 11 | `Generate()`, `GenerateProvisional()` |
@@ -48,6 +49,13 @@ Alvos: `net8.0` e `net10.0`.
 Os parsers ignoram `.`, `-`, `/` e espaços (além de parênteses e `+` inicial em telefones e da
 normalização de caixa em letras). Qualquer outro caractere é rejeitado. O valor `default` de cada
 value object é inválido, exceto em placas (o padrão zerado é estruturalmente válido).
+
+[^cnh]: A regra dos dígitos verificadores da CNH **não foi verificada contra documentos emitidos**:
+    não há publicação da SENATRAN/Detran com os pesos nem base pública de números de CNH. Os
+    validadores divergem só quando o primeiro resto é 10 (cerca de 9% dos números); o BrDocs mantém
+    por padrão a regra usual do "decremento" e oferece `CnhCheckDigitRule.NoDecrement` (ex.:
+    `Cnh.IsValid(valor, CnhCheckDigitRule.NoDecrement)`). Já a regra do Título de Eleitor foi
+    confirmada em 493.181 títulos dos dados abertos do TSE — veja [docs/verification.md](docs/verification.md).
 
 ## Início rápido: documentos
 

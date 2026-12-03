@@ -8,7 +8,7 @@ and decoder disagreeing, six red tests) were fixed forward.
 | Item | Status | Tests |
 |---|---|---|
 | P1-1 Pix EMV interoperability | DONE | `PixInteropTests` (5 external payloads, field assertions, builder, parse-side limits); `PixPayloadTests.Punctuated_Names_Are_Accepted`, updated `Malformed_Payloads_Fail_With_The_Expected_Message`, `Unreserved_Templates_Require_A_Valid_Id_And_The_Pix_Gui` |
-| P1-2 CNH / Título de Eleitor oracles | NOT STARTED | |
+| P1-2 CNH / Título de Eleitor oracles | DONE — títulos: `tools/VerifyTitulosTse` run on the TSE 2024 and 2022 candidate files (493,181 títulos, 100% valid; SP/MG remainder-0 rows all carry DV 1), recorded in `docs/verification.md`. CNH: no primary source exists, so the plan's fallback was implemented — opt-in `CnhCheckDigitRule` (`Denatran2002WithDecrement` default, `NoDecrement`), XML-doc and README footnote stating the rule is unverified | `TituloEleitorTests.Disputed_Branch_Vectors` (15 hand-derived vectors), `Disputed_Branch_Alternatives_Are_Rejected`; `CnhTests.Decrement_Branch_Vectors`, `NoDecrement_Rule_Accepts_13479252001`, `Both_Rules_Agree_Outside_The_Disputed_Branch` |
 | P1-3 Packaging | NOT STARTED | |
 | P2-4 README commands and executable README tests | NOT STARTED | |
 | P2-5 Non-throwing parse with reasons | NOT STARTED | |

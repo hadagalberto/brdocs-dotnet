@@ -416,4 +416,53 @@ public sealed class CnhTests
         Cnh also = Cnh.Generate(rng: null);
         Assert.True(Cnh.IsValid(also.ToString("N")));
     }
+
+    // ---- Disputed "first remainder 10" branch (2026-12 review, P1-2) -----------------------------
+    // No primary source (SENATRAN/Detran publication or official gazette) publishes the CNH weights,
+    // and no public dataset of issued numbers exists (docs/verification.md), so both readings are
+    // offered: the default keeps the historical decrement rule, CnhCheckDigitRule.NoDecrement matches
+    // DocsBRValidator 1.4.2. Synthetic bases; DVs derived by hand:
+    // Σ1 = Σ d[i]·(9..1), DV1 = Σ1 mod 11 (10 → 0); Σ2 = Σ d[i]·(1..9), r2 = Σ2 mod 11;
+    // decrement DV2 = r2 − 2 (+11 when negative, 10 → 0); no-decrement DV2 = r2 (10 → 0).
+
+    [Theory]
+    //          base,       decrement,      no decrement
+    [InlineData("134792520", "13479252000", "13479252001")] // Σ1 = 175 → r10 → DV1 0; Σ2 = 155 → r1 → 1−2+11 = 10 → 0 | 1
+    [InlineData("100000001", "10000000108", "10000000100")] // Σ1 = 9+1 = 10 → 0; Σ2 = 1+9 = 10 → r10 → 8 | 0
+    [InlineData("200000003", "20000000305", "20000000307")] // Σ1 = 18+3 = 21 → r10 → 0; Σ2 = 2+27 = 29 → r7 → 5 | 7
+    [InlineData("000001006", "00000100603", "00000100605")] // Σ1 = 4+6 = 10 → 0; Σ2 = 6+54 = 60 → r5 → 3 | 5
+    [InlineData("000001014", "00000101404", "00000101406")] // Σ1 = 4+2+4 = 10 → 0; Σ2 = 6+8+36 = 50 → r6 → 4 | 6
+    [InlineData("000001065", "00000106509", "00000106500")] // Σ1 = 4+12+5 = 21 → r10 → 0; Σ2 = 6+48+45 = 99 → r0 → 9 | 0
+    public void Decrement_Branch_Vectors(string @base, string withDecrement, string noDecrement)
+    {
+        Assert.StartsWith(@base, withDecrement, StringComparison.Ordinal);
+        Assert.True(Cnh.IsValid(withDecrement));
+        Assert.True(Cnh.IsValid(withDecrement, CnhCheckDigitRule.Denatran2002WithDecrement));
+        Assert.False(Cnh.IsValid(withDecrement, CnhCheckDigitRule.NoDecrement));
+        Assert.False(Cnh.IsValid(noDecrement));
+        Assert.True(Cnh.IsValid(noDecrement, CnhCheckDigitRule.NoDecrement));
+        Assert.True(Cnh.TryParse(noDecrement, CnhCheckDigitRule.NoDecrement, out Cnh parsed));
+        Assert.Equal(noDecrement, parsed.ToString("N"));
+    }
+
+    [Fact]
+    public void NoDecrement_Rule_Accepts_13479252001()
+    {
+        // The DocsBRValidator 1.4.2 disagreement from the 2026-12 review.
+        Assert.False(Cnh.IsValid("13479252001"));
+        Assert.True(Cnh.IsValid("13479252001", CnhCheckDigitRule.NoDecrement));
+        Assert.True(Cnh.IsValid("13479252000"));
+    }
+
+    [Fact]
+    public void Both_Rules_Agree_Outside_The_Disputed_Branch()
+    {
+        // 026503064-61 (first remainder 5) and 000000001-19 are the long-standing known vectors.
+        foreach (string known in new[] { "026503064-61", "000000001-19" })
+        {
+            Assert.True(Cnh.IsValid(known, CnhCheckDigitRule.Denatran2002WithDecrement));
+            Assert.True(Cnh.IsValid(known, CnhCheckDigitRule.NoDecrement));
+        }
+        Assert.Throws<ArgumentOutOfRangeException>(() => Cnh.IsValid("02650306461", (CnhCheckDigitRule)7));
+    }
 }
