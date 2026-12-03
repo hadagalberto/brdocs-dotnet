@@ -63,8 +63,20 @@ public sealed class PixPayloadBuilder
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The name is empty, too long or holds an invalid character.</exception>
     public PixPayloadBuilder WithName(string name, bool uppercase = false)
+        => WithName(name, PixTextPolicy.Strict, uppercase);
+
+    /// <summary>
+    /// Overrides the merchant name (field 59) under the given <see cref="PixTextPolicy"/>;
+    /// <see cref="PixTextPolicy.Truncate"/> sanitizes and cuts the text to 25 characters.
+    /// </summary>
+    /// <param name="name">The merchant name.</param>
+    /// <param name="textPolicy">How text that does not fit is handled.</param>
+    /// <param name="uppercase">Upper-cases the normalized text.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The name is invalid under <paramref name="textPolicy"/>.</exception>
+    public PixPayloadBuilder WithName(string name, PixTextPolicy textPolicy, bool uppercase = false)
     {
-        _name = PixPayload.NormalizeText(name, PixText.MaxNameLength, uppercase, nameof(name));
+        _name = PixPayload.NormalizeText(name, PixText.MaxNameLength, uppercase, nameof(name), textPolicy);
         return this;
     }
 
@@ -77,8 +89,20 @@ public sealed class PixPayloadBuilder
     /// <exception cref="ArgumentNullException"><paramref name="city"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The city is empty, too long or holds an invalid character.</exception>
     public PixPayloadBuilder WithCity(string city, bool uppercase = false)
+        => WithCity(city, PixTextPolicy.Strict, uppercase);
+
+    /// <summary>
+    /// Overrides the merchant city (field 60) under the given <see cref="PixTextPolicy"/>;
+    /// <see cref="PixTextPolicy.Truncate"/> sanitizes and cuts the text to 15 characters.
+    /// </summary>
+    /// <param name="city">The merchant city.</param>
+    /// <param name="textPolicy">How text that does not fit is handled.</param>
+    /// <param name="uppercase">Upper-cases the normalized text.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="city"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The city is invalid under <paramref name="textPolicy"/>.</exception>
+    public PixPayloadBuilder WithCity(string city, PixTextPolicy textPolicy, bool uppercase = false)
     {
-        _city = PixPayload.NormalizeText(city, PixText.MaxCityLength, uppercase, nameof(city));
+        _city = PixPayload.NormalizeText(city, PixText.MaxCityLength, uppercase, nameof(city), textPolicy);
         return this;
     }
 

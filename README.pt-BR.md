@@ -316,6 +316,12 @@ PixPayload dynamic = PixPayload
 Console.WriteLine(dynamic.IsDynamic);   // True
 Console.WriteLine(dynamic.IsSingleUse); // True
 Console.WriteLine(PixPayload.IsValid(dynamic.ToString())); // True
+
+// Nome/cidade longos ou fora do ASCII lançam exceção por padrão; Truncate limpa e corta.
+PixPayload longCity = PixPayload
+    .CreateStatic("fulano@example.com", "Fulano de Tal", "SÃO JOSÉ DOS CAMPOS", PixTextPolicy.Truncate)
+    .Build();
+Console.WriteLine(longCity.City);       // SAO JOSE DOS CA
 ```
 
 Chaves Pix são detectadas como CPF, CNPJ (inclusive alfanumérico), e-mail, telefone `+55` ou EVP

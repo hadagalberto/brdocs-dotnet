@@ -181,10 +181,27 @@ public sealed class PixPayload : IEquatable<PixPayload>
     /// character outside printable ASCII.
     /// </exception>
     public static PixPayloadBuilder CreateStatic(string key, string name, string city)
+        => CreateStatic(key, name, city, PixTextPolicy.Strict);
+
+    /// <summary>
+    /// Starts building a <b>static</b> payload, choosing how a merchant name or city that does
+    /// not fit is handled (see <see cref="PixTextPolicy"/>).
+    /// </summary>
+    /// <param name="key">The receiver's Pix key (see <see cref="CreateStatic(string, string, string)"/>).</param>
+    /// <param name="name">The merchant name; at most 25 characters are kept under <see cref="PixTextPolicy.Truncate"/>.</param>
+    /// <param name="city">The merchant city; at most 15 characters are kept under <see cref="PixTextPolicy.Truncate"/>.</param>
+    /// <param name="textPolicy"><see cref="PixTextPolicy.Strict"/> throws on text that does not fit; <see cref="PixTextPolicy.Truncate"/> sanitizes it.</param>
+    /// <returns>A builder for the static payload.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The key is not a valid Pix key, <paramref name="textPolicy"/> is not defined, or the name or
+    /// city is invalid under the policy (under <see cref="PixTextPolicy.Truncate"/>: nothing printable remains).
+    /// </exception>
+    public static PixPayloadBuilder CreateStatic(string key, string name, string city, PixTextPolicy textPolicy)
     {
         ArgumentNullException.ThrowIfNull(key);
         string canonicalKey = NormalizeKey(key);
-        (string normalizedName, string normalizedCity) = NormalizeNameAndCity(name, city);
+        (string normalizedName, string normalizedCity) = NormalizeNameAndCity(name, city, textPolicy);
         return new PixPayloadBuilder(canonicalKey, null, normalizedName, normalizedCity);
     }
 
@@ -206,6 +223,23 @@ public sealed class PixPayload : IEquatable<PixPayload>
     /// outside printable ASCII.
     /// </exception>
     public static PixPayloadBuilder CreateDynamic(string location, string name, string city)
+        => CreateDynamic(location, name, city, PixTextPolicy.Strict);
+
+    /// <summary>
+    /// Starts building a <b>dynamic</b> payload, choosing how a merchant name or city that does
+    /// not fit is handled (see <see cref="PixTextPolicy"/>).
+    /// </summary>
+    /// <param name="location">The payload location URL (see <see cref="CreateDynamic(string, string, string)"/>).</param>
+    /// <param name="name">The merchant name; at most 25 characters are kept under <see cref="PixTextPolicy.Truncate"/>.</param>
+    /// <param name="city">The merchant city; at most 15 characters are kept under <see cref="PixTextPolicy.Truncate"/>.</param>
+    /// <param name="textPolicy"><see cref="PixTextPolicy.Strict"/> throws on text that does not fit; <see cref="PixTextPolicy.Truncate"/> sanitizes it.</param>
+    /// <returns>A builder for the dynamic payload.</returns>
+    /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The location is invalid, <paramref name="textPolicy"/> is not defined, or the name or city
+    /// is invalid under the policy.
+    /// </exception>
+    public static PixPayloadBuilder CreateDynamic(string location, string name, string city, PixTextPolicy textPolicy)
     {
         ArgumentNullException.ThrowIfNull(location);
         ReadOnlySpan<char> stripped = PixLocation.StripProtocolPrefix(location.AsSpan());
@@ -213,7 +247,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
         {
             throw new ArgumentException($"'{DocumentText.Preview(location)}' is not a valid payload location URL: 1..77 RFC 3986 characters, without a protocol prefix.", nameof(location));
         }
-        (string normalizedName, string normalizedCity) = NormalizeNameAndCity(name, city);
+        (string normalizedName, string normalizedCity) = NormalizeNameAndCity(name, city, textPolicy);
         return new PixPayloadBuilder(null, new string(stripped), normalizedName, normalizedCity);
     }
 
@@ -453,24 +487,39 @@ public sealed class PixPayload : IEquatable<PixPayload>
         return new string(buffer[..written]);
     }
 
-    private static (string Name, string City) NormalizeNameAndCity(string name, string city)
+    private static (string Name, string City) NormalizeNameAndCity(string name, string city, PixTextPolicy policy)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(city);
-        return (NormalizeText(name, PixText.MaxNameLength, uppercase: false, nameof(name)),
-            NormalizeText(city, PixText.MaxCityLength, uppercase: false, nameof(city)));
+        return (NormalizeText(name, PixText.MaxNameLength, uppercase: false, nameof(name), policy),
+            NormalizeText(city, PixText.MaxCityLength, uppercase: false, nameof(city), policy));
     }
 
-    internal static string NormalizeText(string text, int maxLength, bool uppercase, string paramName)
+    internal static string NormalizeText(string text, int maxLength, bool uppercase, string paramName, PixTextPolicy policy = PixTextPolicy.Strict)
     {
+        ArgumentNullException.ThrowIfNull(text, paramName);
         Span<char> buffer = stackalloc char[maxLength];
-        if (!PixText.TryNormalize(text.AsSpan(), maxLength, uppercase, buffer, out int written))
+        switch (policy)
         {
-            throw new ArgumentException(
-                $"'{DocumentText.Preview(text)}' is not valid BR Code text: 1..{maxLength.ToString(CultureInfo.InvariantCulture)} printable ASCII characters (accents are stripped).",
-                paramName);
+            case PixTextPolicy.Strict:
+                if (!PixText.TryNormalize(text.AsSpan(), maxLength, uppercase, buffer, out int written))
+                {
+                    throw new ArgumentException(
+                        $"'{DocumentText.Preview(text)}' is not valid BR Code text: 1..{maxLength.ToString(CultureInfo.InvariantCulture)} printable ASCII characters (accents are stripped; use PixTextPolicy.Truncate to shorten and sanitize).",
+                        paramName);
+                }
+                return new string(buffer[..written]);
+            case PixTextPolicy.Truncate:
+                if (!PixText.TryNormalizeTruncating(text.AsSpan(), maxLength, uppercase, buffer, out int truncated))
+                {
+                    throw new ArgumentException(
+                        $"'{DocumentText.Preview(text)}' is not valid BR Code text: no printable character remains after sanitizing.",
+                        paramName);
+                }
+                return new string(buffer[..truncated]);
+            default:
+                throw new ArgumentOutOfRangeException(nameof(policy), policy, "Unknown PixTextPolicy.");
         }
-        return new string(buffer[..written]);
     }
 
     /// <summary>

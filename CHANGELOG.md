@@ -36,6 +36,9 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
   (`PixParseErrorCode`, position, message); `Boleto`/`Arrecadacao.TryParse(..., out BoletoError)`
   and `Validate` (`BoletoParseError`, failing field/block). `Parse` messages now state the reason.
   The sample API's `/pix/parse` returns an `error` object.
+- **Added (P2-9):** `PixTextPolicy.Truncate` for `PixPayload.CreateStatic`/`CreateDynamic` and
+  `WithName`/`WithCity`: sanitizes and cuts over-long merchant names (25) and cities (15), e.g.
+  `"SÃO JOSÉ DOS CAMPOS"` → `"SAO JOSE DOS CA"`. `Strict` (the default) keeps throwing.
 
 ### Added
 

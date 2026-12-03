@@ -80,6 +80,51 @@ internal static class PixText
     }
 
     /// <summary>
+    /// The <see cref="PixTextPolicy.Truncate"/> normalization: combining marks are dropped,
+    /// precomposed accented letters map to their base letter, every other character outside
+    /// printable ASCII becomes a space, runs of spaces collapse, leading and trailing spaces are
+    /// removed and the text is cut to <paramref name="maxLength"/> without a trailing space.
+    /// </summary>
+    /// <returns><see langword="false"/> only when no visible character remains.</returns>
+    /// <remarks>This method performs no allocations.</remarks>
+    internal static bool TryNormalizeTruncating(ReadOnlySpan<char> source, int maxLength, bool uppercase, Span<char> destination, out int written)
+    {
+        int limit = Math.Min(maxLength, destination.Length);
+        written = 0;
+        bool pendingSpace = false;
+        foreach (char c in source)
+        {
+            if (c is >= '\u0300' and <= '\u036F')
+            {
+                continue;
+            }
+            char mapped = MapChar(c);
+            if (mapped is '\0' or ' ')
+            {
+                // Leading spaces are dropped; inner runs collapse into one pending space.
+                pendingSpace = written > 0;
+                continue;
+            }
+            if (pendingSpace)
+            {
+                // The space is only worth writing if a visible character still fits after it.
+                if (written + 2 > limit)
+                {
+                    break;
+                }
+                destination[written++] = ' ';
+                pendingSpace = false;
+            }
+            if (written >= limit)
+            {
+                break;
+            }
+            destination[written++] = uppercase && mapped is >= 'a' and <= 'z' ? (char)(mapped - 32) : mapped;
+        }
+        return written > 0;
+    }
+
+    /// <summary>
     /// Normalizes free text (field 26-02 and field 62 sub-fields) into the single-byte character
     /// set: diacritics are stripped, ASCII printable characters (0x20–0x7E) are kept as-is and
     /// every other character is rejected. The result is non-empty and fits the destination.
