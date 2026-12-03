@@ -30,7 +30,10 @@ namespace BrDocs;
 /// <see cref="ModeloDfe"/> values, and its 14 issuer positions hold either a valid CNPJ (numeric or
 /// alphanumeric) or a valid CPF left-padded with <c>000</c> — the NT Conjunta 2025.001 (item 5,
 /// "Regras de Validação") states that the CNPJ composing the key must be valid, and the MOC 7.00
-/// allows a CPF "precedido por zeros, completando 14 posições" for individual issuers. The
+/// allows a CPF "precedido por zeros, completando 14 posições" for individual issuers. The CPF
+/// form is accepted for every model and série: the série ranges that SEFAZ reserves for CPF
+/// issuers of NF-e/NFC-e (MOC Tabela 2-4) are not enforced, so this check is more lenient than
+/// validators that tie the issuer type to the série or the model. The
 /// emission type (<c>tpEmis</c>) and the random code (<c>cNF</c>) are not range-checked: the MOC
 /// worked example itself predates <c>tpEmis</c> and carries a <c>0</c> in that position.
 /// </para>

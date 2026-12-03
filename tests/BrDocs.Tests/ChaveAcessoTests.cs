@@ -55,7 +55,8 @@ public sealed class ChaveAcessoTests
     // Synthetic, CT-e OS, RJ, CPF issuer. oracle.py only: remainder 10, DV 1. erpbrasil.base
     // rejects it because it looks for a CPF issuer only in NF-e/NFC-e keys with the CPF série
     // ranges; the NT Conjunta 2025.001 (item 5) notes that "em alguns DFe nessas posições poderá
-    // existir CPF", and BrDocs accepts "000" + a valid CPF for every model.
+    // existir CPF", and BrDocs accepts "000" + a valid CPF for every model. This vector therefore
+    // pins a documented BrDocs leniency; it is not backed by an independent validator.
     private const string CteOsRjCpf = "33260900011144477735670010000000151817263541";
 
     public static TheoryData<string, Uf, int, int, ModeloDfe, int, int, int, int, int> KnownKeys => new()
