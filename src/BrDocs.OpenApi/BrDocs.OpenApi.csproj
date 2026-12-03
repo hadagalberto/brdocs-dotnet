@@ -24,4 +24,16 @@
     <ProjectReference Include="..\BrDocs\BrDocs.csproj" />
   </ItemGroup>
 
+  <!--
+    The XML-comment source generator of Microsoft.AspNetCore.OpenApi is meant for applications: it
+    embeds the XML docs of every referenced assembly (about 280 KB of BrDocs docs here). This library
+    never calls AddOpenApi, so keep the generator out of its build; applications still run it from
+    their own package reference.
+  -->
+  <Target Name="RemoveOpenApiXmlCommentGenerator" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Microsoft.AspNetCore.OpenApi.SourceGenerators'" />
+    </ItemGroup>
+  </Target>
+
 </Project>
