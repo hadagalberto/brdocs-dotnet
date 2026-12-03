@@ -73,6 +73,41 @@ public sealed class ExceptionPrivacyTests
         Assert.Contains(value, ex.Message, StringComparison.Ordinal);
     }
 
+    // 2026-12 review follow-up: P3-12 extended to Pix keys. An invalid key is often a mistyped
+    // CPF, phone or e-mail, so PixKey.Normalize and the CreateStatic builders mask it with the
+    // same rule (3 leading and 2 trailing letters/digits, punctuation kept, fully masked below
+    // 11). The masks below are written by hand from that rule.
+    [Theory]
+    [InlineData("529.982.247-26", "'529.***.***-26'")]
+    [InlineData("fulano@@example.com", "'ful***@@*******.*om'")]
+    [InlineData("+55 11 1234", "'+** ** ****'")]
+    public void Invalid_Pix_Keys_Are_Masked(string key, string preview)
+    {
+        string expected = preview + " is not a valid Pix key (expected a CPF, CNPJ, e-mail, +55 phone or UUID).";
+
+        FormatException normalize = Assert.Throws<FormatException>(() => PixKey.Normalize(key));
+        ArgumentException create = Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic(key, "Fulano de Tal", "BRASILIA"));
+
+        Assert.Equal(expected, normalize.Message);
+        Assert.StartsWith(expected, create.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(key, create.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Invalid_Pix_Key_Is_Shown_When_Opted_In()
+    {
+        try
+        {
+            BrDocsOptions.IncludeValuesInExceptions = true;
+            FormatException ex = Assert.Throws<FormatException>(() => PixKey.Normalize("fulano@@example.com"));
+            Assert.StartsWith("'fulano@@example.com' is not a valid Pix key", ex.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            BrDocsOptions.IncludeValuesInExceptions = false;
+        }
+    }
+
     private static object ParseAs(Type type, string value) => type.Name switch
     {
         nameof(Cnh) => Cnh.Parse(value),

@@ -482,7 +482,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
         Span<char> buffer = stackalloc char[PixKey.MaxLength];
         if (!PixKey.TryNormalize(key.AsSpan(), buffer, out int written))
         {
-            throw new ArgumentException($"'{DocumentText.Preview(key)}' is not a valid Pix key (expected a CPF, CNPJ, e-mail, +55 phone or UUID).", nameof(key));
+            throw new ArgumentException($"'{DocumentText.Preview(key, mask: true)}' is not a valid Pix key (expected a CPF, CNPJ, e-mail, +55 phone or UUID).", nameof(key));
         }
         return new string(buffer[..written]);
     }

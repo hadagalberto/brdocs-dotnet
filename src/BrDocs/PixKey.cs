@@ -336,7 +336,7 @@ public static class PixKey
         Span<char> buffer = stackalloc char[MaxLength];
         if (!TryNormalize(key.AsSpan(), buffer, out int written))
         {
-            throw new FormatException($"'{DocumentText.Preview(key)}' is not a valid Pix key (expected a CPF, CNPJ, e-mail, +55 phone or UUID).");
+            throw new FormatException($"'{DocumentText.Preview(key, mask: true)}' is not a valid Pix key (expected a CPF, CNPJ, e-mail, +55 phone or UUID).");
         }
         return new string(buffer[..written]);
     }

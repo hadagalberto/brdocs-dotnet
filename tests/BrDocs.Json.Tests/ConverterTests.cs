@@ -138,4 +138,22 @@ public sealed class ConverterTests
         Assert.Contains("'529.***.***-26' is not a valid CPF.", ex.Message, StringComparison.Ordinal);
         Assert.IsType<FormatException>(ex.InnerException);
     }
+
+    // 2026-12 review follow-up: the Pix converter used to echo the whole BR Code (key, merchant
+    // name and city) in its JsonException. It now reports the parse reason with the core's
+    // shortened preview instead. 529.982.247-25 is the README's valid CPF, used here as the key.
+    [Fact]
+    public void Invalid_Pix_BrCode_Is_Not_Echoed_In_The_Json_Error()
+    {
+        JsonSerializerOptions options = new JsonSerializerOptions().AddBrDocsConverters();
+        string valid = PixPayload.CreateStatic("52998224725", "Fulano de Tal", "BRASILIA").Build().ToString();
+        string tampered = valid[..^1] + (valid[^1] == '0' ? '1' : '0');
+
+        JsonException ex = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<PixPayload>(JsonSerializer.Serialize(tampered), options));
+
+        Assert.DoesNotContain(tampered, ex.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("52998224725", ex.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("FULANO", ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CRC", ex.Message, StringComparison.Ordinal);
+    }
 }

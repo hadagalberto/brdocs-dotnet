@@ -195,7 +195,10 @@ public sealed class PixKeyTests
     public void Normalize_Throws_With_A_Clear_Message_For_Invalid_Input()
     {
         FormatException exception = Assert.Throws<FormatException>(() => PixKey.Normalize("not a key"));
-        Assert.Contains("not a key", exception.Message);
+        // 2026-12 review follow-up (P3-12 extended to Pix keys): the invalid key is no longer
+        // echoed. It has 7 letters, fewer than 11, so the P3-12 rule masks all of them.
+        Assert.DoesNotContain("not a key", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("'*** * ***'", exception.Message, StringComparison.Ordinal);
         Assert.Contains("CPF", exception.Message);
     }
 
