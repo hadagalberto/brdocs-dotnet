@@ -7,6 +7,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### 2026-12 maintainer improvements
+
+See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-by-item status.
+
+- **Fixed (Pix interoperability, P1-1):** merchant name and city (fields 59/60) accept every
+  printable ASCII character (EMV "ans"), so payloads such as `LOJA X LTDA.` and `M&M DOCES` from
+  real generators parse and build. Field 62 sub-fields 50–99 are decoded as nested
+  payment-system templates (e.g. the BCB `62-50` `br.gov.bcb.brcode` template, 30 characters) and
+  only sub-fields 01–09 keep the 25-character limit. Unreserved templates 80–99 accept any GUI.
+  New `PixPayloadBuilder.WithAdditionalDataTemplate` and `PixTlv.CreateChildTemplate`.
+- **Added:** `Uf` enum (IBGE codes) with `UfExtensions`.
+
 ### Added
 
 - **Core value objects** (`BrDocs`): `Cpf` (with `FiscalRegion`), `Cnpj` (numeric and the new

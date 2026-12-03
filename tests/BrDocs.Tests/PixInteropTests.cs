@@ -92,4 +92,53 @@ public sealed class PixInteropTests
         Assert.Throws<ArgumentException>(() =>
             PixPayload.CreateStatic("fulano@example.com", "LOJA\u0001", "SAO PAULO"));
     }
+
+    [Fact]
+    public void The_Builder_Reproduces_The_Payment_System_Template_Vector()
+    {
+        // The hand-built vector above (CRC checked with an independent CRC16/CCITT-FALSE) is what
+        // a static payload with the BCB 62-50 template must encode to, byte for byte.
+        PixTlv brcode = PixTlv.CreateChildTemplate("50", new[]
+        {
+            PixTlv.Create("00", "br.gov.bcb.brcode"),
+            PixTlv.Create("01", "1.0.0"),
+        });
+        PixPayload built = PixPayload.CreateStatic("fulano@example.com", "FULANO", "BRASILIA")
+            .WithAdditionalDataTemplate(brcode)
+            .Build();
+        Assert.Equal(HandBuilt62Template, built.ToString());
+
+        Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic("fulano@example.com", "FULANO", "BRASILIA")
+            .WithAdditionalDataTemplate(PixTlv.Create("50", "not a template")));
+        Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic("fulano@example.com", "FULANO", "BRASILIA")
+            .WithAdditionalDataTemplate(PixTlv.CreateChildTemplate("50", new[] { PixTlv.Create("00", "café") })));
+    }
+
+    [Fact]
+    public void A_Legacy_Free_Text_Payment_System_Sub_Field_Is_A_Leaf_For_Both_Validator_And_Decoder()
+    {
+        // "1234" starts like a TLV header but does not decompose (length 34 > 0 remaining), so the
+        // validator and PixTlv both treat 62-50 as a free-text leaf; they must agree.
+        string payload = Oracles.FixCrc(HandBuiltHyphen.Replace("62070503***", "62150503***50041234", StringComparison.Ordinal));
+        Assert.True(PixPayload.IsValid(payload));
+        PixTlv field = Assert.Single(PixPayload.Parse(payload).AdditionalDataFields, f => f.Id == "50");
+        Assert.False(field.IsTemplate);
+        Assert.Equal("1234", field.Value);
+        Assert.Equal(payload, PixPayload.Parse(payload).ToString());
+    }
+
+    [Fact]
+    public void Parsed_Payloads_Still_Enforce_The_Limits()
+    {
+        // CRCs repaired by the test suite's independent CRC16/CCITT-FALSE oracle.
+        string name26 = Oracles.FixCrc(HandBuiltHyphen.Replace("5913JOAO-PEDRO ME", "5926" + new string('N', 26), StringComparison.Ordinal));
+        string txid26 = Oracles.FixCrc(HandBuiltHyphen.Replace("62070503***", "62300526" + new string('T', 26), StringComparison.Ordinal));
+        string control = Oracles.FixCrc(HandBuiltHyphen.Replace("JOAO-PEDRO ME", "JOAOPEDRO ME", StringComparison.Ordinal));
+        string city16 = Oracles.FixCrc(HandBuiltHyphen.Replace("6009SAO PAULO", "6016" + new string('C', 16), StringComparison.Ordinal));
+        foreach (string payload in new[] { name26, txid26, control, city16 })
+        {
+            Assert.False(PixPayload.IsValid(payload));
+            Assert.Throws<FormatException>(() => PixPayload.Parse(payload));
+        }
+    }
 }

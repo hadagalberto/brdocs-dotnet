@@ -18,7 +18,7 @@ namespace BrDocs;
 /// <para>
 /// The name and the city are normalized when the builder starts: diacritics are stripped
 /// ("Brasília" → "BRASILIA" with <see cref="WithCity(string, bool)"/>'s uppercasing, or
-/// "Brasilia" without) and any character outside ASCII letters, digits and spaces is rejected.
+/// "Brasilia" without) and any character outside printable ASCII (EMV "ans", 0x20-0x7E) is rejected.
 /// Dynamic payloads refuse a txid and an amount — the manual, section 2.7: "Os campos Valor e
 /// Identificador da Transação (txid) não devem ser preenchidos no QR Code dinâmico".
 /// </para>
@@ -263,6 +263,42 @@ public sealed class PixPayloadBuilder
             throw new ArgumentException($"The additional data sub-field {id} is already set.", nameof(id));
         }
         _additionalData.Add(PixTlv.CreateChild(id, normalized));
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a payment-system-specific template (field 62 sub-field 50–99, EMV QRCPS-MPM section
+    /// 4.8) — for example the BCB template <c>62-50</c> carrying <c>00 = br.gov.bcb.brcode</c>
+    /// and <c>01 = 1.0.0</c>.
+    /// </summary>
+    /// <param name="template">
+    /// The template, built with <see cref="PixTlv.CreateChildTemplate(string, IEnumerable{PixTlv})"/>;
+    /// its ID must be 50–99 and every child value must be printable ASCII.
+    /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="template"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The value is not a template with ID 50–99, it has no children, a child value is not
+    /// printable ASCII, or the ID is already used.
+    /// </exception>
+    public PixPayloadBuilder WithAdditionalDataTemplate(PixTlv template)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        if (!template.IsTemplate || TemplateId(template) is not (>= 50 and <= 99) || template.Children!.Count == 0)
+        {
+            throw new ArgumentException($"'{template.Id}' is not a non-empty payment-system-specific template (50-99).", nameof(template));
+        }
+        foreach (PixTlv child in template.Children)
+        {
+            if (!PixText.IsAllowedFreeText(child.Value))
+            {
+                throw new ArgumentException($"The template child {child.Id} must hold printable ASCII only.", nameof(template));
+            }
+        }
+        if (_additionalData.Exists(field => field.Id == template.Id))
+        {
+            throw new ArgumentException($"The additional data sub-field {template.Id} is already set.", nameof(template));
+        }
+        _additionalData.Add(template);
         return this;
     }
 

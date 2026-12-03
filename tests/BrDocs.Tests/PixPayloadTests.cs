@@ -292,8 +292,13 @@ public sealed class PixPayloadTests
 
         PixTlv notATemplate = PixTlv.Create("59", "value");
         Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic(EvpKey, "Fulano de Tal", "BRASILIA").WithUnreservedTemplate(notATemplate));
-        PixTlv wrongGui = PixTlv.CreateTemplate("80", new[] { PixTlv.Create("00", "outro.arranjo") });
-        Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic(EvpKey, "Fulano de Tal", "BRASILIA").WithUnreservedTemplate(wrongGui));
+        // 2026-12 review P1-1: EMV QRCPS-MPM section 4.8 lets an unreserved template (80-99) carry
+        // any GUI in sub-field 00, so another arrangement's GUI is accepted; a template without a
+        // GUI sub-field 00 is still refused.
+        PixTlv otherGui = PixTlv.CreateTemplate("80", new[] { PixTlv.Create("00", "outro.arranjo") });
+        Assert.True(PixPayload.IsValid(PixPayload.CreateStatic(EvpKey, "Fulano de Tal", "BRASILIA").WithUnreservedTemplate(otherGui).Build().ToString()));
+        PixTlv noGui = PixTlv.CreateTemplate("80", new[] { PixTlv.Create("01", "outro.arranjo") });
+        Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic(EvpKey, "Fulano de Tal", "BRASILIA").WithUnreservedTemplate(noGui));
         PixTlv repeated = PixTlv.CreateTemplate("81", new[] { PixTlv.Create("00", "br.gov.bcb.pix") });
         Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic(EvpKey, "Fulano de Tal", "BRASILIA")
             .WithUnreservedTemplate(recurrence).WithUnreservedTemplate(repeated));
@@ -327,13 +332,28 @@ public sealed class PixPayloadTests
     [InlineData("")]                           // empty
     [InlineData("   ")]                        // spaces only (restored: commit 1ade2ff removed it)
     [InlineData("Foo漢Bar")]                    // characters outside the ASCII set
-    [InlineData("Foo Bar!")]                   // punctuation outside the allowed set
     [InlineData("Ægir Industries")]            // Æ has no single-letter ASCII base
     [InlineData("Foo\u0000Bar")]               // control character
     public void Invalid_Names_Are_Rejected(string name)
     {
         Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic(EvpKey, name, "BRASILIA"));
         Assert.Throws<ArgumentException>(() => PixPayload.CreateStatic(EvpKey, "Fulano de Tal", name));
+    }
+
+    // 2026-12 review P1-1: "Foo Bar!" moved here from Invalid_Names_Are_Rejected. Fields 59 and 60
+    // are EMV QRCPS-MPM format "ans" (alphanumeric special: every printable ASCII character), so
+    // ordinary punctuation such as "!", ".", "&", "-" and "/" is valid in a merchant name or city.
+    [Theory]
+    [InlineData("Foo Bar!")]
+    [InlineData("LOJA X LTDA.")]
+    [InlineData("M&M")]
+    [InlineData("A/B-C")]
+    public void Punctuated_Names_Are_Accepted(string name)
+    {
+        PixPayload payload = PixPayload.CreateStatic(EvpKey, name, "BRASILIA").Build();
+        Assert.Equal(name, payload.Name);
+        Assert.True(PixPayload.IsValid(payload.ToString()));
+        Assert.Equal(name, PixPayload.CreateStatic(EvpKey, "Fulano de Tal", name).Build().City);
     }
 
     [Fact]
@@ -429,10 +449,13 @@ public sealed class PixPayloadTests
         { Replace(StaticVector, "5802BR", Oracles.Tlv("58", "US")), "must be 'BR'" },
         { Remove(StaticVector, "5913Fulano de Tal"), "merchant name (field 59) is missing" },
         { Replace(StaticVector, "5913Fulano de Tal", Oracles.Tlv("59", "")), "merchant name (field 59) is missing" },
-        { Replace(StaticVector, "Fulano de Tal", "Fulano dé Tal"), "1..25 letters, digits and spaces" },
-        { Replace(StaticVector, "5913Fulano de Tal", Oracles.Tlv("59", new string('F', 26))), "1..25 letters, digits and spaces" },
+        // 2026-12 review P1-1: fields 59/60 are EMV "ans", so the message now says "printable ASCII
+        // characters" instead of "letters, digits and spaces"; each case still fails on the field.
+        { Replace(StaticVector, "Fulano de Tal", "Fulano dé Tal"), "merchant name (field 59) must hold 1..25 printable ASCII characters" },
+        { Replace(StaticVector, "Fulano de Tal", "Fulanode Tal"), "merchant name (field 59) must hold 1..25 printable ASCII characters" },
+        { Replace(StaticVector, "5913Fulano de Tal", Oracles.Tlv("59", new string('F', 26))), "merchant name (field 59) must hold 1..25 printable ASCII characters" },
         { Remove(StaticVector, "6008BRASILIA"), "merchant city (field 60) is missing" },
-        { Replace(StaticVector, "6008BRASILIA", Oracles.Tlv("60", new string('C', 16))), "1..15 letters, digits and spaces" },
+        { Replace(StaticVector, "6008BRASILIA", Oracles.Tlv("60", new string('C', 16))), "merchant city (field 60) must hold 1..15 printable ASCII characters" },
 
         // Additional data template.
         { Remove(StaticVector, "62070503***"), "Reference Label" },
@@ -441,6 +464,9 @@ public sealed class PixPayloadTests
         { Replace(StaticVector, "62070503***", Oracles.Tlv("62", Oracles.Tlv("12", "***"))), "01-09 and 50-99 only" },
         { Replace(StaticVector, "62070503***", Oracles.Tlv("62", Oracles.Tlv("05", new string('T', 26)))), "25-character limit" },
         { Replace(StaticVector, "62070503***", Oracles.Tlv("62", "0503***x")), "not fully consumed" },
+        // P1-1: sub-fields 50-99 are templates, but their leaves stay single-byte ASCII.
+        { Replace(StaticVector, "62070503***", Oracles.Tlv("62", "0503***" + Oracles.Tlv("50", Oracles.Tlv("00", "br.gov.bcb.brcodé")))), "must hold single-byte characters" },
+        { Replace(StaticVector, "62070503***", Oracles.Tlv("62", "0503***" + Oracles.Tlv("51", "café"))), "must hold single-byte characters" },
 
         // Unreserved templates and duplicates.
         { Append(StaticVector, Oracles.Tlv("80", Oracles.Tlv("01", "AAAA"))), "unreserved template (80-99)" },

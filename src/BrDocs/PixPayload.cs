@@ -148,10 +148,10 @@ public sealed class PixPayload : IEquatable<PixPayload>
     /// <summary>The country code (field 58): "BR".</summary>
     public string Country => FindField(_fields, "58")!.Value;
 
-    /// <summary>The merchant name (field 59) — up to 25 letters, digits and spaces.</summary>
+    /// <summary>The merchant name (field 59) — up to 25 printable ASCII characters (EMV "ans").</summary>
     public string Name => FindField(_fields, "59")!.Value;
 
-    /// <summary>The merchant city (field 60) — up to 15 letters, digits and spaces.</summary>
+    /// <summary>The merchant city (field 60) — up to 15 printable ASCII characters (EMV "ans").</summary>
     public string City => FindField(_fields, "60")!.Value;
 
     /// <summary>
@@ -178,7 +178,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// The key is not a valid Pix key, or the name or city is empty, too long or holds a
-    /// character outside letters, digits and spaces.
+    /// character outside printable ASCII.
     /// </exception>
     public static PixPayloadBuilder CreateStatic(string key, string name, string city)
     {
@@ -203,7 +203,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
     /// <exception cref="ArgumentNullException">Any argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// The location is invalid, or the name or city is empty, too long or holds a character
-    /// outside letters, digits and spaces.
+    /// outside printable ASCII.
     /// </exception>
     public static PixPayloadBuilder CreateDynamic(string location, string name, string city)
     {

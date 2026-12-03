@@ -617,11 +617,12 @@ internal static class PixBrCode
                     }
                 }
             }
-            else if (LooksLikeTlv(subValue) && !TryWalkNestedTemplate(subValue, out Error nestedError))
+            else if (!IsAllowedPaymentSystemData(subValue))
             {
-                // Sub-fields 50-99 are payment-system-specific templates (EMV section 4.8):
-                // when the content is TLV, it must decompose fully into unique child objects.
-                error = nestedError;
+                // Sub-fields 50-99: a payment-system-specific template whose leaves, or the free
+                // text of a legacy leaf, must still be single-byte printable ASCII (the CRC and
+                // TLV lengths describe the emitted bytes).
+                error = Error.AdditionalDataInvalid;
                 return false;
             }
             cursor += 4 + subLength;
@@ -629,42 +630,43 @@ internal static class PixBrCode
         return true;
     }
 
-    /// <summary>True when the value starts with a four-digit TLV header.</summary>
-    private static bool LooksLikeTlv(ReadOnlySpan<char> value)
-        => value.Length >= 4
-            && char.IsAsciiDigit(value[0]) && char.IsAsciiDigit(value[1])
-            && char.IsAsciiDigit(value[2]) && char.IsAsciiDigit(value[3]);
-
-    /// <summary>Walks a nested payment-system-specific template (field 62 sub-fields 50–99).</summary>
-    private static bool TryWalkNestedTemplate(ReadOnlySpan<char> value, out Error error)
+    /// <summary>
+    /// Validates the content of a field 62 sub-field 50–99. When the content decomposes fully
+    /// into unique child objects it is a payment-system-specific template (EMV QRCPS-MPM section
+    /// 4.8) and every child value must be printable ASCII; otherwise it is a legacy free-text
+    /// leaf held to the same character set. <see cref="PixTlv"/> decodes with the same predicate,
+    /// so validation and the exposed structure always agree.
+    /// </summary>
+    /// <remarks>This method performs no allocations.</remarks>
+    private static bool IsAllowedPaymentSystemData(ReadOnlySpan<char> value)
     {
-        error = Error.None;
         Span<bool> seen = stackalloc bool[100];
         int cursor = 0;
-        while (cursor < value.Length)
+        bool isTemplate = !value.IsEmpty;
+        while (isTemplate && cursor < value.Length)
         {
             int remaining = value.Length - cursor;
-            if (remaining < 4)
+            if (remaining < 4 || !TryReadHeader(value.Slice(cursor, 4), out int subId, out int subLength)
+                || remaining - 4 < subLength || seen[subId])
             {
-                error = Error.TemplateTrailingData;
-                return false;
-            }
-            if (!TryReadHeader(value.Slice(cursor, 4), out int subId, out int subLength))
-            {
-                error = Error.InvalidId;
-                return false;
-            }
-            if (remaining - 4 < subLength)
-            {
-                error = Error.TruncatedValue;
-                return false;
-            }
-            if (seen[subId])
-            {
-                error = Error.DuplicateId;
-                return false;
+                isTemplate = false;
+                break;
             }
             seen[subId] = true;
+            cursor += 4 + subLength;
+        }
+        if (!isTemplate)
+        {
+            return PixText.IsAllowedFreeText(value);
+        }
+        cursor = 0;
+        while (cursor < value.Length)
+        {
+            TryReadHeader(value.Slice(cursor, 4), out _, out int subLength);
+            if (!PixText.IsAllowedFreeText(value.Slice(cursor + 4, subLength)))
+            {
+                return false;
+            }
             cursor += 4 + subLength;
         }
         return true;

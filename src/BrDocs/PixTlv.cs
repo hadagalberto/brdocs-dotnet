@@ -360,8 +360,19 @@ public sealed class PixTlv : IEquatable<PixTlv>
         }
         ReadOnlySpan<char> value = text.Slice(4, length);
         string idText = new string(text[..2]);
-        bool paymentChild = parentId == 62 && id is >= 50 and <= 99;
-        if (!allowTemplate || (!IsTemplateId(id) && !paymentChild))
+        if (parentId == 62 && id is >= 50 and <= 99)
+        {
+            // Payment-system-specific sub-fields of field 62 (EMV QRCPS-MPM section 4.8) are
+            // templates — e.g. the BCB 62-50 "0017br.gov.bcb.brcode01051.0.0" — when their content
+            // decomposes fully into unique leaf objects; anything else (legacy issuers put free
+            // text there) stays a leaf. PixBrCode applies the same predicate when validating.
+            consumed = 4 + length;
+            decoded = TryDecodeLevel(value, allowTemplates: false, requireAtLeastOne: true, parentId: id, out List<PixTlv>? nested) && nested is not null
+                ? new PixTlv(idText, string.Empty, nested, consumed)
+                : new PixTlv(idText, new string(value), null, consumed);
+            return true;
+        }
+        if (!allowTemplate || !IsTemplateId(id))
         {
             consumed = 4 + length;
             decoded = new PixTlv(idText, new string(value), null, consumed);
@@ -369,14 +380,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
         }
         if (!TryDecodeLevel(value, allowTemplates: false, requireAtLeastOne: false, parentId: id, out List<PixTlv>? children))
         {
-            if (!paymentChild)
-            {
-                return false;
-            }
-            // Legacy issuers used 62-50..99 as free-text leaves; keep those parseable.
-            consumed = 4 + length;
-            decoded = new PixTlv(idText, new string(value), null, consumed);
-            return true;
+            return false;
         }
         consumed = 4 + length;
         decoded = new PixTlv(idText, string.Empty, children ?? new List<PixTlv>(), consumed);
@@ -404,7 +408,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
             {
                 return false;
             }
-            if (!allowTemplates && decoded.IsTemplate)
+            if (!allowTemplates && decoded.IsTemplate && parentId != 62)
             {
                 return false;
             }
