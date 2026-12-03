@@ -258,20 +258,52 @@ internal static class Oracles
             builder.Append(c);
         }
         string digits = builder.ToString();
-        if (digits.Length is not (13 or 12 or 11 or 10))
+
+        // P3-11: non-geographic numbers (ANATEL numbering plan) and the dialing prefixes.
+        // "0X00" + 7 digits with X in {3, 5, 8, 9}; nationwide 3003/4003/4004/4020/4062 + 4 digits.
+        static bool IsServiceNumber(string number)
+            => number.Length == 10 && number[0] is '3' or '5' or '8' or '9' && number[1..3] == "00";
+        static bool IsNationwide(string number)
+            => number.Length == 8 && number[..4] is "3003" or "4003" or "4004" or "4020" or "4062";
+
+        if (plus)
         {
-            return false;
+            // E.164: "+55" + geographic number, or + non-geographic number without the trunk zero.
+            if (!digits.StartsWith("55", StringComparison.Ordinal))
+            {
+                return false;
+            }
+            string international = digits[2..];
+            return IsServiceNumber(international) || IsNationwide(international)
+                || (international.Length is 10 or 11 && IsGeographic(international));
         }
-        int offset = digits.Length >= 12 ? 2 : 0;
-        if (offset != 0 && !digits.StartsWith("55", StringComparison.Ordinal))
+        if (digits.Length == 8)
         {
-            return false;
+            return IsNationwide(digits);
         }
-        if (plus && offset == 0)
+        if (digits.Length is 10 or 11 && digits[0] != '0')
         {
-            return false;
+            return IsGeographic(digits);
         }
-        string national = digits[offset..];
+        if (digits.Length is 11 or 12 && digits[0] == '0')
+        {
+            // "0800 123 4567" as dialed, or the trunk prefix 0 + DDD + number.
+            return (digits.Length == 11 && IsServiceNumber(digits[1..])) || IsGeographic(digits[1..]);
+        }
+        if (digits.Length is 12 or 13 && digits.StartsWith("55", StringComparison.Ordinal))
+        {
+            return IsGeographic(digits[2..]);
+        }
+        if (digits.Length is 13 or 14 && digits[0] == '0' && digits[1] != '0')
+        {
+            // 0 + CSP (2 digits, not starting with 0) + DDD + number.
+            return IsGeographic(digits[3..]);
+        }
+        return false;
+    }
+
+    private static bool IsGeographic(string national)
+    {
         int ddd = int.Parse(national[..2], CultureInfo.InvariantCulture);
         if (!ValidDdds.Contains(ddd))
         {

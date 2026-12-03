@@ -659,6 +659,23 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidTelefoneBr(value), TelefoneBr.IsValid(value));
     }
 
+    // P3-11: digit strings of every length the parser considers (8–14), half of them with the
+    // trunk zero and some with a 0X00 service prefix, so the new branches are exercised.
+    [Property(MaxTest = 1_000)]
+    public void TelefoneBr_Matches_The_Oracle_For_Prefixed_Digits(int seed)
+    {
+        Random random = new(seed);
+        int length = random.Next(8, 15);
+        string value = Oracles.RandomString(seed, length, Oracles.DigitsAlphabet);
+        value = random.Next(3) switch
+        {
+            0 => "0" + value[1..],
+            1 => "0" + "3589"[random.Next(4)] + "00" + value[4..],
+            _ => value,
+        };
+        Assert.Equal(Oracles.IsValidTelefoneBr(value), TelefoneBr.IsValid(value));
+    }
+
     [Property(MaxTest = 1_000)]
     public void TelefoneBr_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
