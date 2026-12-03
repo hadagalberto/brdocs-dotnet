@@ -288,10 +288,54 @@ public sealed class ReadmeTests
     /// Both READMEs are written in lockstep: if a code sample is added, a mirrored test must be
     /// added here as well. This test keeps the two languages from drifting apart.
     /// </summary>
+    // README sample: DF-e access keys and CNS.
+    [Fact]
+    public void Readme_14_ChaveAcesso_And_Cns()
+    {
+        ChaveAcesso chave = ChaveAcesso.Parse("52060433009911002506550120000007800267301615"); // MOC 7.00 example
+        Console.WriteLine(chave);                      // 5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615
+        Console.WriteLine(chave.Uf);                   // GO
+        Console.WriteLine(chave.Emissao.Year);         // 2006
+        Console.WriteLine(chave.Emissao.Month);        // 4
+        Console.WriteLine(chave.Modelo);               // Nfe
+        Console.WriteLine(chave.Serie);                // 12
+        Console.WriteLine(chave.Numero);               // 780
+        Console.WriteLine(chave.CheckDigit);           // 5
+
+        ChaveAcesso mdfe = ChaveAcesso.Parse("3126 0812 ABC3 4501 DE35 5800 2000 0048 2117 3019 2840");
+        Console.WriteLine(mdfe.Modelo);                // Mdfe
+        Console.WriteLine(mdfe.IsAlphanumeric);        // True
+        Console.WriteLine(mdfe.TryGetCnpj(out Cnpj emitente)); // True
+        Console.WriteLine(emitente);                   // 12.ABC.345/01DE-35
+
+        Cns cns = Cns.Parse("898765432109870");
+        Console.WriteLine(cns);                        // 898 7654 3210 9870
+        Console.WriteLine(cns.IsProvisional);          // True
+        Console.WriteLine(Cns.Parse("100 0000 0006 0018").IsDefinitive); // True
+        Console.WriteLine(Cns.IsValid("898765432109871")); // False
+
+        Assert.Equal("5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615", chave.ToString());
+        Assert.Equal("GO", chave.Uf.ToString());
+        Assert.Equal(2006, chave.Emissao.Year);
+        Assert.Equal(4, chave.Emissao.Month);
+        Assert.Equal("Nfe", chave.Modelo.ToString());
+        Assert.Equal(12, chave.Serie);
+        Assert.Equal(780, chave.Numero);
+        Assert.Equal(5, chave.CheckDigit);
+        Assert.Equal("Mdfe", mdfe.Modelo.ToString());
+        Assert.True(mdfe.IsAlphanumeric);
+        Assert.True(mdfe.TryGetCnpj(out Cnpj cnpj));
+        Assert.Equal("12.ABC.345/01DE-35", cnpj.ToString());
+        Assert.Equal("898 7654 3210 9870", cns.ToString());
+        Assert.True(cns.IsProvisional);
+        Assert.True(Cns.Parse("100 0000 0006 0018").IsDefinitive);
+        Assert.False(Cns.IsValid("898765432109871"));
+    }
+
     [Fact]
     public void Readme_Code_Blocks_Are_All_Mirrored()
     {
-        const int mirroredSamples = 13;
+        const int mirroredSamples = 14;
 
         foreach (string fileName in new[] { "README.md", "README.pt-BR.md" })
         {

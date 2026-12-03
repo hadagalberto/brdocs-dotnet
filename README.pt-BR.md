@@ -42,6 +42,8 @@ Alvos: `net8.0` e `net10.0`.
 | Boleto (FEBRABAN) | `Boleto` | barras 44 dígitos / linha digitável 47 | mod 10 × 3 + mod 11 | `Generate()` |
 | Arrecadação / convênio | `Arrecadacao` | barras de 44 dígitos / linha 48 | mod 10 ou 11 (escolhido pelo 3º dígito) para o DV geral e os 4 DVs de campo | `Generate()` |
 | Pix BR Code | `PixPayload` | TLV EMV® QRCPS-MPM | CRC16/CCITT-FALSE | builder |
+| Chave de acesso de DF-e (NF-e, NFC-e, CT-e, CT-e OS, MDF-e) | `ChaveAcesso` | `5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615` | mod 11 (ASCII − 48 para CNPJ alfanumérico) | `Generate()` |
+| CNS (Cartão Nacional de Saúde) | `Cns` | `898 7654 3210 9870` | definitivo: reconstruído a partir da base; provisório: Σ × 15..1 mod 11 | `Generate()`, `GenerateProvisional()` |
 
 Os parsers ignoram `.`, `-`, `/` e espaços (além de parênteses e `+` inicial em telefones e da
 normalização de caixa em letras). Qualquer outro caractere é rejeitado. O valor `default` de cada
@@ -115,6 +117,42 @@ Console.WriteLine(phone.Ddd);                          // 11
 Console.WriteLine(phone.IsMobile);                     // True
 Console.WriteLine(phone.ToE164());                     // +5511912345678
 Console.WriteLine(TelefoneBr.IsValid("11712345678"));  // False (prefixo inválido)
+```
+
+### Chave de acesso de DF-e e CNS
+
+`ChaveAcesso` lê a chave de 44 caracteres de NF-e (55), NFC-e (65), CT-e (57), CT-e OS (67) e
+MDF-e (58): `cUF AAMM CNPJ/CPF mod serie nNF tpEmis cNF cDV`. O DV é módulo 11 com pesos 2–9 da
+direita para a esquerda (MOC 7.00, item 2.2.6.2); conforme a NT Conjunta 2025.001, o CNPJ do
+emitente pode ser alfanumérico e cada caractere vale seu código ASCII menos 48. As posições do
+emitente também podem conter um CPF precedido de `000`; `TryGetCnpj`/`TryGetCpf` distinguem os
+casos. `Cns` valida o Cartão Nacional de Saúde: números definitivos começam com 1 ou 2, e os
+provisórios com 7, 8 ou 9.
+
+```csharp
+using BrDocs;
+
+ChaveAcesso chave = ChaveAcesso.Parse("52060433009911002506550120000007800267301615"); // exemplo do MOC 7.00
+Console.WriteLine(chave);                      // 5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615
+Console.WriteLine(chave.Uf);                   // GO
+Console.WriteLine(chave.Emissao.Year);         // 2006
+Console.WriteLine(chave.Emissao.Month);        // 4
+Console.WriteLine(chave.Modelo);               // Nfe
+Console.WriteLine(chave.Serie);                // 12
+Console.WriteLine(chave.Numero);               // 780
+Console.WriteLine(chave.CheckDigit);           // 5
+
+ChaveAcesso mdfe = ChaveAcesso.Parse("3126 0812 ABC3 4501 DE35 5800 2000 0048 2117 3019 2840");
+Console.WriteLine(mdfe.Modelo);                // Mdfe
+Console.WriteLine(mdfe.IsAlphanumeric);        // True
+Console.WriteLine(mdfe.TryGetCnpj(out Cnpj emitente)); // True
+Console.WriteLine(emitente);                   // 12.ABC.345/01DE-35
+
+Cns cns = Cns.Parse("898765432109870");
+Console.WriteLine(cns);                        // 898 7654 3210 9870
+Console.WriteLine(cns.IsProvisional);          // True
+Console.WriteLine(Cns.Parse("100 0000 0006 0018").IsDefinitive); // True
+Console.WriteLine(Cns.IsValid("898765432109871")); // False
 ```
 
 ## Boleto (FEBRABAN)
@@ -276,7 +314,8 @@ Console.WriteLine(valid); // True
 ```
 
 Atributos disponíveis: `[Cpf]`, `[Cnpj]`, `[CpfOrCnpj]`, `[Cep]`, `[Pis]`, `[TituloEleitor]`,
-`[Cnh]`, `[Renavam]`, `[Placa]`, `[TelefoneBr]`, `[PixKey]` e `[LinhaDigitavel]`.
+`[Cnh]`, `[Renavam]`, `[Placa]`, `[TelefoneBr]`, `[PixKey]`, `[LinhaDigitavel]`, `[ChaveAcesso]` e
+`[Cns]`.
 
 ### FluentValidation
 
@@ -299,7 +338,8 @@ Console.WriteLine(valid); // True
 ```
 
 Outras extensões: `MustBeCpfOrCnpj`, `MustBeCep`, `MustBePis`, `MustBeTituloEleitor`, `MustBeCnh`,
-`MustBeRenavam`, `MustBePlaca`, `MustBePixKey` e `MustBeLinhaDigitavel`.
+`MustBeRenavam`, `MustBePlaca`, `MustBePixKey`, `MustBeLinhaDigitavel`, `MustBeChaveAcesso` e
+`MustBeCns`.
 
 ### System.Text.Json
 
