@@ -134,19 +134,19 @@ jobs:
             dotnet pack "src/$project/$project.csproj" --configuration Release -p:VersionSuffix=ci --output ./artifacts
           done
 
-      # Only the local folder and nuget.org: BrDocs 0.1.0-ci can only come from ./artifacts.
-      - name: Generate nuget.config
+      # The README's own commands: a nuget.config for this folder only (nuget.org) plus the local
+      # feed, so BrDocs 0.1.0-ci can only come from ./artifacts. The user-level NuGet
+      # configuration must stay untouched.
+      - name: Generate nuget.config with the README commands
         run: |
-          cat > nuget.config <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <configuration>
-            <packageSources>
-              <clear />
-              <add key="local" value="./artifacts" />
-              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-            </packageSources>
-          </configuration>
-          XML
+          dotnet new nugetconfig
+          dotnet nuget add source ./artifacts --name brdocs-local --configfile nuget.config
+          cat nuget.config
+          user_config="$HOME/.nuget/NuGet/NuGet.Config"
+          if [ -f "$user_config" ] && grep -q brdocs-local "$user_config"; then
+            echo "::error::the README commands changed the user-level NuGet configuration"
+            exit 1
+          fi
 
       - name: Test the README samples against the packages
         run: dotnet test tests/BrDocs.ReadmeTests/BrDocs.ReadmeTests.csproj --configuration Release -p:BrDocsPackageVersion=0.1.0-ci

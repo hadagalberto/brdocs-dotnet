@@ -29,9 +29,19 @@ dotnet pack src/BrDocs.EntityFrameworkCore/BrDocs.EntityFrameworkCore.csproj -c 
 dotnet pack src/BrDocs.OpenApi/BrDocs.OpenApi.csproj -c Release -o ./artifacts
 ```
 
-Depois, no seu projeto, adicione `./artifacts` como fonte de pacotes (por exemplo
-`dotnet nuget add source /caminho/para/brdocs-dotnet/artifacts --name brdocs-local`) e referencie os
-pacotes necessários — ou referencie os projetos `src/*` diretamente com `<ProjectReference>`:
+Depois, adicione `./artifacts` como fonte de pacotes só para o seu projeto. Rode isto na pasta do
+seu projeto: `dotnet new nugetconfig` cria ali um `nuget.config` (só com o nuget.org), e
+`--configfile nuget.config` adiciona o feed local a esse arquivo, sem alterar a configuração do
+NuGet do seu usuário:
+
+```shell
+dotnet new nugetconfig
+dotnet nuget add source /caminho/para/brdocs-dotnet/artifacts --name brdocs-local --configfile nuget.config
+dotnet add package BrDocs --version 0.1.0
+```
+
+Referencie assim os pacotes necessários — ou referencie os projetos `src/*` diretamente com
+`<ProjectReference>`:
 
 | Pacote | Conteúdo |
 |---|---|

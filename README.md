@@ -28,9 +28,19 @@ dotnet pack src/BrDocs.EntityFrameworkCore/BrDocs.EntityFrameworkCore.csproj -c 
 dotnet pack src/BrDocs.OpenApi/BrDocs.OpenApi.csproj -c Release -o ./artifacts
 ```
 
-Then, in your project, add `./artifacts` as a package source (for example
-`dotnet nuget add source /path/to/brdocs-dotnet/artifacts --name brdocs-local`) and reference the
-packages you need — or reference the `src/*` projects directly with `<ProjectReference>`:
+Then add `./artifacts` as a package source for your project only. Run this in your project's
+folder: `dotnet new nugetconfig` creates a `nuget.config` there (nuget.org only), and
+`--configfile nuget.config` adds the local feed to that file, so your user-wide NuGet
+configuration is not changed:
+
+```shell
+dotnet new nugetconfig
+dotnet nuget add source /path/to/brdocs-dotnet/artifacts --name brdocs-local --configfile nuget.config
+dotnet add package BrDocs --version 0.1.0
+```
+
+Reference the packages you need that way — or reference the `src/*` projects directly with
+`<ProjectReference>`:
 
 | Package | Contents |
 |---|---|

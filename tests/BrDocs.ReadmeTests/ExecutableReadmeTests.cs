@@ -173,6 +173,40 @@ public sealed class ExecutableReadmeTests
         Assert.True(checkedCommands >= 2, $"{readme}: expected the sample and benchmark commands");
     }
 
+    // 2026-12 review follow-up: `dotnet nuget add source` without --configfile writes the source
+    // into the user-wide NuGet.Config (%AppData%\NuGet or ~/.nuget/NuGet), which changes every
+    // other project of the reader. The README must create a folder-local nuget.config first and
+    // add the feed to that file only. CI's package-consumption job runs these same commands and
+    // checks that the user-level configuration did not change.
+    [Theory]
+    [MemberData(nameof(Readmes))]
+    public void Readme_Adds_The_Local_Feed_To_A_Project_Nuget_Config(string readme)
+    {
+        string[] lines = ReadmeFiles.Blocks(File.ReadAllText(ReadmeFiles.Find(readme)), "shell")
+            .SelectMany(block => block.Split('\n'))
+            .Select(line => line.Trim())
+            .ToArray();
+        int create = Array.IndexOf(lines, "dotnet new nugetconfig");
+        Assert.True(create >= 0, $"{readme} must create a project nuget.config with 'dotnet new nugetconfig'");
+        int[] adds = Enumerable.Range(0, lines.Length)
+            .Where(i => lines[i].StartsWith("dotnet nuget add source", StringComparison.Ordinal))
+            .ToArray();
+        Assert.NotEmpty(adds);
+        foreach (int add in adds)
+        {
+            Assert.True(add > create, $"{readme}: '{lines[add]}' runs before the nuget.config exists");
+            Assert.EndsWith("--configfile nuget.config", lines[add], StringComparison.Ordinal);
+        }
+        // Prose outside the shell blocks must not show the user-wide form either.
+        foreach (string line in File.ReadAllLines(ReadmeFiles.Find(readme)))
+        {
+            if (line.Contains("nuget add source", StringComparison.Ordinal))
+            {
+                Assert.Contains("--configfile", line, StringComparison.Ordinal);
+            }
+        }
+    }
+
     private static void Compare(string readme, int block, string code, string output, List<string> failures)
     {
         List<string?> expectations = code.Split('\n')
