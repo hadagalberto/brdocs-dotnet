@@ -60,4 +60,7 @@
   <data name="CnsInvalid" xml:space="preserve">
     <value>O campo {0} deve conter um CNS (Cartão Nacional de Saúde) válido.</value>
   </data>
+  <data name="InscricaoEstadualInvalid" xml:space="preserve">
+    <value>O campo {0} deve conter uma Inscrição Estadual válida para a UF informada.</value>
+  </data>
 </root>

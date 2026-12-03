@@ -27,6 +27,7 @@ public static class BrDocsJsonExtensions
         options.Converters.Add(new TelefoneBrJsonConverter(formatted));
         options.Converters.Add(new BoletoJsonConverter(formatted));
         options.Converters.Add(new ArrecadacaoJsonConverter(formatted));
+        options.Converters.Add(new InscricaoEstadualJsonConverter(formatted));
         options.Converters.Add(new PixPayloadJsonConverter());
         options.Converters.Add(new ChaveAcessoJsonConverter(formatted));
         options.Converters.Add(new CnsJsonConverter(formatted));

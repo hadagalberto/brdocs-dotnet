@@ -199,6 +199,79 @@ public static class BrDocsRuleExtensions
             .WithMessage(ValidationMessages.CnsInvalid);
     }
 
+    /// <summary>Requires a valid Inscrição Estadual of a fixed UF.</summary>
+    /// <typeparam name="T">The validated model type.</typeparam>
+    /// <param name="builder">The rule builder.</param>
+    /// <param name="uf">The federative unit whose rule applies.</param>
+    /// <param name="allowIsento">
+    /// Whether the literal <c>ISENTO</c> (exempt taxpayer) is accepted. Defaults to
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>The configured rule.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="uf"/> is not a defined member.</exception>
+    public static IRuleBuilderOptions<T, string?> MustBeInscricaoEstadual<T>(this IRuleBuilder<T, string?> builder, Uf uf, bool allowIsento = false)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        if (!uf.IsDefined())
+        {
+            throw new ArgumentOutOfRangeException(nameof(uf), uf, "Not a Brazilian federative unit.");
+        }
+        return builder
+            .Must((_, value) => value is null || InscricaoEstadual.IsValid(value, uf, allowIsento))
+            .WithMessage(ValidationMessages.InscricaoEstadualInvalid);
+    }
+
+    /// <summary>
+    /// Requires a valid Inscrição Estadual of the UF selected from the validated object, e.g.
+    /// <c>RuleFor(x =&gt; x.Ie).MustBeInscricaoEstadual(x =&gt; x.Uf)</c>.
+    /// </summary>
+    /// <typeparam name="T">The validated model type.</typeparam>
+    /// <param name="builder">The rule builder.</param>
+    /// <param name="ufSelector">
+    /// Selects the UF from the validated object. A non-null IE is invalid when the selector returns
+    /// <see langword="null"/> or an undefined value, since it cannot be checked without its UF.
+    /// </param>
+    /// <param name="allowIsento">
+    /// Whether the literal <c>ISENTO</c> (exempt taxpayer) is accepted. Defaults to
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>The configured rule.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBeInscricaoEstadual<T>(this IRuleBuilder<T, string?> builder, Func<T, Uf?> ufSelector, bool allowIsento = false)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(ufSelector);
+        return builder
+            .Must((model, value) => value is null
+                || (ufSelector(model) is { } uf && InscricaoEstadual.IsValid(value, uf, allowIsento)))
+            .WithMessage(ValidationMessages.InscricaoEstadualInvalid);
+    }
+
+    /// <summary>
+    /// Requires a valid Inscrição Estadual of the UF whose two-letter abbreviation (e.g.
+    /// <c>"SP"</c>, case-insensitive) is selected from the validated object.
+    /// </summary>
+    /// <typeparam name="T">The validated model type.</typeparam>
+    /// <param name="builder">The rule builder.</param>
+    /// <param name="ufAbbreviationSelector">
+    /// Selects the UF abbreviation from the validated object. A non-null IE is invalid when the
+    /// selector returns <see langword="null"/> or an unknown abbreviation.
+    /// </param>
+    /// <param name="allowIsento">
+    /// Whether the literal <c>ISENTO</c> (exempt taxpayer) is accepted. Defaults to
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>The configured rule.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBeInscricaoEstadual<T>(this IRuleBuilder<T, string?> builder, Func<T, string?> ufAbbreviationSelector, bool allowIsento = false)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(ufAbbreviationSelector);
+        return builder
+            .Must((model, value) => value is null
+                || (UfExtensions.TryParseAbbreviation(ufAbbreviationSelector(model), out Uf uf)
+                    && InscricaoEstadual.IsValid(value, uf, allowIsento)))
+            .WithMessage(ValidationMessages.InscricaoEstadualInvalid);
+    }
+
     private static bool IsLinhaDigitavel(string value)
     {
         int digits = 0;

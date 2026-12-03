@@ -153,6 +153,41 @@ Console.WriteLine(Cns.Parse("100 0000 0006 0018").IsDefinitive); // True
 Console.WriteLine(Cns.IsValid("898765432109871")); // False
 ```
 
+### Inscrição Estadual
+
+An IE is only meaningful together with the UF that issued it, so every API takes a `Uf`. Each of
+the 27 UFs uses its own SEFAZ algorithm and SINTEGRA presentation mask; `"N"` formats digits only
+(keeping the `P` of a São Paulo rural producer). The literal `ISENTO` (case-insensitive) is accepted
+by `Parse`/`TryParse` and exposed through `IsIsento`, but `IsValid` rejects it unless
+`allowIsento: true` is passed.
+
+```csharp
+using BrDocs;
+
+Console.WriteLine(InscricaoEstadual.IsValid("110.042.490.114", Uf.SP));  // True
+Console.WriteLine(InscricaoEstadual.IsValid("110.042.490.114", Uf.MG));  // False
+
+InscricaoEstadual ie = InscricaoEstadual.Parse("0623079040081", Uf.MG);
+Console.WriteLine(ie);                                 // 062.307.904/0081
+Console.WriteLine(ie.ToString("N"));                   // 0623079040081
+Console.WriteLine(ie.Uf);                              // MG
+
+InscricaoEstadual rural = InscricaoEstadual.Parse("P011004243002", Uf.SP);
+Console.WriteLine(rural);                              // P-01100424.3/002
+
+Console.WriteLine(InscricaoEstadual.IsValid("ISENTO", Uf.SP));                     // False
+Console.WriteLine(InscricaoEstadual.IsValid("ISENTO", Uf.SP, allowIsento: true));  // True
+InscricaoEstadual isento = InscricaoEstadual.Parse("ISENTO", Uf.SP);
+Console.WriteLine(isento.IsIsento);                    // True
+Console.WriteLine(isento);                             // ISENTO
+```
+
+The rules, their sources and the known limits of each UF are documented in the XML docs of
+`InscricaoEstadual`. Integrations: `[InscricaoEstadual(UfProperty = nameof(Uf))]` (or
+`[InscricaoEstadual(Uf.SP)]`), `MustBeInscricaoEstadual(x => x.Uf)` (or `MustBeInscricaoEstadual(Uf.SP)`)
+and `InscricaoEstadualJsonConverter`, which writes an object with the UF:
+`{"uf":"SP","numero":"110.042.490.114"}`.
+
 ## Boleto (FEBRABAN)
 
 Parse either a 44-digit código de barras or a 47-digit linha digitável and convert both ways.
@@ -311,8 +346,11 @@ Console.WriteLine(valid); // True
 ```
 
 Available attributes: `[Cpf]`, `[Cnpj]`, `[CpfOrCnpj]`, `[Cep]`, `[Pis]`, `[TituloEleitor]`,
-`[Cnh]`, `[Renavam]`, `[Placa]`, `[TelefoneBr]`, `[PixKey]`, `[LinhaDigitavel]`, `[ChaveAcesso]`
-and `[Cns]`.
+`[Cnh]`, `[Renavam]`, `[Placa]`, `[TelefoneBr]`, `[PixKey]`, `[LinhaDigitavel]`, `[ChaveAcesso]`,
+`[Cns]` and `[InscricaoEstadual]`. The UF of `[InscricaoEstadual]` is fixed (`[InscricaoEstadual(Uf.SP)]`) or read
+from another property (`[InscricaoEstadual(UfProperty = nameof(Uf))]`, a `Uf` or a `"SP"` string); the
+property is found through reflection, so the `UfProperty` setter is marked
+`[RequiresUnreferencedCode]`, as `[Compare]` is.
 
 ### FluentValidation
 
@@ -335,8 +373,9 @@ Console.WriteLine(valid); // True
 ```
 
 Other extensions: `MustBeCpfOrCnpj`, `MustBeCep`, `MustBePis`, `MustBeTituloEleitor`, `MustBeCnh`,
-`MustBeRenavam`, `MustBePlaca`, `MustBePixKey`, `MustBeLinhaDigitavel`, `MustBeChaveAcesso` and
-`MustBeCns`.
+`MustBeRenavam`, `MustBePlaca`, `MustBePixKey`, `MustBeLinhaDigitavel`, `MustBeChaveAcesso`,
+`MustBeCns` and `MustBeInscricaoEstadual` (with a fixed `Uf`, or a selector returning `Uf?` or the UF
+abbreviation).
 
 ### System.Text.Json
 

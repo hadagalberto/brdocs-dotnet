@@ -68,6 +68,9 @@ public static class ValidationMessages
     /// <summary>CNS (Cartão Nacional de Saúde) message.</summary>
     public static string CnsInvalid => Get(nameof(CnsInvalid));
 
+    /// <summary>Inscrição Estadual message.</summary>
+    public static string InscricaoEstadualInvalid => Get(nameof(InscricaoEstadualInvalid));
+
     /// <summary>Returns the message template registered under <paramref name="key"/>.</summary>
     /// <param name="key">One of the resource keys.</param>
     /// <returns>The message template.</returns>

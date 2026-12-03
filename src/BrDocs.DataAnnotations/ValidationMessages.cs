@@ -76,6 +76,9 @@ public static class ValidationMessages
     /// <summary>CNS (Cartão Nacional de Saúde) message. The <c>{0}</c> placeholder receives the member name.</summary>
     public static string CnsInvalid => Get(nameof(CnsInvalid));
 
+    /// <summary>Inscrição Estadual message. The <c>{0}</c> placeholder receives the member name.</summary>
+    public static string InscricaoEstadualInvalid => Get(nameof(InscricaoEstadualInvalid));
+
     /// <summary>
     /// Returns the message registered under <paramref name="key"/>: an explicit
     /// <see cref="SetMessage"/> override first, then the resource value, then the key itself.

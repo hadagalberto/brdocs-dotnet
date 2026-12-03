@@ -104,6 +104,39 @@ public sealed class ReadmeTests
         Assert.False(TelefoneBr.IsValid("11712345678"));
     }
 
+    // README sample: Inscrição Estadual (SINTEGRA worked examples cad_SP.html and cad_MG.html).
+    [Fact]
+    public void Readme_04b_InscricaoEstadual()
+    {
+        Console.WriteLine(InscricaoEstadual.IsValid("110.042.490.114", Uf.SP));  // True
+        Console.WriteLine(InscricaoEstadual.IsValid("110.042.490.114", Uf.MG));  // False
+
+        InscricaoEstadual ie = InscricaoEstadual.Parse("0623079040081", Uf.MG);
+        Console.WriteLine(ie);                                 // 062.307.904/0081
+        Console.WriteLine(ie.ToString("N"));                   // 0623079040081
+        Console.WriteLine(ie.Uf);                              // MG
+
+        InscricaoEstadual rural = InscricaoEstadual.Parse("P011004243002", Uf.SP);
+        Console.WriteLine(rural);                              // P-01100424.3/002
+
+        Console.WriteLine(InscricaoEstadual.IsValid("ISENTO", Uf.SP));                     // False
+        Console.WriteLine(InscricaoEstadual.IsValid("ISENTO", Uf.SP, allowIsento: true));  // True
+        InscricaoEstadual isento = InscricaoEstadual.Parse("ISENTO", Uf.SP);
+        Console.WriteLine(isento.IsIsento);                    // True
+        Console.WriteLine(isento);                             // ISENTO
+
+        Assert.True(InscricaoEstadual.IsValid("110.042.490.114", Uf.SP));
+        Assert.False(InscricaoEstadual.IsValid("110.042.490.114", Uf.MG));
+        Assert.Equal("062.307.904/0081", ie.ToString());
+        Assert.Equal("0623079040081", ie.ToString("N"));
+        Assert.Equal("MG", ie.Uf.ToString());
+        Assert.Equal("P-01100424.3/002", rural.ToString());
+        Assert.False(InscricaoEstadual.IsValid("ISENTO", Uf.SP));
+        Assert.True(InscricaoEstadual.IsValid("ISENTO", Uf.SP, allowIsento: true));
+        Assert.True(isento.IsIsento);
+        Assert.Equal("ISENTO", isento.ToString());
+    }
+
     // README sample: boleto and arrecadação.
     [Fact]
     public void Readme_05_Boleto_And_Arrecadacao()
@@ -335,7 +368,7 @@ public sealed class ReadmeTests
     [Fact]
     public void Readme_Code_Blocks_Are_All_Mirrored()
     {
-        const int mirroredSamples = 14;
+        const int mirroredSamples = 15;
 
         foreach (string fileName in new[] { "README.md", "README.pt-BR.md" })
         {
