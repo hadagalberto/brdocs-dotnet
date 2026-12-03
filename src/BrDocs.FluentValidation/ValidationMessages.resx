@@ -54,4 +54,7 @@
   <data name="LinhaDigitavelInvalid" xml:space="preserve">
     <value>{PropertyName} deve conter uma linha digitável válida.</value>
   </data>
+  <data name="InscricaoEstadualInvalid" xml:space="preserve">
+    <value>{PropertyName} deve conter uma Inscrição Estadual válida para a UF informada.</value>
+  </data>
 </root>
