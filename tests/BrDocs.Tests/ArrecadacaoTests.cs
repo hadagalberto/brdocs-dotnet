@@ -448,6 +448,8 @@ public sealed class ArrecadacaoTests
     [InlineData("83870000005096000190000008017823000034306271", BoletoParseError.GeneralCheckDigit)] // DV 6 -> 7
     [InlineData("93860000005096000190000008017823000034306271", BoletoParseError.InvalidSegment)]    // product 9
     [InlineData("83560000005096000190000008017823000034306271", BoletoParseError.InvalidSegment)]    // identifier 5
+    [InlineData(FirstDigit7Linha, BoletoParseError.InvalidSegment)]                                  // linha starting with 7
+    [InlineData(Identifier5Linha, BoletoParseError.InvalidSegment)]                                  // linha with identifier 5
     [InlineData("8386000000509600019000000801782300003430627", BoletoParseError.InvalidLength)]      // 43 digits
     [InlineData("10492006506100010004200997263900989810000021403", BoletoParseError.InvalidLength)]  // 47: boleto
     [InlineData("8386000000509600019000000801782300003430627a", BoletoParseError.InvalidCharacter)]

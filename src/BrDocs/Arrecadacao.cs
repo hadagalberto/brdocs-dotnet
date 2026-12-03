@@ -373,6 +373,19 @@ public readonly record struct Arrecadacao : IEquatable<Arrecadacao>, ISpanFormat
             error = BoletoError.ClassifyRejectedText(value);
             return false;
         }
+        if (written is not (BarcodeLength or LinhaLength))
+        {
+            error = BoletoParseError.InvalidLength;
+            return false;
+        }
+        // The product identifier (8) and the value identifier (third digit, 6–9) sit at the same
+        // positions in the barcode and in block 1 of the linha; check them before the check
+        // digits, whose módulo depends on the value identifier.
+        if (digits[0] != '8' || digits[IdentifierIndex] is < '6' or > '9')
+        {
+            error = BoletoParseError.InvalidSegment;
+            return false;
+        }
         switch (written)
         {
             case BarcodeLength:
@@ -394,14 +407,6 @@ public readonly record struct Arrecadacao : IEquatable<Arrecadacao>, ISpanFormat
                     blockDigits.CopyTo(barcode.Slice(block * BlockDigitCount, BlockDigitCount));
                 }
                 break;
-            default:
-                error = BoletoParseError.InvalidLength;
-                return false;
-        }
-        if (barcode[0] != '8' || barcode[IdentifierIndex] is < '6' or > '9')
-        {
-            error = BoletoParseError.InvalidSegment;
-            return false;
         }
         int general = GeneralDv(barcode);
         if (general != barcode[GeneralDvIndex] - '0')
