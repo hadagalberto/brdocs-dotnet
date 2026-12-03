@@ -47,6 +47,9 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
 - **Changed (P3-12, LGPD):** `FormatException` messages for CPF, CNH, Título, PIS, RENAVAM, CNS
   and phones mask the value (`'529.***.***-26' is not a valid CPF.`); opt back in with
   `BrDocsOptions.IncludeValuesInExceptions`. JSON converter errors reuse the masked message.
+- **CI (P3-10):** `format`, `aot-smoke` (Native AOT publish that fails on IL warnings) and
+  `package-consumption` (README tests built against the packed nupkgs) jobs; macOS in the
+  matrix; Dependabot for NuGet and GitHub Actions.
 
 ### Added
 

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    P3-10: a tiny console app that exercises every package; CI publishes it with Native AOT
+    (aot-smoke job), fails on any IL2xxx/IL3xxx warning and runs the binary.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BrDocs\BrDocs.csproj" />
+    <ProjectReference Include="..\..\src\BrDocs.DataAnnotations\BrDocs.DataAnnotations.csproj" />
+    <ProjectReference Include="..\..\src\BrDocs.FluentValidation\BrDocs.FluentValidation.csproj" />
+    <ProjectReference Include="..\..\src\BrDocs.Json\BrDocs.Json.csproj" />
+    <ProjectReference Include="..\..\src\BrDocs.QrCode\BrDocs.QrCode.csproj" />
+  </ItemGroup>
+
+</Project>

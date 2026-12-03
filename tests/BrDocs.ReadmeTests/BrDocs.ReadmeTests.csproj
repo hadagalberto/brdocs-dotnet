@@ -15,7 +15,21 @@
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!--
+    By default the tests build against the sources. CI's package-consumption job passes
+    -p:BrDocsPackageVersion=0.1.0-ci to build them against the packed nupkgs instead, which
+    proves the packages (not just the sources) work.
+  -->
+  <ItemGroup Condition="'$(BrDocsPackageVersion)' != ''">
+    <PackageReference Include="BrDocs" VersionOverride="$(BrDocsPackageVersion)" />
+    <PackageReference Include="BrDocs.DataAnnotations" VersionOverride="$(BrDocsPackageVersion)" />
+    <PackageReference Include="BrDocs.EntityFrameworkCore" VersionOverride="$(BrDocsPackageVersion)" />
+    <PackageReference Include="BrDocs.FluentValidation" VersionOverride="$(BrDocsPackageVersion)" />
+    <PackageReference Include="BrDocs.Json" VersionOverride="$(BrDocsPackageVersion)" />
+    <PackageReference Include="BrDocs.QrCode" VersionOverride="$(BrDocsPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BrDocsPackageVersion)' == ''">
     <ProjectReference Include="..\..\src\BrDocs\BrDocs.csproj" />
     <ProjectReference Include="..\..\src\BrDocs.DataAnnotations\BrDocs.DataAnnotations.csproj" />
     <ProjectReference Include="..\..\src\BrDocs.EntityFrameworkCore\BrDocs.EntityFrameworkCore.csproj" />
