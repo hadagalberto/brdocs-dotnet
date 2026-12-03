@@ -12,8 +12,8 @@ and decoder disagreeing, six red tests) were fixed forward.
 | P1-3 Packaging | NOT STARTED | |
 | P2-4 README commands and executable README tests | NOT STARTED | |
 | P2-5 Non-throwing parse with reasons | NOT STARTED | |
-| P2-6 Inscrição Estadual | NOT STARTED | |
-| P2-7 ChaveAcesso and CNS | NOT STARTED | |
+| P2-6 Inscrição Estadual | PARTIAL — all 27 SEFAZ algorithms, `ISENTO`, masks, DataAnnotations/FluentValidation/JSON integrations are done; every UF has ≥2 valid and ≥2 mutation vectors, but AM and MS have no published worked example (both vectors hand-derived from the SINTEGRA formula, arithmetic in comments), TO's 9-digit form has no official source, and GO's SEFAZ roteiro could only be read through a summary. Six documented disagreements with DocsBRValidator 1.4.2 (GO, MS, PA, PE, RR, TO), each pinned with the SINTEGRA/SEFAZ source where one exists | `InscricaoEstadualTests`, `InscricaoEstadualDifferentialTests` (DocsBRValidator 1.4.2), allocation, attribute, rule and converter tests |
+| P2-7 ChaveAcesso and CNS | PARTIAL — `ChaveAcesso` (incl. alphanumeric issuer CNPJ per NT Conjunta 2025.001) and `Cns` with all integrations are done. Only one chave is an official published example (the MOC 7.00 worked DV example); the other eight are synthetic, because this repository does not commit real companies' documents; their DVs come from an independent script transcribing the MOC rule and were cross-checked with erpbrasil.base 2.5.1. The CNS rule source is the ANS SIB-XML algorithm document (not a DATASUS page), cross-checked with validate-docbr 2.0.1. A `000`+CPF issuer is accepted for any model/série (documented leniency; erpbrasil limits it to séries 910–969) | `ChaveAcessoTests`, `CnsTests`, coverage tests in the integration projects |
 | P2-8 EF Core, TypeConverter, OpenAPI | NOT STARTED | |
 | P2-9 Pix text truncation policy | NOT STARTED | |
 | P3-10 CI hardening | NOT STARTED | |
