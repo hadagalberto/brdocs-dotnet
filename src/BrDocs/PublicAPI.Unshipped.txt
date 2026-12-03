@@ -240,12 +240,12 @@ BrDocs.PixPayloadBuilder.WithAdditionalDataTemplate(BrDocs.PixTlv! template) -> 
 BrDocs.PixPayloadBuilder.WithAmount(decimal amount) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithCity(string! city) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithCity(string! city, bool uppercase) -> BrDocs.PixPayloadBuilder!
-BrDocs.PixPayloadBuilder.WithCity(string! city, BrDocs.PixTextPolicy textPolicy, bool uppercase) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithCity(string! city, BrDocs.PixTextPolicy textPolicy, bool uppercase = false) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithDescription(string? description) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithMcc(string! mcc) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithName(string! name) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithName(string! name, bool uppercase) -> BrDocs.PixPayloadBuilder!
-BrDocs.PixPayloadBuilder.WithName(string! name, BrDocs.PixTextPolicy textPolicy, bool uppercase) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithName(string! name, BrDocs.PixTextPolicy textPolicy, bool uppercase = false) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithTxid(string! txid) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithUnreservedTemplate(BrDocs.PixTlv! template) -> BrDocs.PixPayloadBuilder!
 BrDocs.PixPayloadBuilder.WithWithdrawalFacilitator(string! ispb) -> BrDocs.PixPayloadBuilder!

@@ -83,7 +83,7 @@ public sealed class PixPayloadBuilder
     /// <param name="uppercase">Upper-cases the normalized text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The name is invalid under <paramref name="textPolicy"/>.</exception>
-    public PixPayloadBuilder WithName(string name, PixTextPolicy textPolicy, bool uppercase)
+    public PixPayloadBuilder WithName(string name, PixTextPolicy textPolicy, bool uppercase = false)
     {
         _name = PixPayload.NormalizeText(name, PixText.MaxNameLength, uppercase, nameof(name), textPolicy);
         return this;
@@ -118,7 +118,7 @@ public sealed class PixPayloadBuilder
     /// <param name="uppercase">Upper-cases the normalized text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="city"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The city is invalid under <paramref name="textPolicy"/>.</exception>
-    public PixPayloadBuilder WithCity(string city, PixTextPolicy textPolicy, bool uppercase)
+    public PixPayloadBuilder WithCity(string city, PixTextPolicy textPolicy, bool uppercase = false)
     {
         _city = PixPayload.NormalizeText(city, PixText.MaxCityLength, uppercase, nameof(city), textPolicy);
         return this;

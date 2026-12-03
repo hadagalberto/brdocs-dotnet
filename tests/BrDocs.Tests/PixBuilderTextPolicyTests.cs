@@ -86,6 +86,19 @@ public sealed partial class PixBuilderTextPolicyTests
     }
 
     [Fact]
+    public void Builder_Overrides_Default_To_No_Uppercasing()
+    {
+        PixPayload payload = PixPayload.CreateStatic(Key, "N", "B")
+            .WithName("Padaria São João da Esquina Ltda", PixTextPolicy.Truncate)
+            .WithCity("São José dos Campos", PixTextPolicy.Truncate)
+            .Build();
+
+        // "Padaria Sao Joao da Esquina Ltda"[..25] = "Padaria Sao Joao da Esqui".
+        Assert.Equal("Padaria Sao Joao da Esqui", payload.Name);
+        Assert.Equal("Sao Jose dos Ca", payload.City);
+    }
+
+    [Fact]
     public void Undefined_Policy_Is_Rejected()
         => Assert.Throws<ArgumentOutOfRangeException>(() => PixPayload.CreateStatic(Key, "N", "B", (PixTextPolicy)7));
 
