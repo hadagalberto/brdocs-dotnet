@@ -327,6 +327,59 @@ public sealed class AllocationTests
         Assert.Equal(0, MeasureAllocations(() => renavam.TryFormat(buffer, out _, "G", null)));
     }
 
+    // ---- Inscrição Estadual ------------------------------------------------
+
+    [Fact]
+    public void InscricaoEstadual_IsValid_Formatted_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => InscricaoEstadual.IsValid("110.042.490.114", Uf.SP)));
+    }
+
+    [Fact]
+    public void InscricaoEstadual_IsValid_Rural_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => InscricaoEstadual.IsValid("P-01100424.3/002", Uf.SP)));
+    }
+
+    [Fact]
+    public void InscricaoEstadual_IsValid_Every_Uf_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() =>
+            InscricaoEstadual.IsValid("062.307.904/0081", Uf.MG)
+            && InscricaoEstadual.IsValid("10.987.654-7", Uf.GO)
+            && InscricaoEstadual.IsValid("1000003-06", Uf.BA)
+            && InscricaoEstadual.IsValid("030123459", Uf.AP)
+            && InscricaoEstadual.IsValid("29010227836", Uf.TO)
+            && InscricaoEstadual.IsValid("18.1.001.0000004-9", Uf.PE)
+            && InscricaoEstadual.IsValid("24006153-6", Uf.RR)));
+    }
+
+    [Fact]
+    public void InscricaoEstadual_IsValid_Invalid_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => InscricaoEstadual.IsValid("110042490115", Uf.SP)));
+    }
+
+    [Fact]
+    public void InscricaoEstadual_IsValid_Isento_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => InscricaoEstadual.IsValid(" isento ", Uf.SP, allowIsento: true)));
+    }
+
+    [Fact]
+    public void InscricaoEstadual_TryParse_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => InscricaoEstadual.TryParse("110.042.490.114".AsSpan(), Uf.SP, out _)));
+    }
+
+    [Fact]
+    public void InscricaoEstadual_TryFormat_Does_Not_Allocate()
+    {
+        InscricaoEstadual ie = InscricaoEstadual.Parse("P011004243002", Uf.SP);
+        char[] buffer = new char[24];
+        Assert.Equal(0, MeasureAllocations(() => ie.TryFormat(buffer, out _, "G", null) && ie.TryFormat(buffer, out _, "N", null)));
+    }
+
     // ---- Placa -------------------------------------------------------------
 
     [Fact]
