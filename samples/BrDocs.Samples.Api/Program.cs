@@ -4,11 +4,21 @@ using System.Text.Json;
 using BrDocs;
 using BrDocs.FluentValidation;
 using BrDocs.Json;
+#if NET10_0_OR_GREATER
+using BrDocs.OpenApi;
+#endif
 using BrDocs.QrCode;
 using FluentValidation;
 
 var builder = WebApplication.CreateBuilder(args);
+#if NET10_0_OR_GREATER
+// BrDocs value objects are documented as strings (pattern + example), matching the JSON converters.
+builder.Services.AddOpenApi(options => options.AddBrDocsSchemas());
+#endif
 var app = builder.Build();
+#if NET10_0_OR_GREATER
+app.MapOpenApi();
+#endif
 
 // Converters are registered once. Reading always accepts formatted or unformatted input;
 // writing uses the presentation format here (use BrDocsJsonOptions.DigitsOnly to change it).
@@ -17,7 +27,12 @@ JsonSerializerOptions jsonOptions = new JsonSerializerOptions(JsonSerializerDefa
 
 PixSvgRequestValidator pixValidator = new();
 
-app.MapGet("/", () => "BrDocs sample API — POST /validate/{cpf|cnpj|cep} with {\"value\":\"...\"}, POST /pix for an SVG QR Code, GET /pix/demo for a ready-made one.");
+const string Endpoints = "BrDocs sample API — POST /validate/{cpf|cnpj|cep} with {\"value\":\"...\"}, POST /pix for an SVG QR Code, GET /pix/demo for a ready-made one.";
+#if NET10_0_OR_GREATER
+app.MapGet("/", () => Endpoints + " OpenAPI document: GET /openapi/v1.json.");
+#else
+app.MapGet("/", () => Endpoints);
+#endif
 
 app.MapPost("/validate/cpf", (CpfRequest request) =>
 {
@@ -66,7 +81,8 @@ app.MapPost("/json/cpf", (CpfRequest request) =>
     }
     Cpf cpf = Cpf.Parse(request.Value!);
     return Results.Json(new CpfDocument(cpf), jsonOptions);
-});
+})
+.Produces<CpfDocument>(); // documents the Cpf-typed response (a string in the OpenAPI document)
 
 app.MapGet("/generate/{document}", (string document) => document switch
 {

@@ -14,4 +14,10 @@
     <ProjectReference Include="..\..\src\BrDocs.QrCode\BrDocs.QrCode.csproj" />
   </ItemGroup>
 
+  <!-- The OpenAPI document (GET /openapi/v1.json) uses the .NET 10 generator. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <ProjectReference Include="..\..\src\BrDocs.OpenApi\BrDocs.OpenApi.csproj" />
+  </ItemGroup>
+
 </Project>

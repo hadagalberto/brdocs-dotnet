@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Built on the .NET 10 OpenAPI generator (Microsoft.AspNetCore.OpenApi 10.x). -->
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <PackageId>BrDocs.OpenApi</PackageId>
+    <Title>BrDocs.OpenApi — OpenAPI schemas for Brazilian documents</Title>
+    <Description>
+      A Microsoft.AspNetCore.OpenApi schema transformer that describes the BrDocs value objects
+      (CPF, CNPJ, CEP, ...) as plain strings with a pattern and an example instead of objects.
+    </Description>
+    <PackageTags>brazil;cpf;cnpj;cep;openapi;swagger;aspnetcore;brdocs</PackageTags>
+    <IsPackable>true</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BrDocs\BrDocs.csproj" />
+  </ItemGroup>
+
+</Project>

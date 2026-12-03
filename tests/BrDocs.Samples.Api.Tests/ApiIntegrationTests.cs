@@ -258,4 +258,47 @@ public sealed class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Pr
         Assert.True(json.RootElement.GetProperty("valid").GetBoolean());
         Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("error").ValueKind);
     }
+
+#if NET10_0_OR_GREATER
+    // P2-8: on net10.0 the sample publishes an OpenAPI document with BrDocs.OpenApi. The Cpf in the
+    // POST /json/cpf response must be documented as the string the BrDocs.Json converter writes,
+    // not as the struct's public properties ({"type":"object","properties":{"fiscalRegion":...}}).
+    [Fact]
+    public async Task OpenApi_Documents_Cpf_As_A_String()
+    {
+        HttpClient client = _factory.CreateClient();
+
+        using JsonDocument document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        JsonElement root = document.RootElement;
+        JsonElement response = root.GetProperty("paths").GetProperty("/json/cpf").GetProperty("post")
+            .GetProperty("responses").GetProperty("200").GetProperty("content").GetProperty("application/json")
+            .GetProperty("schema");
+        JsonElement cpf = Resolve(root, Resolve(root, response).GetProperty("properties").GetProperty("cpf"));
+        Assert.Equal("string", cpf.GetProperty("type").GetString());
+        Assert.False(cpf.TryGetProperty("properties", out _));
+        Assert.Equal("529.982.247-25", cpf.GetProperty("example").GetString());
+        Regex pattern = new(cpf.GetProperty("pattern").GetString()!, RegexOptions.CultureInvariant);
+        Assert.Matches(pattern, "111.444.777-35");
+        Assert.Matches(pattern, "11144477735");
+        Assert.DoesNotMatch(pattern, "111.444.777-3");
+
+        Assert.Contains("GET /openapi/v1.json", await client.GetStringAsync("/"), StringComparison.Ordinal);
+    }
+
+    private static JsonElement Resolve(JsonElement root, JsonElement schema)
+    {
+        while (schema.TryGetProperty("$ref", out JsonElement reference))
+        {
+            string path = reference.GetString()!;
+            Assert.StartsWith("#/", path, StringComparison.Ordinal);
+            schema = root;
+            foreach (string segment in path[2..].Split('/'))
+            {
+                schema = schema.GetProperty(segment);
+            }
+        }
+        return schema;
+    }
+#endif
 }
