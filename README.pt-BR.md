@@ -39,6 +39,7 @@ Alvos: `net8.0` e `net10.0`.
 | RENAVAM | `Renavam` | `00639884962` | mod 11 | `Generate()` |
 | Placa | `Placa` | `ABC-1234` / `ABC1D23` | nenhum (estrutural) | `Generate()`, `GenerateLegacy()` |
 | Telefone BR | `TelefoneBr` | `(11) 91234-5678` / `+5511912345678` | nenhum (lista ANATEL) | `Generate()`, `GenerateFixed()` |
+| Inscrição Estadual | `InscricaoEstadual` | por UF, ex.: `110.042.490.114` (SP) | regra da SEFAZ de cada UF, 27 UFs | nenhum |
 | Boleto (FEBRABAN) | `Boleto` | barras 44 dígitos / linha digitável 47 | mod 10 × 3 + mod 11 | `Generate()` |
 | Arrecadação / convênio | `Arrecadacao` | barras de 44 dígitos / linha 48 | mod 10 ou 11 (escolhido pelo 3º dígito) para o DV geral e os 4 DVs de campo | `Generate()` |
 | Pix BR Code | `PixPayload` | TLV EMV® QRCPS-MPM | CRC16/CCITT-FALSE | builder |
@@ -116,6 +117,41 @@ Console.WriteLine(phone.IsMobile);                     // True
 Console.WriteLine(phone.ToE164());                     // +5511912345678
 Console.WriteLine(TelefoneBr.IsValid("11712345678"));  // False (prefixo inválido)
 ```
+
+### Inscrição Estadual
+
+Uma IE só faz sentido junto com a UF que a emitiu, por isso toda a API recebe um `Uf`. Cada uma das
+27 UFs usa seu próprio algoritmo da SEFAZ e a máscara de apresentação do SINTEGRA; `"N"` formata só
+os dígitos (mantendo o `P` do produtor rural de São Paulo). O literal `ISENTO` (sem diferenciar
+maiúsculas) é aceito por `Parse`/`TryParse` e exposto em `IsIsento`, mas `IsValid` o rejeita, a menos
+que se passe `allowIsento: true`.
+
+```csharp
+using BrDocs;
+
+Console.WriteLine(InscricaoEstadual.IsValid("110.042.490.114", Uf.SP));  // True
+Console.WriteLine(InscricaoEstadual.IsValid("110.042.490.114", Uf.MG));  // False
+
+InscricaoEstadual ie = InscricaoEstadual.Parse("0623079040081", Uf.MG);
+Console.WriteLine(ie);                                 // 062.307.904/0081
+Console.WriteLine(ie.ToString("N"));                   // 0623079040081
+Console.WriteLine(ie.Uf);                              // MG
+
+InscricaoEstadual rural = InscricaoEstadual.Parse("P011004243002", Uf.SP);
+Console.WriteLine(rural);                              // P-01100424.3/002
+
+Console.WriteLine(InscricaoEstadual.IsValid("ISENTO", Uf.SP));                     // False
+Console.WriteLine(InscricaoEstadual.IsValid("ISENTO", Uf.SP, allowIsento: true));  // True
+InscricaoEstadual isento = InscricaoEstadual.Parse("ISENTO", Uf.SP);
+Console.WriteLine(isento.IsIsento);                    // True
+Console.WriteLine(isento);                             // ISENTO
+```
+
+As regras, suas fontes e os limites conhecidos de cada UF estão na documentação XML de
+`InscricaoEstadual`. Integrações: `[InscricaoEstadual(UfProperty = nameof(Uf))]` (ou
+`[InscricaoEstadual(Uf.SP)]`), `MustBeInscricaoEstadual(x => x.Uf)` (ou `MustBeInscricaoEstadual(Uf.SP)`)
+e `InscricaoEstadualJsonConverter`, que grava um objeto com a UF:
+`{"uf":"SP","numero":"110.042.490.114"}`.
 
 ## Boleto (FEBRABAN)
 
@@ -276,7 +312,11 @@ Console.WriteLine(valid); // True
 ```
 
 Atributos disponíveis: `[Cpf]`, `[Cnpj]`, `[CpfOrCnpj]`, `[Cep]`, `[Pis]`, `[TituloEleitor]`,
-`[Cnh]`, `[Renavam]`, `[Placa]`, `[TelefoneBr]`, `[PixKey]` e `[LinhaDigitavel]`.
+`[Cnh]`, `[Renavam]`, `[Placa]`, `[TelefoneBr]`, `[PixKey]`, `[LinhaDigitavel]` e
+`[InscricaoEstadual]`. A UF de `[InscricaoEstadual]` é fixa (`[InscricaoEstadual(Uf.SP)]`) ou lida de
+outra propriedade (`[InscricaoEstadual(UfProperty = nameof(Uf))]`, um `Uf` ou uma string `"SP"`); a
+propriedade é encontrada por reflexão, então o setter de `UfProperty` é marcado com
+`[RequiresUnreferencedCode]`, como o `[Compare]`.
 
 ### FluentValidation
 
@@ -299,7 +339,8 @@ Console.WriteLine(valid); // True
 ```
 
 Outras extensões: `MustBeCpfOrCnpj`, `MustBeCep`, `MustBePis`, `MustBeTituloEleitor`, `MustBeCnh`,
-`MustBeRenavam`, `MustBePlaca`, `MustBePixKey` e `MustBeLinhaDigitavel`.
+`MustBeRenavam`, `MustBePlaca`, `MustBePixKey`, `MustBeLinhaDigitavel` e
+`MustBeInscricaoEstadual` (com `Uf` fixo, ou um seletor que retorna `Uf?` ou a sigla da UF).
 
 ### System.Text.Json
 
@@ -322,6 +363,9 @@ Console.WriteLine(back == cpf); // True
 ```
 
 Existem conversores para todos os value objects, `Boleto`, `Arrecadacao` e `PixPayload`.
+`InscricaoEstadual` é gravada como objeto, porque a UF faz parte do valor:
+`{"uf":"SP","numero":"110.042.490.114"}` (`numero` só com dígitos em `DigitsOnly`; na leitura, `uf`
+também aceita o código IBGE, como `35`).
 
 ## Performance
 
