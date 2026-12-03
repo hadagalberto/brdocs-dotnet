@@ -70,6 +70,9 @@ public static class ValidationMessages
     /// <summary>Linha digitável message. The <c>{0}</c> placeholder receives the member name.</summary>
     public static string LinhaDigitavelInvalid => Get(nameof(LinhaDigitavelInvalid));
 
+    /// <summary>Inscrição Estadual message. The <c>{0}</c> placeholder receives the member name.</summary>
+    public static string InscricaoEstadualInvalid => Get(nameof(InscricaoEstadualInvalid));
+
     /// <summary>
     /// Returns the message registered under <paramref name="key"/>: an explicit
     /// <see cref="SetMessage"/> override first, then the resource value, then the key itself.
