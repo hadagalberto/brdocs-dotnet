@@ -1,6 +1,6 @@
 name: Release
 
-# Packs and publishes the five packages to NuGet. It runs ONLY when a maintainer pushes a
+# Packs and publishes the seven packages to NuGet. It runs ONLY when a maintainer pushes a
 # version tag (v*); ordinary pushes and pull requests never publish anything. The NuGet API key is
 # read from the NUGET_API_KEY repository secret.
 on:
@@ -40,7 +40,7 @@ jobs:
 
       - name: Pack
         run: |
-          for project in BrDocs BrDocs.DataAnnotations BrDocs.FluentValidation BrDocs.Json BrDocs.QrCode; do
+          for project in BrDocs BrDocs.DataAnnotations BrDocs.FluentValidation BrDocs.Json BrDocs.QrCode BrDocs.EntityFrameworkCore BrDocs.OpenApi; do
             dotnet pack "src/$project/$project.csproj" --no-build --configuration Release \
               -p:Version=${{ steps.version.outputs.version }} --output ./artifacts
           done

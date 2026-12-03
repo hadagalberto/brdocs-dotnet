@@ -48,6 +48,8 @@ jobs:
           dotnet pack src/BrDocs.FluentValidation/BrDocs.FluentValidation.csproj --no-build --configuration Release --output ./artifacts
           dotnet pack src/BrDocs.Json/BrDocs.Json.csproj --no-build --configuration Release --output ./artifacts
           dotnet pack src/BrDocs.QrCode/BrDocs.QrCode.csproj --no-build --configuration Release --output ./artifacts
+          dotnet pack src/BrDocs.EntityFrameworkCore/BrDocs.EntityFrameworkCore.csproj --no-build --configuration Release --output ./artifacts
+          dotnet pack src/BrDocs.OpenApi/BrDocs.OpenApi.csproj --no-build --configuration Release --output ./artifacts
 
       - name: Test (net8.0 + net10.0)
         run: dotnet test --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"

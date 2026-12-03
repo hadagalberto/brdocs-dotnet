@@ -7,7 +7,7 @@ namespace BrDocsReadmeTests;
 
 /// <summary>
 /// 2026-12 review, P1-3: every package carries its README and icon. The packages are read from
-/// <c>BRDOCS_PACKAGES_DIR</c> (set by CI after its pack step); without it the test packs the five
+/// <c>BRDOCS_PACKAGES_DIR</c> (set by CI after its pack step); without it the test packs the seven
 /// libraries into a temporary folder itself, so it never passes vacuously.
 /// </summary>
 [Collection(SerialTests.Name)]
@@ -16,6 +16,7 @@ public sealed class PackagingTests
     private static readonly string[] s_packages =
     {
         "BrDocs", "BrDocs.DataAnnotations", "BrDocs.FluentValidation", "BrDocs.Json", "BrDocs.QrCode",
+        "BrDocs.EntityFrameworkCore", "BrDocs.OpenApi",
     };
 
     [Fact]
