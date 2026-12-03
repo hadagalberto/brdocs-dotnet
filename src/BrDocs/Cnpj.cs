@@ -32,6 +32,7 @@ namespace BrDocs;
 /// all-zero characters "00.000.000/0000-00", which is never a valid CNPJ.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Cnpj>))]
 public readonly record struct Cnpj : IEquatable<Cnpj>, ISpanFormattable, ISpanParsable<Cnpj>
 {
     private const int TotalLength = 14;    // 12 base characters + 2 numeric DVs.

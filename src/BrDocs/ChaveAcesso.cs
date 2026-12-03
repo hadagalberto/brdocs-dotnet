@@ -55,6 +55,7 @@ namespace BrDocs;
 /// zeros, which is never a valid key (cUF 00 does not exist).
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<ChaveAcesso>))]
 public readonly record struct ChaveAcesso : IEquatable<ChaveAcesso>, ISpanFormattable, ISpanParsable<ChaveAcesso>
 {
     private const int TotalLength = 44;

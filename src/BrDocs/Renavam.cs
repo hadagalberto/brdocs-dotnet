@@ -41,6 +41,7 @@ namespace BrDocs;
 /// all-zero digits "00000000000", which is never a valid RENAVAM.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Renavam>))]
 public readonly record struct Renavam : IEquatable<Renavam>, ISpanFormattable, ISpanParsable<Renavam>
 {
     private const int DigitsLength = 11;

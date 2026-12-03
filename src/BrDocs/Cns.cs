@@ -44,6 +44,7 @@ namespace BrDocs;
 /// which is never a valid CNS.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Cns>))]
 public readonly record struct Cns : IEquatable<Cns>, ISpanFormattable, ISpanParsable<Cns>
 {
     private const int DigitsLength = 15;

@@ -43,6 +43,7 @@ namespace BrDocs;
 /// all-zero digits "000000000-00", which is never a valid CNH.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Cnh>))]
 public readonly record struct Cnh : IEquatable<Cnh>, ISpanFormattable, ISpanParsable<Cnh>
 {
     private const int DigitsLength = 11;

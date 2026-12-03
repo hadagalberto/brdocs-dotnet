@@ -44,6 +44,7 @@ namespace BrDocs;
 /// valid boleto (its general DV would be 1, not 0).
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Boleto>))]
 public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISpanParsable<Boleto>
 {
     private const int BarcodeLength = 44;

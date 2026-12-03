@@ -21,6 +21,7 @@ namespace BrDocs;
 /// all-zero digits "000.000.000-00", which is never a valid CPF.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Cpf>))]
 public readonly record struct Cpf : IEquatable<Cpf>, ISpanFormattable, ISpanParsable<Cpf>
 {
     private const int DigitsLength = 11;

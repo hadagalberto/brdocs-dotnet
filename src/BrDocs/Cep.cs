@@ -21,6 +21,7 @@ namespace BrDocs;
 /// and MT ends at 78899.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Cep>))]
 public readonly record struct Cep : IEquatable<Cep>, ISpanFormattable, ISpanParsable<Cep>
 {
     private const int DigitsLength = 8;

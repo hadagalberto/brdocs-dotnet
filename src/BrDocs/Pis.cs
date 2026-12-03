@@ -38,6 +38,7 @@ namespace BrDocs;
 /// all-zero digits "000.00000.00-0", which is never a valid PIS.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Pis>))]
 public readonly record struct Pis : IEquatable<Pis>, ISpanFormattable, ISpanParsable<Pis>
 {
     private const int DigitsLength = 11;

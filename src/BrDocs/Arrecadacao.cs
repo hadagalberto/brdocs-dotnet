@@ -46,6 +46,7 @@ namespace BrDocs;
 /// the all-zero digits, which are never a valid code (they do not start with <c>8</c>).
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Arrecadacao>))]
 public readonly record struct Arrecadacao : IEquatable<Arrecadacao>, ISpanFormattable, ISpanParsable<Arrecadacao>
 {
     private const int BarcodeLength = 44;

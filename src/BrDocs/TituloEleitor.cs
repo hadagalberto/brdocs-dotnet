@@ -39,6 +39,7 @@ namespace BrDocs;
 /// code 00 does not exist).
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<TituloEleitor>))]
 public readonly record struct TituloEleitor : IEquatable<TituloEleitor>, ISpanFormattable, ISpanParsable<TituloEleitor>
 {
     private const int DigitsLength = 12;

@@ -40,6 +40,7 @@ namespace BrDocs;
 /// not exist).
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<TelefoneBr>))]
 public readonly record struct TelefoneBr : IEquatable<TelefoneBr>, ISpanFormattable, ISpanParsable<TelefoneBr>
 {
     private const int NationalMaxLength = 11;    // DDD (2) + 9-digit mobile subscriber.

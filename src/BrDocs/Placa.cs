@@ -35,6 +35,7 @@ namespace BrDocs;
 /// for plates, so it is structurally valid as a legacy plate.
 /// </para>
 /// </remarks>
+[System.ComponentModel.TypeConverter(typeof(DocumentTypeConverter<Placa>))]
 public readonly record struct Placa : IEquatable<Placa>, ISpanFormattable, ISpanParsable<Placa>
 {
     private const int CharsLength = 7;
