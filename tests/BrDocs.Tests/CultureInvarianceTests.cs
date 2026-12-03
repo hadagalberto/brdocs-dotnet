@@ -283,4 +283,53 @@ public sealed class CultureInvarianceTests
             CultureInfo.CurrentCulture = original;
         }
     }
+
+    [Theory]
+    [MemberData(nameof(ExoticCultures))]
+    public void ChaveAcesso_Parsing_And_Formatting_Are_Culture_Invariant(string cultureName)
+    {
+        CultureInfo original = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(cultureName);
+            CultureInfo other = CultureInfo.GetCultureInfo("fr-FR");
+
+            // tr-TR is the interesting one: the alphanumeric CNPJ letters must not be cased
+            // through the current culture (dotless i).
+            ChaveAcesso chave = ChaveAcesso.Parse(" 31260812abc34501de35580020000048211730192840 ");
+            Assert.Equal("3126 0812 ABC3 4501 DE35 5800 2000 0048 2117 3019 2840", chave.ToString());
+            Assert.Equal("31260812ABC34501DE35580020000048211730192840", chave.ToString("N"));
+            Assert.Equal("3126 0812 ABC3 4501 DE35 5800 2000 0048 2117 3019 2840", ((IFormattable)chave).ToString("G", other));
+            Assert.Equal("31260812ABC34501DE35580020000048211730192840", ((IFormattable)chave).ToString("N", other));
+            Assert.Equal(chave, ParsableHelpers.ParseViaSpanParsable<ChaveAcesso>("31260812ABC34501DE35580020000048211730192840".AsSpan(), other));
+            Assert.Equal(new DateOnly(2026, 8, 1), chave.Emissao);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ExoticCultures))]
+    public void Cns_Parsing_And_Formatting_Are_Culture_Invariant(string cultureName)
+    {
+        CultureInfo original = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(cultureName);
+            CultureInfo other = CultureInfo.GetCultureInfo("fr-FR");
+
+            Cns cns = Cns.Parse(" 712345678901236 ");
+            Assert.Equal("712 3456 7890 1236", cns.ToString());
+            Assert.Equal("712345678901236", cns.ToString("N"));
+            Assert.Equal("712 3456 7890 1236", ((IFormattable)cns).ToString("G", other));
+            Assert.Equal("712345678901236", ((IFormattable)cns).ToString("N", other));
+            Assert.Equal(cns, ParsableHelpers.ParseViaSpanParsable<Cns>("712 3456 7890 1236".AsSpan(), other));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
+    }
 }

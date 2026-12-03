@@ -811,4 +811,115 @@ internal static class Oracles
         }
         return false;
     }
+
+    // ---- DF-e chave de acesso ------------------------------------------------
+
+    private static readonly int[] s_ibgeUfCodes =
+    {
+        11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53,
+    };
+
+    /// <summary>
+    /// The access-key DV exactly as printed in the MOC 7.00 (item 2.2.6.2): walk the 43 base
+    /// characters from the right with the weights 2, 3, …, 9, 2, …; DV = 11 − (sum % 11), or 0 when
+    /// the remainder is 0 or 1. Characters count as <c>c − 48</c> (NT Conjunta 2025.001, item 5).
+    /// </summary>
+    internal static int ChaveAcessoRemainder(string base43)
+    {
+        int sum = 0;
+        int weight = 2;
+        foreach (char c in base43.Reverse())
+        {
+            sum += (c - 48) * weight;
+            weight = weight == 9 ? 2 : weight + 1;
+        }
+        return sum % 11;
+    }
+
+    internal static int ChaveAcessoDv(string base43)
+    {
+        int remainder = ChaveAcessoRemainder(base43);
+        return remainder is 0 or 1 ? 0 : 11 - remainder;
+    }
+
+    internal static bool IsValidChaveAcesso(string? text)
+    {
+        if (text is null)
+        {
+            return false;
+        }
+        var builder = new StringBuilder();
+        foreach (char c in text)
+        {
+            if (c is '.' or '-' or '/' or ' ')
+            {
+                continue;
+            }
+            builder.Append(c is >= 'a' and <= 'z' ? char.ToUpperInvariant(c) : c);
+        }
+        string s = builder.ToString();
+        if (s.Length != 44)
+        {
+            return false;
+        }
+        // [0-9]{6}[A-Z0-9]{12}[0-9]{26} (NT Conjunta 2025.001, item 5).
+        if (!s[..6].All(char.IsAsciiDigit) || !s[18..].All(char.IsAsciiDigit)
+            || !s[6..18].All(c => char.IsAsciiDigit(c) || c is >= 'A' and <= 'Z'))
+        {
+            return false;
+        }
+        int uf = int.Parse(s[..2], CultureInfo.InvariantCulture);
+        int month = int.Parse(s[4..6], CultureInfo.InvariantCulture);
+        string modelo = s[20..22];
+        if (!s_ibgeUfCodes.Contains(uf) || month is < 1 or > 12
+            || modelo is not ("55" or "57" or "58" or "65" or "67"))
+        {
+            return false;
+        }
+        string issuer = s[6..20];
+        bool issuerOk = IsValidCnpj(issuer) || (issuer.StartsWith("000", StringComparison.Ordinal) && IsValidCpf(issuer[3..]));
+        return issuerOk && ChaveAcessoDv(s[..43]) == s[43] - '0';
+    }
+
+    // ---- CNS -------------------------------------------------------------------
+
+    /// <summary>
+    /// CNS rules transcribed from the ANS "Algoritmos Aplicativo de carga SIB-XML", item 4
+    /// (validaCns / validaCnsProv), gated by the first digit (1/2 definitive, 7/8/9 provisional).
+    /// </summary>
+    internal static bool IsValidCns(string? text)
+    {
+        if (!TryNormalizeDigits(text, 15, out string cns))
+        {
+            return false;
+        }
+        int Weighted(string digits) => digits.Select((c, i) => (c - '0') * (15 - i)).Sum();
+        switch (cns[0])
+        {
+            case '1' or '2':
+                string pis = cns[..11];
+                int soma = Weighted(pis);
+                int dv = 11 - soma % 11;
+                if (dv == 11)
+                {
+                    dv = 0;
+                }
+                string resultado;
+                if (dv == 10)
+                {
+                    soma += 2;
+                    dv = 11 - soma % 11;
+                    resultado = pis + "001" + dv.ToString(CultureInfo.InvariantCulture);
+                }
+                else
+                {
+                    resultado = pis + "000" + dv.ToString(CultureInfo.InvariantCulture);
+                }
+                return cns == resultado;
+            case '7' or '8' or '9':
+                return Weighted(cns) % 11 == 0;
+            default:
+                return false;
+        }
+    }
 }

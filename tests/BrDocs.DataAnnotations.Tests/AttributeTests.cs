@@ -30,6 +30,10 @@ public sealed class AttributeTests
     private const string PhoneNational = "11912345678";
     private const string LinhaFormatted = "10492.00650 61000.100042 00997.263900 9 89810000021403";
     private const string LinhaDigits = "10492006506100010004200997263900989810000021403";
+    private const string ChaveFormatted = "5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615"; // MOC 7.00 worked example
+    private const string ChaveDigits = "52060433009911002506550120000007800267301615";
+    private const string CnsFormatted = "898 7654 3210 9870"; // synthetic provisional CNS
+    private const string CnsDigits = "898765432109870";
 
     public static TheoryData<Type, string, string, string> Documents => new()
     {
@@ -45,6 +49,8 @@ public sealed class AttributeTests
         { typeof(PlacaAttribute), PlacaFormatted, PlacaChars, "1234ABC" },
         { typeof(TelefoneBrAttribute), PhoneFormatted, PhoneNational, "(00) 91234-5678" },
         { typeof(LinhaDigitavelAttribute), LinhaFormatted, LinhaDigits, LinhaDigits + "0" },
+        { typeof(ChaveAcessoAttribute), ChaveFormatted, ChaveDigits, ChaveDigits[..43] + "4" },
+        { typeof(CnsAttribute), CnsFormatted, CnsDigits, CnsDigits[..14] + "1" },
     };
 
     [Theory]
@@ -72,6 +78,8 @@ public sealed class AttributeTests
         typeof(TelefoneBrAttribute),
         typeof(PixKeyAttribute),
         typeof(LinhaDigitavelAttribute),
+        typeof(ChaveAcessoAttribute),
+        typeof(CnsAttribute),
     };
 
     [Theory]

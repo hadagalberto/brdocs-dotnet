@@ -18,7 +18,7 @@ public sealed partial class ConverterCoverageTests
     public enum Kind
     {
         Cpf, Cnpj, Cep, Pis, TituloEleitor, Cnh, Renavam, Placa, TelefoneBr,
-        Boleto, Arrecadacao, PixPayload,
+        Boleto, Arrecadacao, PixPayload, ChaveAcesso, Cns,
     }
 
     private sealed record Spec(
@@ -88,6 +88,18 @@ public sealed partial class ConverterCoverageTests
              "\"00020126360014BR.GOV.BCB.PIX0114+55119123456785204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63040000\"",
              "\"000201\"", "\"abc\"", "\"....\"", "\"{}\"", "true", "123.45", "[]",
              "\"00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000\""], true),
+        // Appended after PixPayload so that s_specs[11] keeps pointing at it.
+        new(Kind.ChaveAcesso, typeof(ChaveAcesso),
+            "\"5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615\"",
+            "\"52060433009911002506550120000007800267301615\"",
+            "\"31260812abc34501de35580020000048211730192840\"",
+            ["\"52060433009911002506550120000007800267301614\"", "\"5206043300991100250655012000000780026730161\"",
+             "\"520604330099110025065501200000078002673016150\"", "\"52060433009911002506590120000007800267301610\"",
+             "\"A2060433009911002506550120000007800267301615\"", "\"52060433009911002506550120000007800267301615_\"",
+             "\"....\"", "null", "123", "\"NFe52060433009911002506550120000007800267301615\""], false),
+        new(Kind.Cns, typeof(Cns), "\"898 7654 3210 9870\"", "\"898765432109870\"", "\"100.0000.0006.0018\"",
+            ["\"898765432109871\"", "\"400000000000006\"", "\"89876543210987\"", "\"8987654321098700\"",
+             "\"898,7654,3210,9870\"", "\"89876543210987A\"", "\"....\"", "null", "123", "\"100000000000023\""], false),
     ];
 
     public static TheoryData<Kind, string, bool, string> Cases()
@@ -155,7 +167,7 @@ public sealed partial class ConverterCoverageTests
     [Fact]
     public void Every_Spec_Is_Well_Formed()
     {
-        Assert.Equal(12, s_specs.Length);
+        Assert.Equal(14, s_specs.Length);
         foreach (Spec spec in s_specs)
         {
             Assert.Equal(10, spec.Invalid.Length);
@@ -263,6 +275,7 @@ public sealed partial class ConverterCoverageTests
         typeof(PisJsonConverter), typeof(TituloEleitorJsonConverter), typeof(CnhJsonConverter),
         typeof(RenavamJsonConverter), typeof(PlacaJsonConverter), typeof(TelefoneBrJsonConverter),
         typeof(BoletoJsonConverter), typeof(ArrecadacaoJsonConverter), typeof(PixPayloadJsonConverter),
+        typeof(ChaveAcessoJsonConverter), typeof(CnsJsonConverter),
     })]
     [JsonSerializable(typeof(Cpf))]
     [JsonSerializable(typeof(Cpf?))]
@@ -287,6 +300,10 @@ public sealed partial class ConverterCoverageTests
     [JsonSerializable(typeof(Arrecadacao))]
     [JsonSerializable(typeof(Arrecadacao?))]
     [JsonSerializable(typeof(PixPayload))]
+    [JsonSerializable(typeof(ChaveAcesso))]
+    [JsonSerializable(typeof(ChaveAcesso?))]
+    [JsonSerializable(typeof(Cns))]
+    [JsonSerializable(typeof(Cns?))]
     internal sealed partial class BrDocsJsonContext : JsonSerializerContext
     {
     }

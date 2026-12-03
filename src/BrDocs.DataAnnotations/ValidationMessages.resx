@@ -54,4 +54,10 @@
   <data name="LinhaDigitavelInvalid" xml:space="preserve">
     <value>O campo {0} deve conter uma linha digitável válida.</value>
   </data>
+  <data name="ChaveAcessoInvalid" xml:space="preserve">
+    <value>O campo {0} deve conter uma chave de acesso de DF-e válida.</value>
+  </data>
+  <data name="CnsInvalid" xml:space="preserve">
+    <value>O campo {0} deve conter um CNS (Cartão Nacional de Saúde) válido.</value>
+  </data>
 </root>

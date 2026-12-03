@@ -21,6 +21,8 @@ public sealed class ConverterTests
         yield return new object[] { Placa.Parse("ABC1D23"), "\"ABC1D23\"", "\"ABC1D23\"", "\"ABC1D23X\"" };
         yield return new object[] { TelefoneBr.Parse("(11) 91234-5678"), "\"(11) 91234-5678\"", "\"11912345678\"", "\"(00) 91234-5678\"" };
         yield return new object[] { Boleto.Parse("10492006506100010004200997263900989810000021403"), "\"10492.00650 61000.100042 00997.263900 9 89810000021403\"", "\"10492006506100010004200997263900989810000021403\"", "\"00000000000000000000000000000000000000000000\"" };
+        yield return new object[] { ChaveAcesso.Parse("52060433009911002506550120000007800267301615"), "\"5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615\"", "\"52060433009911002506550120000007800267301615\"", "\"52060433009911002506550120000007800267301614\"" };
+        yield return new object[] { Cns.Parse("898765432109870"), "\"898 7654 3210 9870\"", "\"898765432109870\"", "\"898765432109871\"" };
         yield return new object[] { Arrecadacao.Parse("838600000050096000190009000801782309000343062712"), "\"83860000005-0 09600019000-9 00080178230-9 00034306271-2\"", "\"838600000050096000190009000801782309000343062712\"", "\"0000000000000000000000000000000000000000000000\"" };
     }
 
@@ -83,10 +85,12 @@ public sealed class ConverterTests
         JsonSerializerOptions result = options.AddBrDocsConverters(BrDocsJsonOptions.DigitsOnly);
 
         Assert.Same(options, result);
-        Assert.Equal(12, options.Converters.Count);
+        Assert.Equal(14, options.Converters.Count);
         Assert.Contains(options.Converters, converter => converter is CpfJsonConverter { WriteFormatted: false });
         Assert.Contains(options.Converters, converter => converter is BoletoJsonConverter { WriteFormatted: false });
         Assert.Contains(options.Converters, converter => converter is PixPayloadJsonConverter);
+        Assert.Contains(options.Converters, converter => converter is ChaveAcessoJsonConverter { WriteFormatted: false });
+        Assert.Contains(options.Converters, converter => converter is CnsJsonConverter { WriteFormatted: false });
     }
 
     [Fact]

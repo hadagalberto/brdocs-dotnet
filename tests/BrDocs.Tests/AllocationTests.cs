@@ -588,4 +588,79 @@ public sealed class AllocationTests
         // The all-allocating object tree is only materialized when the stream is valid.
         Assert.Equal(0, MeasureAllocations(() => PixTlv.TryParseSequence("not a tlv stream", out _)));
     }
+
+    // ---- Chave de acesso (DF-e) ----------------------------------------------
+
+    [Fact]
+    public void ChaveAcesso_IsValid_Formatted_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => ChaveAcesso.IsValid("5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615")));
+    }
+
+    [Fact]
+    public void ChaveAcesso_IsValid_Alphanumeric_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => ChaveAcesso.IsValid("31260812abc34501de35580020000048211730192840")));
+    }
+
+    [Fact]
+    public void ChaveAcesso_IsValid_Invalid_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => ChaveAcesso.IsValid("52060433009911002506550120000007800267301614")));
+    }
+
+    [Fact]
+    public void ChaveAcesso_TryParse_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => ChaveAcesso.TryParse("29261100011144477735559200000000771192837467", out _)));
+    }
+
+    [Fact]
+    public void ChaveAcesso_TryFormat_Does_Not_Allocate()
+    {
+        ChaveAcesso chave = ChaveAcesso.Parse("52060433009911002506550120000007800267301615");
+        char[] buffer = new char[54];
+        Assert.Equal(0, MeasureAllocations(() => chave.TryFormat(buffer, out _, "G", null)));
+    }
+
+    [Fact]
+    public void ChaveAcesso_TryGetCnpj_Does_Not_Allocate()
+    {
+        ChaveAcesso chave = ChaveAcesso.Parse("31260812ABC34501DE35580020000048211730192840");
+        Assert.Equal(0, MeasureAllocations(() => chave.TryGetCnpj(out _)));
+    }
+
+    // ---- CNS -------------------------------------------------------------------
+
+    [Fact]
+    public void Cns_IsValid_Definitive_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => Cns.IsValid("100 0000 0006 0018")));
+    }
+
+    [Fact]
+    public void Cns_IsValid_Provisional_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => Cns.IsValid("898765432109870")));
+    }
+
+    [Fact]
+    public void Cns_IsValid_Invalid_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => Cns.IsValid("123456789010001")));
+    }
+
+    [Fact]
+    public void Cns_TryParse_Does_Not_Allocate()
+    {
+        Assert.Equal(0, MeasureAllocations(() => Cns.TryParse("123 4567 8901 0000", out _)));
+    }
+
+    [Fact]
+    public void Cns_TryFormat_Does_Not_Allocate()
+    {
+        Cns cns = Cns.Parse("123456789010000");
+        char[] buffer = new char[18];
+        Assert.Equal(0, MeasureAllocations(() => cns.TryFormat(buffer, out _, "G", null)));
+    }
 }
