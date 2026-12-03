@@ -943,4 +943,101 @@ public sealed class PropertyTests
         Assert.Equal(a == b, a.Equals(b));
         Assert.Equal(a == b, a.GetHashCode() == b.GetHashCode());
     }
+
+    // ---- Chave de acesso (DF-e) ----------------------------------------------
+
+    private static readonly string[] s_chaveSeeds =
+    {
+        "52060433009911002506550120000007800267301615", // MOC 7.00 worked example
+        "31260812ABC34501DE35580020000048211730192840", // synthetic, alphanumeric CNPJ
+        "29261100011144477735559200000000771192837467", // synthetic, CPF issuer
+    };
+
+    [Property(MaxTest = 1_000)]
+    public void ChaveAcesso_Matches_The_Oracle_For_Arbitrary_44_Digit_Strings(int seed)
+    {
+        string value = Oracles.RandomString(seed, 44, Oracles.DigitsAlphabet);
+        Assert.Equal(Oracles.IsValidChaveAcesso(value), ChaveAcesso.IsValid(value));
+    }
+
+    [Property(MaxTest = 1_000)]
+    public void ChaveAcesso_Matches_The_Oracle_For_Mutated_Valid_Keys(int seed)
+    {
+        // Random keys are almost never valid; mutating one or two characters of a valid key
+        // (digits and letters, any position) exercises the accept and the reject paths alike.
+        string key = s_chaveSeeds[(int)((uint)seed % (uint)s_chaveSeeds.Length)];
+        string alphabet = Oracles.UpperAlphanumericAlphabet;
+        char[] chars = key.ToCharArray();
+        string picks = Oracles.RandomString(seed, 4, alphabet);
+        chars[(int)((uint)seed % 44u)] = picks[0];
+        if (seed % 3 == 0)
+        {
+            chars[(int)(((uint)seed / 7u) % 44u)] = picks[1];
+        }
+        string value = new(chars);
+        Assert.Equal(Oracles.IsValidChaveAcesso(value), ChaveAcesso.IsValid(value));
+    }
+
+    [Property(MaxTest = 1_000)]
+    public void ChaveAcesso_Matches_The_Oracle_For_Scattered_Input(int seed)
+    {
+        string core = s_chaveSeeds[(int)((uint)seed % (uint)s_chaveSeeds.Length)];
+        string value = Oracles.ScatterIgnored(seed, core);
+        Assert.Equal(Oracles.IsValidChaveAcesso(core), ChaveAcesso.IsValid(value));
+    }
+
+    [Property(MaxTest = 1_000)]
+    public void ChaveAcesso_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
+    {
+        string value = Oracles.RandomString(seed, Math.Abs(seed) % 60, Oracles.GarbageAlphabet);
+        Assert.Equal(Oracles.IsValidChaveAcesso(value), ChaveAcesso.IsValid(value));
+    }
+
+    [Property(MaxTest = 500)]
+    public void ChaveAcesso_Generate_Round_Trips(int seed)
+    {
+        ChaveAcesso chave = ChaveAcesso.Generate(new Random(seed));
+        string key = chave.ToString("N");
+        Assert.Equal(44, key.Length);
+        Assert.True(Oracles.IsValidChaveAcesso(key), key);
+        Assert.Equal(chave, ChaveAcesso.Parse(key));
+        Assert.Equal(chave, ChaveAcesso.Parse(chave.ToString()));
+        Assert.Equal(key[6..20], chave.IssuerDocument);
+    }
+
+    // ---- CNS -------------------------------------------------------------------
+
+    [Property(MaxTest = 1_000)]
+    public void Cns_Matches_The_Oracle_For_Arbitrary_Fifteen_Digit_Strings(int seed)
+    {
+        string value = Oracles.RandomString(seed, 15, Oracles.DigitsAlphabet);
+        Assert.Equal(Oracles.IsValidCns(value), Cns.IsValid(value));
+    }
+
+    [Property(MaxTest = 1_000)]
+    public void Cns_Matches_The_Oracle_For_Scattered_Input(int seed)
+    {
+        string core = Oracles.RandomString(seed, 15, Oracles.DigitsAlphabet);
+        string value = Oracles.ScatterIgnored(seed, core);
+        Assert.Equal(Oracles.IsValidCns(core), Cns.IsValid(value));
+    }
+
+    [Property(MaxTest = 1_000)]
+    public void Cns_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
+    {
+        string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
+        Assert.Equal(Oracles.IsValidCns(value), Cns.IsValid(value));
+    }
+
+    [Property(MaxTest = 500)]
+    public void Cns_Generators_Round_Trip(int seed)
+    {
+        foreach (Cns cns in new[] { Cns.Generate(new Random(seed)), Cns.GenerateProvisional(new Random(seed)) })
+        {
+            string digits = cns.ToString("N");
+            Assert.True(Oracles.IsValidCns(digits), digits);
+            Assert.Equal(cns, Cns.Parse(digits));
+            Assert.Equal(cns, Cns.Parse(cns.ToString()));
+        }
+    }
 }
