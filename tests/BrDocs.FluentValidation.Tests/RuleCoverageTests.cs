@@ -18,6 +18,7 @@ public sealed class RuleCoverageTests
     {
         Cpf, Cnpj, CnpjAlpha, CpfOrCnpj, Cep, Pis, TituloEleitor, Cnh,
         Renavam, Placa, TelefoneBr, TelefoneBrMobile, PixKey, LinhaDigitavel,
+        ChaveAcesso, Cns,
     }
 
     private sealed record Spec(
@@ -97,6 +98,24 @@ public sealed class RuleCoverageTests
              "\t10492006506100010004200997263900989810000021403\n", "....",
              "838600000050096000190009000801782309000343062713"],
             "linha digitável válida", nameof(ValidationMessages.LinhaDigitavelInvalid)),
+
+        // DF-e access key: the MOC 7.00 worked example (DANFE grouping and plain) and a
+        // synthetic MDF-e key with an alphanumeric issuer CNPJ, typed in lowercase.
+        new(Kind.ChaveAcesso, "5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615",
+            "52060433009911002506550120000007800267301615", "31260812abc34501de35580020000048211730192840",
+            ["52060433009911002506550120000007800267301614", "52060433009911002506550120000007800267301616",
+             "5206043300991100250655012000000780026730161", "520604330099110025065501200000078002673016150",
+             "52060433009911002506590120000007800267301610", "A2060433009911002506550120000007800267301615",
+             "52060433009911002506550120000007800267301615_", "\t52060433009911002506550120000007800267301615\n",
+             "....", "NFe52060433009911002506550120000007800267301615"],
+            "chave de acesso de DF-e válida", nameof(ValidationMessages.ChaveAcessoInvalid)),
+
+        // Synthetic CNS vectors (provisional and definitive "001" branch), see BrDocs.Tests/CnsTests.cs.
+        new(Kind.Cns, "898 7654 3210 9870", "898765432109870", "100000000060018",
+            ["898765432109871", "100000000060019", "400000000000006", "100000000000023",
+             "89876543210987", "8987654321098700", "898,7654,3210,9870", "\t898765432109870\n",
+             "....", "CNS 898765432109870"],
+            "CNS (Cartão Nacional de Saúde) válido", nameof(ValidationMessages.CnsInvalid)),
     ];
 
     public static TheoryData<Kind, string?, bool, string> Cases()
@@ -238,6 +257,8 @@ public sealed class RuleCoverageTests
                 Kind.TelefoneBrMobile => builder.MustBeTelefoneBr(mobileOnly: true),
                 Kind.PixKey => builder.MustBePixKey(),
                 Kind.LinhaDigitavel => builder.MustBeLinhaDigitavel(),
+                Kind.ChaveAcesso => builder.MustBeChaveAcesso(),
+                Kind.Cns => builder.MustBeCns(),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind)),
             };
             if (customMessage is not null)

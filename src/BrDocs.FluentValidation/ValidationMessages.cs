@@ -62,6 +62,12 @@ public static class ValidationMessages
     /// <summary>Linha digitável message.</summary>
     public static string LinhaDigitavelInvalid => Get(nameof(LinhaDigitavelInvalid));
 
+    /// <summary>DF-e access key (chave de acesso) message.</summary>
+    public static string ChaveAcessoInvalid => Get(nameof(ChaveAcessoInvalid));
+
+    /// <summary>CNS (Cartão Nacional de Saúde) message.</summary>
+    public static string CnsInvalid => Get(nameof(CnsInvalid));
+
     /// <summary>Returns the message template registered under <paramref name="key"/>.</summary>
     /// <param name="key">One of the resource keys.</param>
     /// <returns>The message template.</returns>

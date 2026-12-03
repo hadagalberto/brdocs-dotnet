@@ -172,6 +172,33 @@ public static class BrDocsRuleExtensions
             .WithMessage(ValidationMessages.LinhaDigitavelInvalid);
     }
 
+    /// <summary>
+    /// Requires a DF-e access key (chave de acesso of an NF-e, NFC-e, CT-e, CT-e OS or MDF-e),
+    /// including keys whose issuer has an alphanumeric CNPJ.
+    /// </summary>
+    /// <typeparam name="T">The validated model type.</typeparam>
+    /// <param name="builder">The rule builder.</param>
+    /// <returns>The configured rule.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBeChaveAcesso<T>(this IRuleBuilder<T, string?> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder
+            .Must((_, value) => value is null || ChaveAcesso.IsValid(value))
+            .WithMessage(ValidationMessages.ChaveAcessoInvalid);
+    }
+
+    /// <summary>Requires a CNS (Cartão Nacional de Saúde), definitive or provisional.</summary>
+    /// <typeparam name="T">The validated model type.</typeparam>
+    /// <param name="builder">The rule builder.</param>
+    /// <returns>The configured rule.</returns>
+    public static IRuleBuilderOptions<T, string?> MustBeCns<T>(this IRuleBuilder<T, string?> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder
+            .Must((_, value) => value is null || Cns.IsValid(value))
+            .WithMessage(ValidationMessages.CnsInvalid);
+    }
+
     private static bool IsLinhaDigitavel(string value)
     {
         int digits = 0;

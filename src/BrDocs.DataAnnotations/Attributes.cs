@@ -228,3 +228,31 @@ public sealed class LinhaDigitavelAttribute : BrDocsValidationAttribute
         };
     }
 }
+
+/// <summary>
+/// Validates that the value is a DF-e access key (chave de acesso of an NF-e, NFC-e, CT-e,
+/// CT-e OS or MDF-e), including keys whose issuer has an alphanumeric CNPJ.
+/// </summary>
+/// <remarks>The 44 characters may be grouped with spaces, as printed on the DANFE.</remarks>
+public sealed class ChaveAcessoAttribute : BrDocsValidationAttribute
+{
+    /// <summary>Creates the attribute with the default pt-BR message.</summary>
+    public ChaveAcessoAttribute() : base(nameof(ValidationMessages.ChaveAcessoInvalid))
+    {
+    }
+
+    /// <inheritdoc />
+    protected override bool IsValidText(ReadOnlySpan<char> value) => ChaveAcesso.IsValid(value);
+}
+
+/// <summary>Validates that the value is a CNS (Cartão Nacional de Saúde), definitive or provisional.</summary>
+public sealed class CnsAttribute : BrDocsValidationAttribute
+{
+    /// <summary>Creates the attribute with the default pt-BR message.</summary>
+    public CnsAttribute() : base(nameof(ValidationMessages.CnsInvalid))
+    {
+    }
+
+    /// <inheritdoc />
+    protected override bool IsValidText(ReadOnlySpan<char> value) => Cns.IsValid(value);
+}

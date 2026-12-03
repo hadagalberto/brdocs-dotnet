@@ -197,3 +197,42 @@ public sealed class ArrecadacaoJsonConverter : BrDocsJsonConverter<Arrecadacao>
     /// <inheritdoc />
     protected override string DocumentName => "arrecadação";
 }
+
+/// <summary>
+/// Serializes a <see cref="ChaveAcesso"/> as 11 space-separated groups of 4 (DANFE presentation)
+/// or as the 44 characters.
+/// </summary>
+public sealed class ChaveAcessoJsonConverter : BrDocsJsonConverter<ChaveAcesso>
+{
+    /// <summary>Creates a converter using <see cref="BrDocsJsonOptions.Default"/>.</summary>
+    public ChaveAcessoJsonConverter() : this(BrDocsJsonOptions.Default.WriteFormatted)
+    {
+    }
+
+    /// <summary>Creates a converter with an explicit output style.</summary>
+    /// <param name="writeFormatted">Whether to write the presentation format.</param>
+    public ChaveAcessoJsonConverter(bool writeFormatted) : base(writeFormatted)
+    {
+    }
+
+    /// <inheritdoc />
+    protected override string DocumentName => "chave de acesso";
+}
+
+/// <summary>Serializes a <see cref="Cns"/> as "NNN NNNN NNNN NNNN" or 15 digits.</summary>
+public sealed class CnsJsonConverter : BrDocsJsonConverter<Cns>
+{
+    /// <summary>Creates a converter using <see cref="BrDocsJsonOptions.Default"/>.</summary>
+    public CnsJsonConverter() : this(BrDocsJsonOptions.Default.WriteFormatted)
+    {
+    }
+
+    /// <summary>Creates a converter with an explicit output style.</summary>
+    /// <param name="writeFormatted">Whether to write the presentation format.</param>
+    public CnsJsonConverter(bool writeFormatted) : base(writeFormatted)
+    {
+    }
+
+    /// <inheritdoc />
+    protected override string DocumentName => "CNS";
+}

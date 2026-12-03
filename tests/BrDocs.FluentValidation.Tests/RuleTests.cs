@@ -29,6 +29,10 @@ public sealed class RuleTests
     private const string PhoneNational = "11912345678";
     private const string LinhaFormatted = "10492.00650 61000.100042 00997.263900 9 89810000021403";
     private const string LinhaDigits = "10492006506100010004200997263900989810000021403";
+    private const string ChaveFormatted = "5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615"; // MOC 7.00 worked example
+    private const string ChaveDigits = "52060433009911002506550120000007800267301615";
+    private const string CnsFormatted = "898 7654 3210 9870"; // synthetic provisional CNS
+    private const string CnsDigits = "898765432109870";
 
     public static TheoryData<RuleKind, string, string, string, string> Rules => new()
     {
@@ -45,6 +49,8 @@ public sealed class RuleTests
         { RuleKind.TelefoneBr, PhoneFormatted, PhoneNational, "(00) 91234-5678", "telefone brasileiro válido" },
         { RuleKind.PixKey, CpfDigits, "fulano@example.com", CpfFormatted, "chave Pix válida" },
         { RuleKind.LinhaDigitavel, LinhaFormatted, LinhaDigits, LinhaDigits + "0", "linha digitável válida" },
+        { RuleKind.ChaveAcesso, ChaveFormatted, ChaveDigits, ChaveDigits[..43] + "4", "chave de acesso de DF-e válida" },
+        { RuleKind.Cns, CnsFormatted, CnsDigits, CnsDigits[..14] + "1", "CNS (Cartão Nacional de Saúde) válido" },
     };
 
     [Theory]
@@ -66,6 +72,7 @@ public sealed class RuleTests
         RuleKind.Cpf, RuleKind.Cnpj, RuleKind.CpfOrCnpj, RuleKind.Cep, RuleKind.Pis,
         RuleKind.TituloEleitor, RuleKind.Cnh, RuleKind.Renavam, RuleKind.Placa,
         RuleKind.TelefoneBr, RuleKind.PixKey, RuleKind.LinhaDigitavel,
+        RuleKind.ChaveAcesso, RuleKind.Cns,
     };
 
     [Theory]
@@ -166,6 +173,8 @@ public sealed class RuleTests
         TelefoneBrMobile,
         PixKey,
         LinhaDigitavel,
+        ChaveAcesso,
+        Cns,
     }
 
     private sealed class Model
@@ -201,6 +210,8 @@ internal static class RuleKindExtensions
             RuleTests.RuleKind.TelefoneBrMobile => builder.MustBeTelefoneBr(mobileOnly: true),
             RuleTests.RuleKind.PixKey => builder.MustBePixKey(),
             RuleTests.RuleKind.LinhaDigitavel => builder.MustBeLinhaDigitavel(),
+            RuleTests.RuleKind.ChaveAcesso => builder.MustBeChaveAcesso(),
+            RuleTests.RuleKind.Cns => builder.MustBeCns(),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
 }
