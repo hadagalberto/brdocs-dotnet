@@ -28,6 +28,7 @@ public class DocumentsBenchmarks
     private readonly TelefoneBr _fixedLine = TelefoneBr.Parse("1131234567");
     private readonly Boleto _boleto = Boleto.Parse("10499898100000214032006561000100040099726390");
     private readonly Arrecadacao _arrecadacao = Arrecadacao.Parse("83860000005096000190000008017823000034306271");
+    private readonly InscricaoEstadual _ieSp = InscricaoEstadual.Parse("110042490114", Uf.SP);
 
     private readonly string _validCpfFormatted = "111.444.777-35";
     private readonly string _validCpfRaw = "11144477735";
@@ -55,6 +56,10 @@ public class DocumentsBenchmarks
     private readonly string _validArrecadacaoBarcode = "83860000005096000190000008017823000034306271";
     private readonly string _validArrecadacaoFormatted = "83860000005-0 09600019000-9 00080178230-9 00034306271-2";
     private readonly string _invalidArrecadacaoBarcode = "83870000005096000190000008017823000034306271";
+    // SINTEGRA worked examples (cad_SP.html, cad_MG.html).
+    private readonly string _validIeSpFormatted = "110.042.490.114";
+    private readonly string _invalidIeSpFormatted = "110.042.490.115";
+    private readonly string _validIeMgFormatted = "062.307.904/0081";
 
     private readonly char[] _buffer = new char[18];
     private readonly char[] _bigBuffer = new char[55];
@@ -143,6 +148,14 @@ public class DocumentsBenchmarks
     [Benchmark] public string TelefoneBrToE164() => _mobile.ToE164();
     [Benchmark] public string TelefoneBrSubscriber() => _fixedLine.Subscriber;
     [Benchmark] public TelefoneBr TelefoneBrGenerate() => TelefoneBr.Generate();
+
+    // ---- Inscrição Estadual ----
+
+    [Benchmark] public bool IeSpIsValidFormatted() => InscricaoEstadual.IsValid(_validIeSpFormatted, Uf.SP);
+    [Benchmark] public bool IeSpIsValidInvalid() => InscricaoEstadual.IsValid(_invalidIeSpFormatted, Uf.SP);
+    [Benchmark] public bool IeMgTryParseFormatted() => InscricaoEstadual.TryParse(_validIeMgFormatted, Uf.MG, out _);
+    [Benchmark] public string IeSpToStringFormatted() => _ieSp.ToString();
+    [Benchmark] public bool IeSpTryFormat() => _ieSp.TryFormat(_buffer, out _, "G", null);
 
     // ---- Boleto (bank slip) ----
 
