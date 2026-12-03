@@ -416,7 +416,7 @@ public readonly record struct TelefoneBr : IEquatable<TelefoneBr>, ISpanFormatta
     {
         if (!TryResolve(value, out byte ddd, out uint subscriber, out TelefoneBrKind kind))
         {
-            throw new FormatException($"'{DocumentText.Preview(value)}' is not a valid Brazilian phone number.");
+            throw new FormatException($"'{DocumentText.Preview(value, mask: true)}' is not a valid Brazilian phone number.");
         }
         return new TelefoneBr(ddd, subscriber, kind);
     }

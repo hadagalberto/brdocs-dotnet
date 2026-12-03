@@ -39,6 +39,14 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
 - **Added (P2-9):** `PixTextPolicy.Truncate` for `PixPayload.CreateStatic`/`CreateDynamic` and
   `WithName`/`WithCity`: sanitizes and cuts over-long merchant names (25) and cities (15), e.g.
   `"SÃO JOSÉ DOS CAMPOS"` → `"SAO JOSE DOS CA"`. `Strict` (the default) keeps throwing.
+- **Added (P2-8):** `BrDocs.EntityFrameworkCore` (value converters storing digits only and
+  `AddBrDocsConventions()`), `BrDocs.OpenApi` (`AddBrDocsSchemas()` string schemas for .NET 10
+  OpenAPI documents) and a `TypeConverter` on every value object for `IConfiguration` binding.
+- **Added (P3-11):** `TelefoneBr` accepts non-geographic numbers (`0800 123 4567`, `4004-0001`;
+  `TelefoneBrKind.NonGeographic`) and normalizes the trunk prefix `0` and `0 + CSP + DDD`.
+- **Changed (P3-12, LGPD):** `FormatException` messages for CPF, CNH, Título, PIS, RENAVAM, CNS
+  and phones mask the value (`'529.***.***-26' is not a valid CPF.`); opt back in with
+  `BrDocsOptions.IncludeValuesInExceptions`. JSON converter errors reuse the masked message.
 
 ### Added
 

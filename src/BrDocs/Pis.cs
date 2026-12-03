@@ -212,7 +212,7 @@ public readonly record struct Pis : IEquatable<Pis>, ISpanFormattable, ISpanPars
         Span<char> digits = stackalloc char[DigitsLength];
         if (!TryValidate(value, digits))
         {
-            throw new FormatException($"'{DocumentText.Preview(value)}' is not a valid PIS/PASEP/NIT.");
+            throw new FormatException($"'{DocumentText.Preview(value, mask: true)}' is not a valid PIS/PASEP/NIT.");
         }
         return new Pis(PackDigits(digits));
     }

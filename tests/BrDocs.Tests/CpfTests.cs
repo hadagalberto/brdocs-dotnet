@@ -187,7 +187,12 @@ public sealed class CpfTests
     {
         FormatException exception = Assert.Throws<FormatException>(() => Cpf.Parse(value));
         Assert.Contains("CPF", exception.Message);
-        Assert.Contains(value, exception.Message, StringComparison.Ordinal);
+        // P3-12: personal identifiers are masked in exception messages by default; the full value
+        // only appears with BrDocsOptions.IncludeValuesInExceptions (see ExceptionPrivacyTests).
+        if (value.Any(char.IsLetterOrDigit))
+        {
+            Assert.DoesNotContain(value, exception.Message, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

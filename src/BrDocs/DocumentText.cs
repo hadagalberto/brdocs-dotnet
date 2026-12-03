@@ -106,13 +106,61 @@ internal static class DocumentText
     }
 
     /// <summary>Returns a short, human-readable preview of <paramref name="value"/> for exception messages.</summary>
-    internal static string Preview(ReadOnlySpan<char> value)
+    internal static string Preview(ReadOnlySpan<char> value) => Preview(value, mask: false);
+
+    /// <summary>
+    /// Returns a short, human-readable preview of <paramref name="value"/> for exception messages.
+    /// When <paramref name="mask"/> is <see langword="true"/> (a personal identifier) and
+    /// <see cref="BrDocsOptions.IncludeValuesInExceptions"/> is off, every letter and digit except
+    /// the first three and the last two is replaced by <c>*</c> (punctuation is kept), and short
+    /// inputs are masked entirely: <c>529.982.247-26</c> becomes <c>529.***.***-26</c>.
+    /// </summary>
+    internal static string Preview(ReadOnlySpan<char> value, bool mask)
+    {
+        if (mask && !BrDocsOptions.IncludeValuesInExceptions)
+        {
+            return Truncate(Mask(value));
+        }
+        return Truncate(value);
+    }
+
+    private static string Truncate(ReadOnlySpan<char> value)
     {
         if (value.Length <= 32)
         {
             return new string(value);
         }
         return string.Concat(new string(value[..16]), "...", new string(value[^8..]));
+    }
+
+    private static char[] Mask(ReadOnlySpan<char> value)
+    {
+        int significant = 0;
+        foreach (char c in value)
+        {
+            if (char.IsLetterOrDigit(c))
+            {
+                significant++;
+            }
+        }
+        // Keep 3 leading and 2 trailing characters only when at least 6 stay hidden.
+        int keepStart = significant >= 11 ? 3 : 0;
+        int keepEnd = significant >= 11 ? 2 : 0;
+        char[] masked = value.ToArray();
+        int index = 0;
+        for (int i = 0; i < masked.Length; i++)
+        {
+            if (!char.IsLetterOrDigit(masked[i]))
+            {
+                continue;
+            }
+            if (index >= keepStart && index < significant - keepEnd)
+            {
+                masked[i] = '*';
+            }
+            index++;
+        }
+        return masked;
     }
 
     private static char NormalizeAsciiUpper(char c)

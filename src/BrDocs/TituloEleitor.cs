@@ -245,7 +245,7 @@ public readonly record struct TituloEleitor : IEquatable<TituloEleitor>, ISpanFo
         Span<char> digits = stackalloc char[DigitsLength];
         if (!TryValidate(value, digits))
         {
-            throw new FormatException($"'{DocumentText.Preview(value)}' is not a valid Título de Eleitor.");
+            throw new FormatException($"'{DocumentText.Preview(value, mask: true)}' is not a valid Título de Eleitor.");
         }
         return new TituloEleitor(PackDigits(digits));
     }

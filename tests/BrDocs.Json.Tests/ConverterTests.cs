@@ -124,4 +124,18 @@ public sealed class ConverterTests
         [JsonConverter(typeof(CpfJsonConverter))]
         public Cpf Cpf { get; set; }
     }
+
+    // P3-12: the JSON error reuses the core message, which masks personal identifiers.
+    [Fact]
+    public void Invalid_Cpf_Is_Not_Echoed_In_The_Json_Error()
+    {
+        JsonSerializerOptions options = new();
+        options.Converters.Add(new CpfJsonConverter());
+
+        JsonException ex = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<Cpf>("\"529.982.247-26\"", options));
+
+        Assert.DoesNotContain("529.982.247-26", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("'529.***.***-26' is not a valid CPF.", ex.Message, StringComparison.Ordinal);
+        Assert.IsType<FormatException>(ex.InnerException);
+    }
 }

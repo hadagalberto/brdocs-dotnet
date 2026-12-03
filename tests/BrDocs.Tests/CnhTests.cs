@@ -173,7 +173,12 @@ public sealed class CnhTests
     {
         FormatException exception = Assert.Throws<FormatException>(() => Cnh.Parse(value));
         Assert.Contains("CNH", exception.Message, StringComparison.Ordinal);
-        Assert.Contains(value, exception.Message, StringComparison.Ordinal);
+        // P3-12: personal identifiers are masked in exception messages by default; the full value
+        // only appears with BrDocsOptions.IncludeValuesInExceptions (see ExceptionPrivacyTests).
+        if (value.Any(char.IsLetterOrDigit))
+        {
+            Assert.DoesNotContain(value, exception.Message, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

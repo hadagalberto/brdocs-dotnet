@@ -40,9 +40,27 @@ public abstract class BrDocsJsonConverter<T> : JsonConverter<T>
         string? text = reader.GetString();
         if (text is null || !T.TryParse(text.AsSpan(), CultureInfo.InvariantCulture, out T result))
         {
-            throw new JsonException($"'{text}' is not a valid {DocumentName}.");
+            throw ParseFailure(text);
         }
         return result;
+    }
+
+    // Reuses the core FormatException message, which masks personal identifiers (CPF, phone, ...)
+    // unless BrDocsOptions.IncludeValuesInExceptions is on, so the JSON layer never echoes more.
+    private JsonException ParseFailure(string? text)
+    {
+        if (text is not null)
+        {
+            try
+            {
+                _ = T.Parse(text, CultureInfo.InvariantCulture);
+            }
+            catch (FormatException ex)
+            {
+                return new JsonException($"{ex.Message} (JSON value for {DocumentName})", ex);
+            }
+        }
+        return new JsonException($"The JSON value is not a valid {DocumentName}.");
     }
 
     /// <inheritdoc />

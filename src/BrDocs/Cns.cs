@@ -285,7 +285,7 @@ public readonly record struct Cns : IEquatable<Cns>, ISpanFormattable, ISpanPars
         Span<char> digits = stackalloc char[DigitsLength];
         if (!TryValidate(value, digits))
         {
-            throw new FormatException($"'{DocumentText.Preview(value)}' is not a valid CNS (Cartão Nacional de Saúde).");
+            throw new FormatException($"'{DocumentText.Preview(value, mask: true)}' is not a valid CNS (Cartão Nacional de Saúde).");
         }
         return new Cns(PackDigits(digits));
     }

@@ -275,7 +275,7 @@ public readonly record struct Cnh : IEquatable<Cnh>, ISpanFormattable, ISpanPars
         Span<char> digits = stackalloc char[DigitsLength];
         if (!TryValidate(value, digits))
         {
-            throw new FormatException($"'{DocumentText.Preview(value)}' is not a valid CNH.");
+            throw new FormatException($"'{DocumentText.Preview(value, mask: true)}' is not a valid CNH.");
         }
         return new Cnh(PackDigits(digits));
     }

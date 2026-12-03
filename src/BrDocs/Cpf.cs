@@ -219,7 +219,7 @@ public readonly record struct Cpf : IEquatable<Cpf>, ISpanFormattable, ISpanPars
         Span<char> digits = stackalloc char[DigitsLength];
         if (!TryValidate(value, digits))
         {
-            throw new FormatException($"'{DocumentText.Preview(value)}' is not a valid CPF.");
+            throw new FormatException($"'{DocumentText.Preview(value, mask: true)}' is not a valid CPF.");
         }
         return new Cpf(PackDigits(digits));
     }

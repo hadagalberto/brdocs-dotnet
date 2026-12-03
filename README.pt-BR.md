@@ -96,8 +96,13 @@ Console.WriteLine(Cpf.IsValid(Cpf.Generate().ToString())); // True (Generate cri
 ```
 
 `IsValid(ReadOnlySpan<char>)`, `TryParse(ReadOnlySpan<char>, out T)` e `TryFormat(...)` não alocam:
-normalizam em buffers `stackalloc`. `Parse` lança `FormatException` com mensagem que inclui o valor
-inválido.
+normalizam em buffers `stackalloc`. `Parse` lança `FormatException` com mensagem que mostra o valor
+inválido; para identificadores pessoais (CPF, CNH, Título, PIS, RENAVAM, CNS e telefones) o meio do
+valor é mascarado (`'529.***.***-26' is not a valid CPF.`), para que logs não coletem dados pessoais
+(LGPD). Use `BrDocsOptions.IncludeValuesInExceptions = true` (ou o switch de AppContext
+`BrDocs.IncludeValuesInExceptions`) para ver o valor completo ao depurar. Todo objeto de valor tem
+também um `TypeConverter`, então o binding de `IConfiguration` e property grids aceitam as formas
+textuais.
 
 ### CNPJ, inclusive o formato alfanumérico
 
@@ -147,6 +152,11 @@ TelefoneBr phone = TelefoneBr.Parse("(11) 91234-5678");
 Console.WriteLine(phone.Ddd);                          // 11
 Console.WriteLine(phone.IsMobile);                     // True
 Console.WriteLine(phone.ToE164());                     // +5511912345678
+
+TelefoneBr sac = TelefoneBr.Parse("0800 123 4567");     // números não geográficos também
+Console.WriteLine(sac.Kind);                           // NonGeographic
+Console.WriteLine(sac.ToE164());                       // +558001234567
+Console.WriteLine(TelefoneBr.Parse("0 21 11 91234-5678")); // (11) 91234-5678 (prefixo 0 + operadora removidos)
 Console.WriteLine(TelefoneBr.IsValid("11712345678"));  // False (prefixo inválido)
 ```
 

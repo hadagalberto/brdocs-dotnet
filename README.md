@@ -96,7 +96,12 @@ Console.WriteLine(Cpf.IsValid(Cpf.Generate().ToString())); // True (Generate mak
 
 `IsValid(ReadOnlySpan<char>)`, `TryParse(ReadOnlySpan<char>, out T)` and `TryFormat(...)` allocate
 nothing: they normalize into `stackalloc` buffers. `Parse` throws `FormatException` with a message
-that includes the offending value.
+that shows the offending value; for personal identifiers (CPF, CNH, Título, PIS, RENAVAM, CNS and
+phones) the middle of the value is masked (`'529.***.***-26' is not a valid CPF.`) so logs do not
+collect personal data (LGPD). Set `BrDocsOptions.IncludeValuesInExceptions = true` (or the
+`BrDocs.IncludeValuesInExceptions` AppContext switch) to see full values while debugging. Every
+value object also has a `TypeConverter`, so `IConfiguration` binding and property grids accept the
+text forms.
 
 ### CNPJ, including the alphanumeric format
 
@@ -146,6 +151,11 @@ TelefoneBr phone = TelefoneBr.Parse("(11) 91234-5678");
 Console.WriteLine(phone.Ddd);                          // 11
 Console.WriteLine(phone.IsMobile);                     // True
 Console.WriteLine(phone.ToE164());                     // +5511912345678
+
+TelefoneBr sac = TelefoneBr.Parse("0800 123 4567");     // non-geographic numbers too
+Console.WriteLine(sac.Kind);                           // NonGeographic
+Console.WriteLine(sac.ToE164());                       // +558001234567
+Console.WriteLine(TelefoneBr.Parse("0 21 11 91234-5678")); // (11) 91234-5678 (trunk + carrier code dropped)
 Console.WriteLine(TelefoneBr.IsValid("11712345678"));  // False (invalid subscriber prefix)
 ```
 

@@ -236,7 +236,7 @@ public readonly record struct Renavam : IEquatable<Renavam>, ISpanFormattable, I
         Span<char> digits = stackalloc char[DigitsLength];
         if (!TryValidate(value, digits))
         {
-            throw new FormatException($"'{DocumentText.Preview(value)}' is not a valid RENAVAM.");
+            throw new FormatException($"'{DocumentText.Preview(value, mask: true)}' is not a valid RENAVAM.");
         }
         return new Renavam(PackDigits(digits));
     }
