@@ -23,8 +23,9 @@ internal sealed class BrDocsSchemaTransformer : IOpenApiSchemaTransformer
         [typeof(Renavam)] = (@"^(\d{11}|\d{9})$", "00639884962"),
         // Legacy plates are written "ABC-1234"; Mercosul plates have no dash.
         [typeof(Placa)] = (@"^([A-Za-z]{3}-?\d{4}|[A-Za-z]{3}\d[A-Za-z]\d{2})$", "ABC1D23"),
-        // National formatted form, E.164 (+55...) or digits only; 10 digits for fixed lines, 11 for mobiles.
-        [typeof(TelefoneBr)] = (@"^(\(\d{2}\) \d{4,5}-\d{4}|\+55\d{10,11}|\d{10,11})$", "(11) 91234-5678"),
+        // Geographic display form, non-geographic display forms ("0800 123 4567", "4004-0001"),
+        // E.164 (+55...) or digits only (8 to 11 digits: nationwide, fixed, mobile and 0800 numbers).
+        [typeof(TelefoneBr)] = (@"^(\(\d{2}\) \d{4,5}-\d{4}|0[3589]00 \d{3} \d{4}|\d{4}-\d{4}|\+55\d{8,11}|\d{8,11})$", "(11) 91234-5678"),
         // Formatted linha digitável, its 47 digits, or the 44-digit código de barras.
         [typeof(Boleto)] = (@"^(\d{5}\.\d{5} \d{5}\.\d{6} \d{5}\.\d{6} \d \d{14}|\d{47}|\d{44})$", "10492.00650 61000.100042 00997.263900 9 89810000021403"),
         // Formatted linha digitável, its 48 digits, or the 44-digit código de barras.

@@ -53,7 +53,8 @@ public sealed class TelefoneBrTests
     [InlineData("1112345678")]        // 8 digits starting with 1: not a fixed line (2–6)
     [InlineData("1191234567")]        // 8 digits starting with 9: not a fixed line
     [InlineData("1171234567")]        // 8 digits starting with 7
-    [InlineData("08001234567")]        // non-geographic service number: DDD 08 does not exist
+    // P3-11: "08001234567" used to be listed here; 0800 numbers are now accepted as
+    // TelefoneBrKind.NonGeographic (see Non_Geographic_Numbers).
     [InlineData("005511987654321")]    // the legacy 00 dialing prefix is out of scope
     [InlineData("551198765432")]       // DDD 55 + 9 digits starting with 1: not a mobile
     [InlineData("1191234567890")]      // too long
@@ -580,5 +581,96 @@ public sealed class TelefoneBrTests
         Assert.True(TelefoneBr.IsValid(phone.ToString("N")));
         TelefoneBr also = TelefoneBr.Generate(rng: null);
         Assert.True(TelefoneBr.IsValid(also.ToString("N")));
+    }
+
+    // P3-11. Non-geographic numbers per the ANATEL numbering plan: 0300/0500/0800/0900 + 7
+    // digits, and the nationwide 8-digit 3003/4003/4004/4020/4062 numbers. Display forms are the
+    // ones used on company websites ("0800 123 4567", "4004-0001"); E.164 is "+55" followed by
+    // the number without its trunk zero. All expected strings are written by hand.
+    [Theory]
+    [InlineData("0800 123 4567", "0800 123 4567", "08001234567", "+558001234567")]
+    [InlineData("0800-123-4567", "0800 123 4567", "08001234567", "+558001234567")]
+    [InlineData("+55 800 123 4567", "0800 123 4567", "08001234567", "+558001234567")]
+    [InlineData("0300 789 0001", "0300 789 0001", "03007890001", "+553007890001")]
+    [InlineData("0500.555.1234", "0500 555 1234", "05005551234", "+555005551234")]
+    [InlineData("0900 100 2000", "0900 100 2000", "09001002000", "+559001002000")]
+    [InlineData("4004-0001", "4004-0001", "40040001", "+5540040001")]
+    [InlineData("3003 1234", "3003-1234", "30031234", "+5530031234")]
+    [InlineData("4003-9876", "4003-9876", "40039876", "+5540039876")]
+    [InlineData("4020.0185", "4020-0185", "40200185", "+5540200185")]
+    [InlineData("+55 4062-0000", "4062-0000", "40620000", "+5540620000")]
+    public void Non_Geographic_Numbers(string input, string display, string national, string e164)
+    {
+        TelefoneBr phone = TelefoneBr.Parse(input);
+
+        Assert.Equal(TelefoneBrKind.NonGeographic, phone.Kind);
+        Assert.Equal(display, phone.ToString());
+        Assert.Equal(national, phone.ToString("N"));
+        Assert.Equal(e164, phone.ToE164());
+        Assert.Equal(0, phone.Ddd);
+        Assert.False(phone.IsMobile);
+        Assert.False(phone.IsFixed);
+        Assert.Equal(national, phone.Subscriber);
+
+        // Every output form parses back to the same value.
+        Assert.Equal(phone, TelefoneBr.Parse(display));
+        Assert.Equal(phone, TelefoneBr.Parse(national));
+        Assert.Equal(phone, TelefoneBr.Parse(e164));
+        Span<char> buffer = stackalloc char[display.Length];
+        Assert.True(phone.TryFormat(buffer, out int written, default, null));
+        Assert.Equal(display, buffer[..written].ToString());
+        Assert.False(phone.TryFormat(buffer[..^1], out _, default, null));
+    }
+
+    [Theory]
+    [InlineData("0700 123 4567")]   // 0700 is not a non-geographic service code
+    [InlineData("0801 123 4567")]   // only "0X00"
+    [InlineData("0800 123 456")]    // 6 digits after the prefix
+    [InlineData("0800 123 45678")]  // 8 digits after the prefix
+    [InlineData("4005-0001")]       // not one of the nationwide 8-digit prefixes
+    [InlineData("3123-4567")]       // a fixed line without DDD
+    [InlineData("+55 0800 123 4567")] // E.164 drops the trunk zero
+    [InlineData("040040001")]       // the 8-digit numbers have no trunk zero
+    [InlineData("+1 212 555 1234")] // foreign numbers stay rejected
+    [InlineData("+44 20 7946 0958")]
+    public void Invalid_Non_Geographic_And_Foreign_Numbers_Are_Rejected(string value)
+        => Assert.False(TelefoneBr.IsValid(value));
+
+    // The trunk prefix 0 and the long-distance "0 + CSP + DDD" form (CSP 21 = Embratel, 41 = TIM,
+    // 15 = Vivo) are dialing prefixes, not part of the number: they normalize away.
+    [Theory]
+    [InlineData("011 91234-5678", "(11) 91234-5678", "+5511912345678", TelefoneBrKind.Mobile)]
+    [InlineData("(011) 3123-4567", "(11) 3123-4567", "+551131234567", TelefoneBrKind.Fixed)]
+    [InlineData("0 21 11 91234-5678", "(11) 91234-5678", "+5511912345678", TelefoneBrKind.Mobile)]
+    [InlineData("0 41 21 2345-6789", "(21) 2345-6789", "+552123456789", TelefoneBrKind.Fixed)]
+    [InlineData("015 61 99876-5432", "(61) 99876-5432", "+5561998765432", TelefoneBrKind.Mobile)]
+    public void Trunk_And_Carrier_Prefixes_Are_Normalized(string input, string display, string e164, TelefoneBrKind kind)
+    {
+        TelefoneBr phone = TelefoneBr.Parse(input);
+
+        Assert.Equal(display, phone.ToString());
+        Assert.Equal(e164, phone.ToE164());
+        Assert.Equal(kind, phone.Kind);
+        Assert.Equal(TelefoneBr.Parse(display), phone);
+    }
+
+    [Theory]
+    [InlineData("0 01 11 91234-5678")]  // CSP starting with 0 would admit the legacy "00" prefix
+    [InlineData("00 11 91234-5678")]     // 0 + DDD 01
+    [InlineData("011 81234-5678")]       // trunk prefix does not rescue an invalid subscriber
+    [InlineData("0 21 80 91234-5678")]   // nor an unassigned DDD
+    [InlineData("+55 011 91234-5678")]   // E.164 has no trunk prefix
+    public void Invalid_Prefixed_Numbers_Are_Rejected(string value)
+        => Assert.False(TelefoneBr.IsValid(value));
+
+    [Fact]
+    public void Geographic_Numbers_Report_Their_Kind()
+    {
+        Assert.Equal(TelefoneBrKind.Mobile, TelefoneBr.Parse("(11) 91234-5678").Kind);
+        Assert.Equal(TelefoneBrKind.Fixed, TelefoneBr.Parse("(11) 3123-4567").Kind);
+        // DDD 55 + a fixed line starting with 4004 stays geographic: the DDD is present.
+        TelefoneBr rs = TelefoneBr.Parse("5540040001");
+        Assert.Equal(TelefoneBrKind.Fixed, rs.Kind);
+        Assert.Equal(55, rs.Ddd);
     }
 }
