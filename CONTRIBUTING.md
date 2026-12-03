@@ -25,13 +25,13 @@ dotnet test --configuration Release
 Run the benchmarks locally (they are not part of CI):
 
 ```shell
-dotnet run -c Release --project benchmarks/BrDocs.Benchmarks
+dotnet run -c Release --project benchmarks/BrDocs.Benchmarks -- --filter "*"
 ```
 
 The sample API is runnable with:
 
 ```shell
-dotnet run --project samples/BrDocs.Samples.Api
+dotnet run --project samples/BrDocs.Samples.Api -f net10.0
 ```
 
 ## Adding a document type

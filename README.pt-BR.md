@@ -1,7 +1,6 @@
 # BrDocs
 
 [![CI](https://github.com/hadagalberto/brdocs-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/hadagalberto/brdocs-dotnet/actions/workflows/ci.yml)
-[![NuGet](https://img.shields.io/nuget/v/BrDocs.svg)](https://www.nuget.org/packages/BrDocs)
 [![Licença: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%2010.0-5127D8.svg)](https://dotnet.microsoft.com/)
 
@@ -15,13 +14,33 @@ English: [README.md](README.md).
 
 ## Instalação
 
+Os pacotes **ainda não foram publicados no NuGet**. Até o primeiro release, gere-os a partir do
+código-fonte e consuma-os de um feed local:
+
 ```shell
-dotnet add package BrDocs                  # núcleo: documentos, boletos, Pix
-dotnet add package BrDocs.DataAnnotations  # [Cpf], [Cnpj], [Cep], ...
-dotnet add package BrDocs.FluentValidation # MustBeCpf(), MustBeCnpj(), ...
-dotnet add package BrDocs.Json             # conversores System.Text.Json
-dotnet add package BrDocs.QrCode           # QR Code ISO/IEC 18004 + SVG do Pix
+git clone https://github.com/hadagalberto/brdocs-dotnet.git
+cd brdocs-dotnet
+dotnet pack src/BrDocs/BrDocs.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.DataAnnotations/BrDocs.DataAnnotations.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.FluentValidation/BrDocs.FluentValidation.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.Json/BrDocs.Json.csproj -c Release -o ./artifacts
+dotnet pack src/BrDocs.QrCode/BrDocs.QrCode.csproj -c Release -o ./artifacts
 ```
+
+Depois, no seu projeto, adicione `./artifacts` como fonte de pacotes (por exemplo
+`dotnet nuget add source /caminho/para/brdocs-dotnet/artifacts --name brdocs-local`) e referencie os
+pacotes necessários — ou referencie os projetos `src/*` diretamente com `<ProjectReference>`:
+
+| Pacote | Conteúdo |
+|---|---|
+| `BrDocs` | núcleo: documentos, boletos, Pix |
+| `BrDocs.DataAnnotations` | `[Cpf]`, `[Cnpj]`, `[Cep]`, ... |
+| `BrDocs.FluentValidation` | `MustBeCpf()`, `MustBeCnpj()`, ... |
+| `BrDocs.Json` | conversores System.Text.Json |
+| `BrDocs.QrCode` | QR Code ISO/IEC 18004 + SVG do Pix |
+
+Quando os pacotes forem publicados, `dotnet add package BrDocs` (e os nomes dos pacotes satélites
+acima) passará a ser a forma de instalação.
 
 Alvos: `net8.0` e `net10.0`.
 
@@ -69,7 +88,7 @@ Console.WriteLine(cpf);                           // 529.982.247-25
 Console.WriteLine(cpf.ToString("N"));             // 52998224725
 Console.WriteLine(cpf.FiscalRegion);              // EsRj
 Console.WriteLine(cpf.FiscalRegion.Ufs());        // ES, RJ
-Console.WriteLine(Cpf.Generate());                // um novo CPF válido
+Console.WriteLine(Cpf.IsValid(Cpf.Generate().ToString())); // True (Generate cria um CPF válido)
 ```
 
 `IsValid(ReadOnlySpan<char>)`, `TryParse(ReadOnlySpan<char>, out T)` e `TryFormat(...)` não alocam:
@@ -92,7 +111,7 @@ Console.WriteLine(alpha.IsAlphanumeric);                // True
 Console.WriteLine(alpha.Root);                          // 12ABC345
 Console.WriteLine(alpha.Branch);                        // 01DE
 Console.WriteLine(alpha.IsHeadOffice);                  // False
-Console.WriteLine(Cnpj.IsValid("12abc34501de35"));     // true (minúsculas aceitas)
+Console.WriteLine(Cnpj.IsValid("12abc34501de35"));     // True (minúsculas aceitas)
 Console.WriteLine(Cnpj.GenerateAlphanumeric().IsAlphanumeric); // True
 ```
 
@@ -210,7 +229,7 @@ e módulo 11 quando é `8` ou `9`; o valor efetivo é exposto quando esse dígit
 using BrDocs;
 
 Boleto boleto = Boleto.Parse("10492.00650 61000.100042 00997.263900 9 89810000021403");
-Console.WriteLine(boleto.BankCode);        // 104 (Itaú)
+Console.WriteLine(boleto.BankCode);        // 104 (Caixa Econômica Federal)
 Console.WriteLine(boleto.CurrencyCode);    // 9 (real)
 Console.WriteLine(boleto.Amount);          // 214.03
 Console.WriteLine(boleto.Barcode);         // 10499898100000214032006561000100040099726390
@@ -221,7 +240,7 @@ Console.WriteLine(Boleto.IsValid(created.LinhaDigitavel)); // True
 
 Arrecadacao conta = Arrecadacao.Parse("83860000005-0 09600019000-9 00080178230-9 00034306271-2");
 Console.WriteLine(conta.Segment);          // 3
-Console.WriteLine(conta.Value);            // 509.60
+Console.WriteLine(conta.Value);            // 509.6
 Console.WriteLine(conta.IsEffectiveValue); // True
 ```
 
@@ -238,9 +257,9 @@ referência; `GetDueDate(reference)` resolve contra uma data explícita e
 ```csharp
 using BrDocs;
 
-Console.WriteLine(Boleto.Decode(9999, new DateOnly(2025, 2, 21))); // 2025-02-21
-Console.WriteLine(Boleto.Decode(1000, new DateOnly(2025, 2, 22))); // 2025-02-22
-Console.WriteLine(Boleto.Decode(1001, new DateOnly(2025, 2, 23))); // 2025-02-23
+Console.WriteLine(Boleto.Decode(9999, new DateOnly(2025, 2, 21)).ToString("O")); // 2025-02-21
+Console.WriteLine(Boleto.Decode(1000, new DateOnly(2025, 2, 22)).ToString("O")); // 2025-02-22
+Console.WriteLine(Boleto.Decode(1001, new DateOnly(2025, 2, 23)).ToString("O")); // 2025-02-23
 Console.WriteLine(Boleto.Encode(new DateOnly(2025, 2, 21)));       // 9999
 Console.WriteLine(Boleto.Encode(new DateOnly(2025, 2, 22)));       // 1000
 ```
@@ -265,7 +284,7 @@ Console.WriteLine(PixPayload.IsValid(brCode));            // True
 PixPayload parsed = PixPayload.Parse(brCode);
 Console.WriteLine(parsed.Key);                            // 123e4567-e12b-12d1-a456-426655440000
 Console.WriteLine(parsed.Amount);                         // 100.50
-Console.WriteLine(parsed.Crc);                            // quatro dígitos hexadecimais maiúsculos
+Console.WriteLine(parsed.Crc);                            // 1A72
 Console.WriteLine(parsed.IsStatic);                       // True
 
 // O exemplo oficial do BCB também analisa e valida.
@@ -416,14 +435,17 @@ as APIs `IsValid`, `TryParse`, `TryFormat` e `Parse`. Testes unitários com
 `GC.GetAllocatedBytesForCurrentThread` confirmam `0 B` alocados em `IsValid`/`TryParse`/`TryFormat`.
 
 ```shell
-dotnet run -c Release --project benchmarks/BrDocs.Benchmarks
+dotnet run -c Release --project benchmarks/BrDocs.Benchmarks -- --filter "*"
 ```
 
 ## API de exemplo
 
 `samples/BrDocs.Samples.Api` é uma minimal API que usa DataAnnotations, FluentValidation,
 conversores JSON e geração de QR do Pix. Execute com
-`dotnet run --project samples/BrDocs.Samples.Api`.
+
+```shell
+dotnet run --project samples/BrDocs.Samples.Api -f net10.0
+```
 
 ## Contribuindo
 
