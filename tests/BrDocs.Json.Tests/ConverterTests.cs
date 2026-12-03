@@ -83,10 +83,11 @@ public sealed class ConverterTests
         JsonSerializerOptions result = options.AddBrDocsConverters(BrDocsJsonOptions.DigitsOnly);
 
         Assert.Same(options, result);
-        Assert.Equal(12, options.Converters.Count);
+        Assert.Equal(13, options.Converters.Count);
         Assert.Contains(options.Converters, converter => converter is CpfJsonConverter { WriteFormatted: false });
         Assert.Contains(options.Converters, converter => converter is BoletoJsonConverter { WriteFormatted: false });
         Assert.Contains(options.Converters, converter => converter is PixPayloadJsonConverter);
+        Assert.Contains(options.Converters, converter => converter is InscricaoEstadualJsonConverter { WriteFormatted: false });
     }
 
     [Fact]
