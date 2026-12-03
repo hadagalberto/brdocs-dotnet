@@ -425,4 +425,54 @@ public sealed class ArrecadacaoTests
             CultureInfo.CurrentCulture = original;
         }
     }
+
+    // P2-5: non-throwing parse with a reason. Expected check digits come from the published
+    // energia vector above ("83860000005-0 09600019000-9 00080178230-9 00034306271-2", general
+    // DV 6 at barcode position 4), not from this library.
+    [Theory]
+    [InlineData("83860000005-1 09600019000-9 00080178230-9 00034306271-2", 1, "expected 0")]
+    [InlineData("83860000005-0 09600019000-8 00080178230-9 00034306271-2", 2, "expected 9")]
+    [InlineData("83860000005-0 09600019000-9 00080178230-0 00034306271-2", 3, "expected 9")]
+    [InlineData("83860000005-0 09600019000-9 00080178230-9 00034306271-3", 4, "expected 2")]
+    public void Linha_With_Wrong_Block_Dv_Reports_The_Block(string value, int block, string expected)
+    {
+        Assert.False(Arrecadacao.TryParse(value, out Arrecadacao parsed, out BoletoError error));
+        Assert.Equal(default, parsed);
+        Assert.Equal(BoletoParseError.FieldCheckDigit, error.Code);
+        Assert.Equal(block, error.Field);
+        Assert.Contains("block " + block.ToString(CultureInfo.InvariantCulture), error.Message, StringComparison.Ordinal);
+        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("83870000005096000190000008017823000034306271", BoletoParseError.GeneralCheckDigit)] // DV 6 -> 7
+    [InlineData("93860000005096000190000008017823000034306271", BoletoParseError.InvalidSegment)]    // product 9
+    [InlineData("83560000005096000190000008017823000034306271", BoletoParseError.InvalidSegment)]    // identifier 5
+    [InlineData("8386000000509600019000000801782300003430627", BoletoParseError.InvalidLength)]      // 43 digits
+    [InlineData("10492006506100010004200997263900989810000021403", BoletoParseError.InvalidLength)]  // 47: boleto
+    [InlineData("8386000000509600019000000801782300003430627a", BoletoParseError.InvalidCharacter)]
+    public void Invalid_Codes_Report_The_Reason(string value, BoletoParseError code)
+    {
+        BoletoError error = Arrecadacao.Validate(value);
+        Assert.Equal(code, error.Code);
+        Assert.Equal(0, error.Field);
+        Assert.False(Arrecadacao.IsValid(value));
+        FormatException ex = Assert.Throws<FormatException>(() => Arrecadacao.Parse(value));
+        Assert.Equal(error.Message, ex.Message);
+    }
+
+    [Fact]
+    public void General_Dv_Error_Names_The_Expected_Digit()
+        => Assert.Contains("expected 6", Arrecadacao.Validate("83870000005096000190000008017823000034306271").Message, StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData(EnergiaBarcode)]
+    [InlineData(EnergiaFormatted)]
+    [InlineData(TelecomLinha)]
+    public void Valid_Codes_Report_No_Error(string value)
+    {
+        Assert.True(Arrecadacao.TryParse(value, out Arrecadacao parsed, out BoletoError error));
+        Assert.True(error.IsValid);
+        Assert.Equal(Arrecadacao.Parse(value), parsed);
+    }
 }

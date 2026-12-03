@@ -637,4 +637,56 @@ public sealed class BoletoTests
             CultureInfo.CurrentCulture = original;
         }
     }
+
+    // P2-5: non-throwing parse with a reason. The expected check digits are the ones printed in
+    // the published Caixa vector above (independent of this library): field 2 of
+    // "10492.00650 61000.100042 ..." ends in 2, so a linha typed with 3 there must blame field 2
+    // and report 2 as the expected digit.
+    [Fact]
+    public void Linha_With_Wrong_Field2_Dv_Reports_Field_2()
+    {
+        Assert.False(Boleto.TryParse("10492.00650 61000.100043 00997.263900 9 89810000021403", out Boleto parsed, out BoletoError error));
+        Assert.Equal(default, parsed);
+        Assert.Equal(BoletoParseError.FieldCheckDigit, error.Code);
+        Assert.Equal(2, error.Field);
+        Assert.False(error.IsValid);
+        Assert.Contains("field 2", error.Message, StringComparison.Ordinal);
+        Assert.Contains("expected 2", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("10492006516100010004200997263900989810000021403", BoletoParseError.FieldCheckDigit, 1)] // DV1 0 -> 1
+    [InlineData("10492006506100010004200997263901989810000021403", BoletoParseError.FieldCheckDigit, 3)] // DV3 0 -> 1
+    [InlineData("10492006506100010004200997263900889810000021403", BoletoParseError.GeneralCheckDigit, 4)] // campo 4: 9 -> 8
+    [InlineData("10498898100000214032006561000100040099726390", BoletoParseError.GeneralCheckDigit, 0)] // barcode DV 9 -> 8
+    [InlineData("10499898100000214032006561000100040099726", BoletoParseError.InvalidLength, 0)] // 43 digits
+    [InlineData("846300000003299902962024004101360008002006441147", BoletoParseError.InvalidLength, 0)] // 48: arrecadação
+    [InlineData("", BoletoParseError.InvalidLength, 0)]
+    [InlineData("10492.00650 61000.10004X 00997.263900 9 89810000021403", BoletoParseError.InvalidCharacter, 0)]
+    public void Invalid_Codes_Report_The_Reason(string value, BoletoParseError code, int field)
+    {
+        BoletoError error = Boleto.Validate(value);
+        Assert.Equal(code, error.Code);
+        Assert.Equal(field, error.Field);
+        Assert.False(string.IsNullOrEmpty(error.Message));
+        Assert.False(Boleto.IsValid(value));
+
+        // Parse throws with the same message, so callers that catch get the reason too.
+        FormatException ex = Assert.Throws<FormatException>(() => Boleto.Parse(value));
+        Assert.Equal(error.Message, ex.Message);
+    }
+
+    [Theory]
+    [InlineData(CaixaBarcode)]
+    [InlineData(CaixaLinhaFormatted)]
+    [InlineData(ItauLinha)]
+    public void Valid_Codes_Report_No_Error(string value)
+    {
+        Assert.True(Boleto.TryParse(value, out Boleto parsed, out BoletoError error));
+        Assert.True(error.IsValid);
+        Assert.Equal(0, error.Field);
+        Assert.Equal(string.Empty, error.Message);
+        Assert.Equal(Boleto.Parse(value), parsed);
+        Assert.True(Boleto.Validate(value).IsValid);
+    }
 }

@@ -118,6 +118,49 @@ public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISp
         return true;
     }
 
+    /// <summary>
+    /// Attempts to parse a boleto and, when it is invalid, reports why — including which field of
+    /// the linha digitável carries a wrong check digit.
+    /// </summary>
+    /// <param name="value">Boleto text; dots, dashes, slashes and spaces are ignored.</param>
+    /// <param name="result">The parsed boleto when valid; <see langword="default"/> otherwise.</param>
+    /// <param name="error">The failure; <see cref="BoletoParseError.None"/> when valid.</param>
+    /// <returns><see langword="true"/> when the text is a valid boleto.</returns>
+    public static bool TryParse(ReadOnlySpan<char> value, out Boleto result, out BoletoError error)
+    {
+        Span<char> barcode = stackalloc char[BarcodeLength];
+        if (!TryValidate(value, barcode, out BoletoParseError code, out int field, out int expected))
+        {
+            result = default;
+            error = new BoletoError(code, field, Describe(value, code, field, expected));
+            return false;
+        }
+        result = Pack(barcode);
+        error = new BoletoError(BoletoParseError.None, 0, string.Empty);
+        return true;
+    }
+
+    /// <summary>Validates a boleto and reports the first failure, if any.</summary>
+    /// <param name="value">The código de barras or the linha digitável, formatted or not.</param>
+    /// <returns>The failure, or an error whose <see cref="BoletoError.IsValid"/> is <see langword="true"/>.</returns>
+    public static BoletoError Validate(ReadOnlySpan<char> value)
+    {
+        _ = TryParse(value, out _, out BoletoError error);
+        return error;
+    }
+
+    private static string Describe(ReadOnlySpan<char> value, BoletoParseError code, int field, int expected)
+    {
+        string preview = DocumentText.Preview(value);
+        return code switch
+        {
+            BoletoParseError.InvalidCharacter => $"'{preview}' is not a valid boleto: only digits, '.', '-', '/' and spaces are allowed.",
+            BoletoParseError.InvalidLength => $"'{preview}' is not a valid boleto: expected a 44-digit código de barras or a 47-digit linha digitável.",
+            BoletoParseError.FieldCheckDigit => $"'{preview}' is not a valid boleto: the check digit of field {field.ToString(CultureInfo.InvariantCulture)} of the linha digitável is wrong (expected {expected.ToString(CultureInfo.InvariantCulture)}).",
+            _ => $"'{preview}' is not a valid boleto: the general check digit is wrong (expected {expected.ToString(CultureInfo.InvariantCulture)}).",
+        };
+    }
+
     /// <summary>Parses a boleto, throwing when the text is not valid.</summary>
     /// <param name="value">The código de barras or the linha digitável, formatted or not.</param>
     /// <returns>The parsed boleto.</returns>
@@ -519,10 +562,17 @@ public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISp
     }
 
     private static bool TryValidate(ReadOnlySpan<char> value, Span<char> barcode)
+        => TryValidate(value, barcode, out _, out _, out _);
+
+    private static bool TryValidate(ReadOnlySpan<char> value, Span<char> barcode, out BoletoParseError error, out int field, out int expected)
     {
+        error = BoletoParseError.None;
+        field = 0;
+        expected = -1;
         Span<char> digits = stackalloc char[LinhaLength];
         if (!DocumentText.TryNormalizeDigits(value, digits, out int written))
         {
+            error = BoletoError.ClassifyRejectedText(value);
             return false;
         }
         switch (written)
@@ -532,18 +582,40 @@ public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISp
                 break;
             case LinhaLength:
                 // The three field DVs are módulo 10 over fields 1–3 of the linha digitável.
-                if (FebrabanCheckDigit.Mod10(digits[..9]) != digits[9] - '0'
-                    || FebrabanCheckDigit.Mod10(digits[10..20]) != digits[20] - '0'
-                    || FebrabanCheckDigit.Mod10(digits[21..31]) != digits[31] - '0')
+                if (!FieldDvMatches(digits[..9], digits[9], 1, ref field, ref expected)
+                    || !FieldDvMatches(digits[10..20], digits[20], 2, ref field, ref expected)
+                    || !FieldDvMatches(digits[21..31], digits[31], 3, ref field, ref expected))
                 {
+                    error = BoletoParseError.FieldCheckDigit;
                     return false;
                 }
                 AssembleBarcode(digits, barcode);
                 break;
             default:
+                error = BoletoParseError.InvalidLength;
                 return false;
         }
-        return GeneralBarcodeDv(barcode) == barcode[4] - '0';
+        int general = GeneralBarcodeDv(barcode);
+        if (general != barcode[4] - '0')
+        {
+            error = BoletoParseError.GeneralCheckDigit;
+            field = written == LinhaLength ? 4 : 0;
+            expected = general;
+            return false;
+        }
+        return true;
+    }
+
+    private static bool FieldDvMatches(ReadOnlySpan<char> fieldDigits, char dv, int number, ref int field, ref int expected)
+    {
+        int computed = FebrabanCheckDigit.Mod10(fieldDigits);
+        if (computed == dv - '0')
+        {
+            return true;
+        }
+        field = number;
+        expected = computed;
+        return false;
     }
 
     private static void AssembleBarcode(ReadOnlySpan<char> linha, Span<char> barcode)
@@ -579,12 +651,11 @@ public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISp
     private static Boleto ParseCore(ReadOnlySpan<char> value)
     {
         Span<char> barcode = stackalloc char[BarcodeLength];
-        if (!TryValidate(value, barcode))
+        if (!TryParse(value, out Boleto result, out BoletoError error))
         {
-            throw new FormatException(
-                $"'{DocumentText.Preview(value)}' is not a valid boleto (44-digit código de barras or 47-digit linha digitável).");
+            throw new FormatException(error.Message);
         }
-        return Pack(barcode);
+        return result;
     }
 
     private int Digit(int index) => PackedDigits.Digit(_lo, _mid, _hi, index);

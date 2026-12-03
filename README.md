@@ -240,6 +240,11 @@ Arrecadacao conta = Arrecadacao.Parse("83860000005-0 09600019000-9 00080178230-9
 Console.WriteLine(conta.Segment);          // 3
 Console.WriteLine(conta.Value);            // 509.6
 Console.WriteLine(conta.IsEffectiveValue); // True
+
+// Non-throwing validation that says which field of the linha was mistyped.
+BoletoError typo = Boleto.Validate("10492.00650 61000.100043 00997.263900 9 89810000021403");
+Console.WriteLine(typo.Code);              // FieldCheckDigit
+Console.WriteLine(typo.Field);             // 2
 ```
 
 ### The due-date factor reset
@@ -266,7 +271,10 @@ Console.WriteLine(Boleto.Encode(new DateOnly(2025, 2, 22)));       // 1000
 
 Static codes carry the receiver's key; dynamic codes carry a charge URL (and must not carry an
 amount or txid). Field 26 holds a nested merchant-account template, 62 the additional data, 63 the
-CRC-16/CCITT-FALSE computed over the whole payload including `6304`.
+CRC-16/CCITT-FALSE computed over the whole payload including `6304`. Merchant name and city
+accept printable ASCII (the EMV "ans" format), and payment-system templates 50–99 inside field 62
+(such as the `br.gov.bcb.brcode` version block some bank apps add) are parsed as nested templates;
+`WithAdditionalDataTemplate` emits them.
 
 ```csharp
 using BrDocs;
@@ -289,6 +297,11 @@ Console.WriteLine(parsed.IsStatic);                       // True
 PixPayload official = PixPayload.Parse(
     "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D");
 Console.WriteLine(official.Crc);                          // 1D3D
+
+// TryParse/Validate report why a payload is invalid (code, character offset, message).
+PixParseError pixError = PixPayload.Validate(
+    "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3E");
+Console.WriteLine(pixError.Code);                         // CrcMismatch
 ```
 
 ```csharp

@@ -242,6 +242,11 @@ Arrecadacao conta = Arrecadacao.Parse("83860000005-0 09600019000-9 00080178230-9
 Console.WriteLine(conta.Segment);          // 3
 Console.WriteLine(conta.Value);            // 509.6
 Console.WriteLine(conta.IsEffectiveValue); // True
+
+// Validação sem exceção que diz qual campo da linha foi digitado errado.
+BoletoError typo = Boleto.Validate("10492.00650 61000.100043 00997.263900 9 89810000021403");
+Console.WriteLine(typo.Code);              // FieldCheckDigit
+Console.WriteLine(typo.Field);             // 2
 ```
 
 ### A reinicialização do fator de vencimento
@@ -268,7 +273,10 @@ Console.WriteLine(Boleto.Encode(new DateOnly(2025, 2, 22)));       // 1000
 
 Pix estático leva a chave do recebedor; dinâmico leva a URL da cobrança (e não pode conter valor ou
 txid). O campo 26 é um template aninhado da conta do recebedor, o 62 contém dados adicionais e o 63
-é o CRC-16/CCITT-FALSE calculado sobre todo o payload, incluindo `6304`.
+é o CRC-16/CCITT-FALSE calculado sobre todo o payload, incluindo `6304`. Nome e cidade do
+recebedor aceitam ASCII imprimível (formato EMV "ans"), e os templates 50–99 dentro do campo 62
+(como o bloco de versão `br.gov.bcb.brcode` que alguns apps de banco adicionam) são lidos como
+templates aninhados; `WithAdditionalDataTemplate` os gera.
 
 ```csharp
 using BrDocs;
@@ -291,6 +299,11 @@ Console.WriteLine(parsed.IsStatic);                       // True
 PixPayload official = PixPayload.Parse(
     "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D");
 Console.WriteLine(official.Crc);                          // 1D3D
+
+// TryParse/Validate dizem por que um payload é inválido (código, posição, mensagem).
+PixParseError pixError = PixPayload.Validate(
+    "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3E");
+Console.WriteLine(pixError.Code);                         // CrcMismatch
 ```
 
 ```csharp

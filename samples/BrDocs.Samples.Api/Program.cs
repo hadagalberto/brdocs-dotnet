@@ -130,9 +130,12 @@ app.MapPost("/pix/parse", (PixParseRequest request) =>
     {
         return error;
     }
-    if (!PixPayload.TryParse(request.Payload, out PixPayload? payload) || payload is null)
+    if (!PixPayload.TryParse(request.Payload, out PixPayload? payload, out PixParseError parseError) || payload is null)
     {
-        return Results.Ok(new PixParsedResponse(false, null, null, null, null, null, null, null, null));
+        // Tell the caller why the BR Code is invalid (error code, character offset, message).
+        return Results.Ok(new PixParsedResponse(
+            false, null, null, null, null, null, null, null, null,
+            new PixParseErrorResponse(parseError.Code.ToString(), parseError.Position, parseError.Message)));
     }
     return Results.Ok(new PixParsedResponse(
         true,
@@ -143,7 +146,8 @@ app.MapPost("/pix/parse", (PixParseRequest request) =>
         payload.City,
         payload.Txid,
         payload.IsSingleUse,
-        payload.ToString()));
+        payload.ToString(),
+        null));
 });
 
 // Renders the Pix BR Code as a standalone SVG QR Code (ISO/IEC 18004, byte mode, ECC M).
@@ -239,7 +243,10 @@ internal sealed record PixParsedResponse(
     string? City,
     string? Txid,
     bool? IsSingleUse,
-    string? BrCode);
+    string? BrCode,
+    PixParseErrorResponse? Error);
+
+internal sealed record PixParseErrorResponse(string Code, int Position, string Message);
 
 internal sealed record ValidationErrorResponse(IReadOnlyList<string> Errors);
 

@@ -27,6 +27,15 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
 - **Added (P2-7):** `ChaveAcesso` (NF-e/NFC-e/CT-e/CT-e OS/MDF-e access keys, alphanumeric issuer
   CNPJ) with `ModeloDfe`, and `Cns` (Cartão Nacional de Saúde), with attributes, rules and JSON
   converters.
+- **Changed (packaging, P1-3):** every package now ships a README and an icon and runs NuGet
+  package validation; a tag-triggered `release.yml` is prepared (nothing is published on push).
+  The README explains how to build and consume the packages from source.
+- **Fixed (docs, P2-4):** README sample/benchmark commands and several output comments were
+  wrong; every C# block in both READMEs is now executed by the test suite.
+- **Added (P2-5):** `PixPayload.TryParse(..., out PixParseError)` and `PixPayload.Validate`
+  (`PixParseErrorCode`, position, message); `Boleto`/`Arrecadacao.TryParse(..., out BoletoError)`
+  and `Validate` (`BoletoParseError`, failing field/block). `Parse` messages now state the reason.
+  The sample API's `/pix/parse` returns an `error` object.
 
 ### Added
 

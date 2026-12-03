@@ -225,4 +225,37 @@ public sealed class ApiIntegrationTests : IClassFixture<WebApplicationFactory<Pr
             }
         }
     }
+
+    // P2-5: an invalid BR Code must come back with the reason, not just "valid: false".
+    // "garbage" is 7 characters, so its first TLV ("ga" id) is not two digits: InvalidId at 0.
+    [Fact]
+    public async Task Pix_Parse_Reports_Why_A_Payload_Is_Invalid()
+    {
+        HttpClient client = _factory.CreateClient();
+        using StringContent content = new("""{"payload":"garbage"}""", System.Text.Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await client.PostAsync("/pix/parse", content);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using JsonDocument json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.False(json.RootElement.GetProperty("valid").GetBoolean());
+        JsonElement error = json.RootElement.GetProperty("error");
+        Assert.False(string.IsNullOrEmpty(error.GetProperty("message").GetString()));
+        Assert.Equal("InvalidId", error.GetProperty("code").GetString());
+        Assert.Equal(0, error.GetProperty("position").GetInt32());
+    }
+
+    [Fact]
+    public async Task Pix_Parse_Returns_No_Error_For_A_Valid_Payload()
+    {
+        HttpClient client = _factory.CreateClient();
+        string brCode = PixPayload.CreateStatic(ValidKey, ValidName, ValidCity).Build().ToString();
+        using StringContent content = new(JsonSerializer.Serialize(new { payload = brCode }), System.Text.Encoding.UTF8, "application/json");
+
+        HttpResponseMessage response = await client.PostAsync("/pix/parse", content);
+
+        using JsonDocument json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True(json.RootElement.GetProperty("valid").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("error").ValueKind);
+    }
 }

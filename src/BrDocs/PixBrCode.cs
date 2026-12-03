@@ -1,4 +1,5 @@
 using System.Globalization;
+using Error = BrDocs.PixParseErrorCode;
 
 namespace BrDocs;
 
@@ -29,56 +30,6 @@ internal static class PixBrCode
     internal const int AdditionalDataMaxLength = 25;    // EMV QRCPS-MPM: field 62 sub-fields 01-09 max 25.
     internal const int TemplateMaxLength = 99;          // Two length digits.
 
-    /// <summary>
-    /// The full, ordered set of validation failures the walk can report, each mapped to a
-    /// human-readable message by <see cref="Describe(Error, int, ReadOnlySpan{char})"/>.
-    /// </summary>
-    internal enum Error
-    {
-        None = 0,
-        Empty,
-        TruncatedHeader,
-        InvalidId,
-        InvalidLength,
-        TruncatedValue,
-        DuplicateId,
-        FormatIndicatorNotFirst,
-        FormatIndicatorMissing,
-        FormatIndicatorInvalid,
-        InitiationMethodInvalid,
-        ReservedId,
-        CrcMissing,
-        CrcNotLast,
-        CrcInvalidHex,
-        CrcMismatch,
-        MerchantAccountMissing,
-        MerchantAccountGuiMissing,
-        MerchantAccountGuiTooLong,
-        MerchantAccountIncomplete,
-        KeyAndLocationConflict,
-        KeyInvalid,
-        LocationInvalid,
-        DescriptionInvalid,
-        AdditionalDataInvalid,
-        WithdrawalFacilitatorInvalid,
-        MccMissing,
-        MccInvalid,
-        CurrencyMissing,
-        CurrencyInvalid,
-        AmountInvalid,
-        CountryMissing,
-        CountryInvalid,
-        MerchantNameMissing,
-        MerchantNameInvalid,
-        MerchantCityMissing,
-        MerchantCityInvalid,
-        AdditionalDataIdInvalid,
-        AdditionalDataTooLong,
-        TxidInvalid,
-        TxidMissing,
-        UnreservedGuiInvalid,
-        TemplateTrailingData,
-    }
 
     /// <summary>
     /// Validates a whole BR Code payload: TLV structure, CRC-16/CCITT-FALSE, the mandatory
@@ -86,7 +37,7 @@ internal static class PixBrCode
     /// unreserved templates).
     /// </summary>
     /// <param name="payload">The BR Code text, exactly as scanned from a QR code.</param>
-    /// <param name="error">The first failure found; <see cref="Error.None"/> when valid.</param>
+    /// <param name="error">The first failure found; <see cref="PixParseErrorCode.None"/> when valid.</param>
     /// <param name="position">
     /// The position of the offending data object; <c>-1</c> for payload-level failures
     /// (missing fields) and when the payload is valid.
@@ -104,7 +55,6 @@ internal static class PixBrCode
         }
 
         Span<bool> seenRoot = stackalloc bool[100];
-        bool formatIndicatorSeen = false;
         bool mccSeen = false;
         bool currencySeen = false;
         bool countrySeen = false;
@@ -177,7 +127,6 @@ internal static class PixBrCode
             switch (id)
             {
                 case 0:
-                    formatIndicatorSeen = true;
                     if (!value.SequenceEqual("01"))
                     {
                         position = cursor;
@@ -321,11 +270,6 @@ internal static class PixBrCode
 
         // Payload-level post-conditions, in a deterministic order so that a given payload
         // always reports the same first failure.
-        if (!formatIndicatorSeen)
-        {
-            error = Error.FormatIndicatorMissing;
-            return false;
-        }
         if (!pixMerchantAccountSeen)
         {
             error = Error.MerchantAccountMissing;
@@ -386,7 +330,6 @@ internal static class PixBrCode
             Error.TruncatedValue => "a declared value is longer than the payload",
             Error.DuplicateId => "the same data object ID appears twice at the same level",
             Error.FormatIndicatorNotFirst => "the payload format indicator (field 00) must be the first data object",
-            Error.FormatIndicatorMissing => "the payload format indicator (field 00) is missing",
             Error.FormatIndicatorInvalid => "the payload format indicator (field 00) must be '01'",
             Error.InitiationMethodInvalid => "the point of initiation method (field 01) must be '11' or '12'",
             Error.ReservedId => "the data object ID is reserved for future use (65-79)",

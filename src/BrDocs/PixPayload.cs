@@ -248,9 +248,53 @@ public sealed class PixPayload : IEquatable<PixPayload>
     /// <param name="result">The typed payload; <see langword="null"/> when the parse fails.</param>
     /// <returns><see langword="true"/> when the payload is valid.</returns>
     public static bool TryParse(ReadOnlySpan<char> payload, out PixPayload? result)
+        => TryParseCore(payload, out result, out _, out _);
+
+    /// <summary>
+    /// Attempts to parse and validate a Pix BR Code payload and, when it is invalid, reports why
+    /// and where, so callers can tell users what is wrong without catching exceptions.
+    /// </summary>
+    /// <param name="payload">The BR Code text, exactly as scanned.</param>
+    /// <param name="result">The typed payload; <see langword="null"/> when the parse fails.</param>
+    /// <param name="error">
+    /// The first failure (code, position and message); <see langword="default"/> (code
+    /// <see cref="PixParseErrorCode.None"/>) when the payload is valid.
+    /// </param>
+    /// <returns><see langword="true"/> when the payload is valid.</returns>
+    public static bool TryParse(ReadOnlySpan<char> payload, out PixPayload? result, out PixParseError error)
+    {
+        if (TryParseCore(payload, out result, out PixParseErrorCode code, out int position))
+        {
+            error = new PixParseError(PixParseErrorCode.None, -1, string.Empty);
+            return true;
+        }
+        error = new PixParseError(code, position, PixBrCode.Describe(code, position, payload));
+        return false;
+    }
+
+    /// <summary>Validates a Pix BR Code payload and reports the first failure, if any.</summary>
+    /// <param name="payload">The BR Code text, exactly as scanned.</param>
+    /// <returns>
+    /// The failure (code, position and message), or an error whose
+    /// <see cref="PixParseError.IsValid"/> is <see langword="true"/> when the payload is valid.
+    /// </returns>
+    public static PixParseError Validate(ReadOnlySpan<char> payload)
+    {
+        _ = TryParse(payload, out _, out PixParseError error);
+        return error;
+    }
+
+    private static bool TryParseCore(ReadOnlySpan<char> payload, out PixPayload? result, out PixParseErrorCode code, out int position)
     {
         result = null;
-        if (!PixBrCode.TryValidate(payload, out _, out _) || !PixTlv.TryParseSequence(payload, out IReadOnlyList<PixTlv>? fields) || fields is null)
+        if (!PixBrCode.TryValidate(payload, out code, out position))
+        {
+            return false;
+        }
+        // The validator and PixTlv decode with the same rules, so the steps below cannot fail for
+        // a payload the validator accepted; they are a structural self-check.
+        code = PixParseErrorCode.TemplateTrailingData;
+        if (!PixTlv.TryParseSequence(payload, out IReadOnlyList<PixTlv>? fields) || fields is null)
         {
             return false;
         }
@@ -261,6 +305,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
         {
             return false;
         }
+        code = PixParseErrorCode.None;
         result = parsed;
         return true;
     }
@@ -275,10 +320,9 @@ public sealed class PixPayload : IEquatable<PixPayload>
     public static PixPayload Parse(string payload)
     {
         ArgumentNullException.ThrowIfNull(payload);
-        if (!TryParse(payload.AsSpan(), out PixPayload? result) || result is null)
+        if (!TryParse(payload.AsSpan(), out PixPayload? result, out PixParseError error) || result is null)
         {
-            PixBrCode.TryValidate(payload.AsSpan(), out PixBrCode.Error error, out int position);
-            throw new FormatException(PixBrCode.Describe(error, position, payload));
+            throw new FormatException(error.Message);
         }
         return result;
     }
