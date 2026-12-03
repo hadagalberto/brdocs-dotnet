@@ -50,6 +50,30 @@ public sealed class PackagingTests
 
     private static string PackAll()
     {
+        // dotnet test runs the net8.0 and net10.0 builds of this test in parallel processes, and
+        // packing the same project from both writes the same obj/*.nuspec ("being used by another
+        // process"). A named mutex serializes the self-packing across those processes.
+        using Mutex mutex = new(initiallyOwned: false, "BrDocsReadmeTests.PackAll");
+        try
+        {
+            mutex.WaitOne();
+        }
+        catch (AbandonedMutexException)
+        {
+            // The other process died while packing; the mutex is now owned by this thread.
+        }
+        try
+        {
+            return PackAllCore();
+        }
+        finally
+        {
+            mutex.ReleaseMutex();
+        }
+    }
+
+    private static string PackAllCore()
+    {
         string root = Path.GetDirectoryName(ReadmeFiles.Find("BrDocs.sln"))!;
         string output = Path.Combine(Path.GetTempPath(), "brdocs-pack-" + Guid.NewGuid().ToString("N"));
         foreach (string id in s_packages)
