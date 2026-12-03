@@ -30,6 +30,9 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
 - **Changed (packaging, P1-3):** every package now ships a README and an icon and runs NuGet
   package validation; a tag-triggered `release.yml` is prepared (nothing is published on push).
   The README explains how to build and consume the packages from source.
+  The public API of every package is tracked with PublicApiAnalyzers (`PublicAPI.*.txt`).
+  `Boleto.Generate()` and `PixPayloadBuilder.WithName(string)`/`WithCity(string)` are now explicit
+  overloads instead of optional parameters (source compatible).
 - **Fixed (docs, P2-4):** README sample/benchmark commands and several output comments were
   wrong; every C# block in both READMEs is now executed by the test suite.
 - **Added (P2-5):** `PixPayload.TryParse(..., out PixParseError)` and `PixPayload.Validate`

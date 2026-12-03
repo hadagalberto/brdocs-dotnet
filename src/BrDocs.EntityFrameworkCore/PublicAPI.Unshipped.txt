@@ -1,0 +1,55 @@
+#nullable enable
+BrDocs.EntityFrameworkCore.ArrecadacaoValueConverter
+BrDocs.EntityFrameworkCore.ArrecadacaoValueConverter.ArrecadacaoValueConverter() -> void
+BrDocs.EntityFrameworkCore.ArrecadacaoValueConverter.ArrecadacaoValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.BoletoValueConverter
+BrDocs.EntityFrameworkCore.BoletoValueConverter.BoletoValueConverter() -> void
+BrDocs.EntityFrameworkCore.BoletoValueConverter.BoletoValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.BrDocsModelConfigurationBuilderExtensions
+BrDocs.EntityFrameworkCore.CepValueConverter
+BrDocs.EntityFrameworkCore.CepValueConverter.CepValueConverter() -> void
+BrDocs.EntityFrameworkCore.CepValueConverter.CepValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.ChaveAcessoValueConverter
+BrDocs.EntityFrameworkCore.ChaveAcessoValueConverter.ChaveAcessoValueConverter() -> void
+BrDocs.EntityFrameworkCore.ChaveAcessoValueConverter.ChaveAcessoValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.CnhValueConverter
+BrDocs.EntityFrameworkCore.CnhValueConverter.CnhValueConverter() -> void
+BrDocs.EntityFrameworkCore.CnhValueConverter.CnhValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.CnpjValueConverter
+BrDocs.EntityFrameworkCore.CnpjValueConverter.CnpjValueConverter() -> void
+BrDocs.EntityFrameworkCore.CnpjValueConverter.CnpjValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.CnsValueConverter
+BrDocs.EntityFrameworkCore.CnsValueConverter.CnsValueConverter() -> void
+BrDocs.EntityFrameworkCore.CnsValueConverter.CnsValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.CpfValueConverter
+BrDocs.EntityFrameworkCore.CpfValueConverter.CpfValueConverter() -> void
+BrDocs.EntityFrameworkCore.CpfValueConverter.CpfValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.PisValueConverter
+BrDocs.EntityFrameworkCore.PisValueConverter.PisValueConverter() -> void
+BrDocs.EntityFrameworkCore.PisValueConverter.PisValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.PlacaValueConverter
+BrDocs.EntityFrameworkCore.PlacaValueConverter.PlacaValueConverter() -> void
+BrDocs.EntityFrameworkCore.PlacaValueConverter.PlacaValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.RenavamValueConverter
+BrDocs.EntityFrameworkCore.RenavamValueConverter.RenavamValueConverter() -> void
+BrDocs.EntityFrameworkCore.RenavamValueConverter.RenavamValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.TelefoneBrValueConverter
+BrDocs.EntityFrameworkCore.TelefoneBrValueConverter.TelefoneBrValueConverter() -> void
+BrDocs.EntityFrameworkCore.TelefoneBrValueConverter.TelefoneBrValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+BrDocs.EntityFrameworkCore.TituloEleitorValueConverter
+BrDocs.EntityFrameworkCore.TituloEleitorValueConverter.TituloEleitorValueConverter() -> void
+BrDocs.EntityFrameworkCore.TituloEleitorValueConverter.TituloEleitorValueConverter(Microsoft.EntityFrameworkCore.Storage.ValueConversion.ConverterMappingHints? mappingHints) -> void
+const BrDocs.EntityFrameworkCore.ArrecadacaoValueConverter.MaxLength = 44 -> int
+const BrDocs.EntityFrameworkCore.BoletoValueConverter.MaxLength = 44 -> int
+const BrDocs.EntityFrameworkCore.CepValueConverter.MaxLength = 8 -> int
+const BrDocs.EntityFrameworkCore.ChaveAcessoValueConverter.MaxLength = 44 -> int
+const BrDocs.EntityFrameworkCore.CnhValueConverter.MaxLength = 11 -> int
+const BrDocs.EntityFrameworkCore.CnpjValueConverter.MaxLength = 14 -> int
+const BrDocs.EntityFrameworkCore.CnsValueConverter.MaxLength = 15 -> int
+const BrDocs.EntityFrameworkCore.CpfValueConverter.MaxLength = 11 -> int
+const BrDocs.EntityFrameworkCore.PisValueConverter.MaxLength = 11 -> int
+const BrDocs.EntityFrameworkCore.PlacaValueConverter.MaxLength = 7 -> int
+const BrDocs.EntityFrameworkCore.RenavamValueConverter.MaxLength = 11 -> int
+const BrDocs.EntityFrameworkCore.TelefoneBrValueConverter.MaxLength = 11 -> int
+const BrDocs.EntityFrameworkCore.TituloEleitorValueConverter.MaxLength = 12 -> int
+static BrDocs.EntityFrameworkCore.BrDocsModelConfigurationBuilderExtensions.AddBrDocsConventions(this Microsoft.EntityFrameworkCore.ModelConfigurationBuilder! builder) -> Microsoft.EntityFrameworkCore.ModelConfigurationBuilder!

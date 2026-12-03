@@ -1,0 +1,25 @@
+<Project>
+
+  <!--
+    P1-3: the public API of every shipped package is tracked in PublicAPI.Shipped.txt /
+    PublicAPI.Unshipped.txt (Microsoft.CodeAnalysis.PublicApiAnalyzers). A public API change that
+    is not recorded there is a build error (RS0016/RS0017 under TreatWarningsAsErrors). Nothing has
+    been published yet, so the whole 0.1.0 surface is "Unshipped"; move it to Shipped on release.
+  -->
+  <!--
+    RS0026/RS0027 (optional-parameter overload shapes) guard binary compatibility when an API that
+    has already shipped gains overloads. No version has shipped, and several existing 0.x APIs
+    (QrCode.Encode, MustBeInscricaoEstadual) predate the analyzer, so they are off until the first
+    release; RS0016/RS0017 (undeclared/removed API) stay on.
+  -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <NoWarn>$(NoWarn);RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,559 @@
+#nullable enable
+BrDocs.Arrecadacao
+BrDocs.Arrecadacao.Arrecadacao() -> void
+BrDocs.Arrecadacao.Barcode.get -> string!
+BrDocs.Arrecadacao.Equals(BrDocs.Arrecadacao other) -> bool
+BrDocs.Arrecadacao.FreeField.get -> string!
+BrDocs.Arrecadacao.IsEffectiveValue.get -> bool
+BrDocs.Arrecadacao.LinhaDigitavel.get -> string!
+BrDocs.Arrecadacao.Segment.get -> int
+BrDocs.Arrecadacao.ToString(string? format) -> string!
+BrDocs.Arrecadacao.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Arrecadacao.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.Arrecadacao.Value.get -> decimal?
+BrDocs.Arrecadacao.ValueType.get -> BrDocs.ArrecadacaoValueType
+BrDocs.ArrecadacaoValueType
+BrDocs.ArrecadacaoValueType.EffectiveValueMod10 = 6 -> BrDocs.ArrecadacaoValueType
+BrDocs.ArrecadacaoValueType.EffectiveValueMod11 = 8 -> BrDocs.ArrecadacaoValueType
+BrDocs.ArrecadacaoValueType.ReferenceValueMod10 = 7 -> BrDocs.ArrecadacaoValueType
+BrDocs.ArrecadacaoValueType.ReferenceValueMod11 = 9 -> BrDocs.ArrecadacaoValueType
+BrDocs.ArrecadacaoValueType.Unknown = 0 -> BrDocs.ArrecadacaoValueType
+BrDocs.Boleto
+BrDocs.Boleto.Amount.get -> decimal
+BrDocs.Boleto.BankCode.get -> int
+BrDocs.Boleto.Barcode.get -> string!
+BrDocs.Boleto.Boleto() -> void
+BrDocs.Boleto.CurrencyCode.get -> int
+BrDocs.Boleto.DueDate.get -> System.DateOnly?
+BrDocs.Boleto.DueDateFactor.get -> int
+BrDocs.Boleto.Equals(BrDocs.Boleto other) -> bool
+BrDocs.Boleto.FreeField.get -> string!
+BrDocs.Boleto.GetDueDate(System.DateOnly reference) -> System.DateOnly?
+BrDocs.Boleto.LinhaDigitavel.get -> string!
+BrDocs.Boleto.ToString(string? format) -> string!
+BrDocs.Boleto.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Boleto.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.BoletoError
+BrDocs.BoletoError.BoletoError() -> void
+BrDocs.BoletoError.BoletoError(BrDocs.BoletoParseError Code, int Field, string! Message) -> void
+BrDocs.BoletoError.Code.get -> BrDocs.BoletoParseError
+BrDocs.BoletoError.Code.init -> void
+BrDocs.BoletoError.Deconstruct(out BrDocs.BoletoParseError Code, out int Field, out string! Message) -> void
+BrDocs.BoletoError.Equals(BrDocs.BoletoError other) -> bool
+BrDocs.BoletoError.Field.get -> int
+BrDocs.BoletoError.Field.init -> void
+BrDocs.BoletoError.IsValid.get -> bool
+BrDocs.BoletoError.Message.get -> string!
+BrDocs.BoletoError.Message.init -> void
+BrDocs.BoletoParseError
+BrDocs.BoletoParseError.FieldCheckDigit = 3 -> BrDocs.BoletoParseError
+BrDocs.BoletoParseError.GeneralCheckDigit = 4 -> BrDocs.BoletoParseError
+BrDocs.BoletoParseError.InvalidCharacter = 1 -> BrDocs.BoletoParseError
+BrDocs.BoletoParseError.InvalidLength = 2 -> BrDocs.BoletoParseError
+BrDocs.BoletoParseError.InvalidSegment = 5 -> BrDocs.BoletoParseError
+BrDocs.BoletoParseError.None = 0 -> BrDocs.BoletoParseError
+BrDocs.BrDocsOptions
+BrDocs.Cep
+BrDocs.Cep.Cep() -> void
+BrDocs.Cep.Equals(BrDocs.Cep other) -> bool
+BrDocs.Cep.ToString(string? format) -> string!
+BrDocs.Cep.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Cep.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.Cep.Uf.get -> string?
+BrDocs.ChaveAcesso
+BrDocs.ChaveAcesso.ChaveAcesso() -> void
+BrDocs.ChaveAcesso.CheckDigit.get -> int
+BrDocs.ChaveAcesso.CodigoNumerico.get -> int
+BrDocs.ChaveAcesso.Emissao.get -> System.DateOnly
+BrDocs.ChaveAcesso.Equals(BrDocs.ChaveAcesso other) -> bool
+BrDocs.ChaveAcesso.IsAlphanumeric.get -> bool
+BrDocs.ChaveAcesso.IssuerDocument.get -> string!
+BrDocs.ChaveAcesso.Modelo.get -> BrDocs.ModeloDfe
+BrDocs.ChaveAcesso.Numero.get -> int
+BrDocs.ChaveAcesso.Serie.get -> int
+BrDocs.ChaveAcesso.TipoEmissao.get -> int
+BrDocs.ChaveAcesso.ToString(string? format) -> string!
+BrDocs.ChaveAcesso.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.ChaveAcesso.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.ChaveAcesso.TryGetCnpj(out BrDocs.Cnpj cnpj) -> bool
+BrDocs.ChaveAcesso.TryGetCpf(out BrDocs.Cpf cpf) -> bool
+BrDocs.ChaveAcesso.Uf.get -> BrDocs.Uf
+BrDocs.Cnh
+BrDocs.Cnh.Cnh() -> void
+BrDocs.Cnh.Equals(BrDocs.Cnh other) -> bool
+BrDocs.Cnh.ToString(string? format) -> string!
+BrDocs.Cnh.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Cnh.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.CnhCheckDigitRule
+BrDocs.CnhCheckDigitRule.Denatran2002WithDecrement = 0 -> BrDocs.CnhCheckDigitRule
+BrDocs.CnhCheckDigitRule.NoDecrement = 1 -> BrDocs.CnhCheckDigitRule
+BrDocs.Cnpj
+BrDocs.Cnpj.Branch.get -> string!
+BrDocs.Cnpj.Cnpj() -> void
+BrDocs.Cnpj.Equals(BrDocs.Cnpj other) -> bool
+BrDocs.Cnpj.IsAlphanumeric.get -> bool
+BrDocs.Cnpj.IsHeadOffice.get -> bool
+BrDocs.Cnpj.Root.get -> string!
+BrDocs.Cnpj.ToString(string? format) -> string!
+BrDocs.Cnpj.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Cnpj.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.Cns
+BrDocs.Cns.Cns() -> void
+BrDocs.Cns.Equals(BrDocs.Cns other) -> bool
+BrDocs.Cns.IsDefinitive.get -> bool
+BrDocs.Cns.IsProvisional.get -> bool
+BrDocs.Cns.ToString(string? format) -> string!
+BrDocs.Cns.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Cns.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.Cpf
+BrDocs.Cpf.Cpf() -> void
+BrDocs.Cpf.Equals(BrDocs.Cpf other) -> bool
+BrDocs.Cpf.FiscalRegion.get -> BrDocs.CpfFiscalRegion
+BrDocs.Cpf.ToString(string? format) -> string!
+BrDocs.Cpf.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Cpf.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.AcAmApPaRoRr = 2 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.AlPbPeRn = 4 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.BaSe = 5 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.CeMaPi = 3 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.DfGoMsMtTo = 1 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.EsRj = 7 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.Mg = 6 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.PrSc = 9 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.Rs = 0 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegion.Sp = 8 -> BrDocs.CpfFiscalRegion
+BrDocs.CpfFiscalRegionExtensions
+BrDocs.DocumentTypeConverter<T>
+BrDocs.DocumentTypeConverter<T>.DocumentTypeConverter() -> void
+BrDocs.InscricaoEstadual
+BrDocs.InscricaoEstadual.Equals(BrDocs.InscricaoEstadual other) -> bool
+BrDocs.InscricaoEstadual.InscricaoEstadual() -> void
+BrDocs.InscricaoEstadual.IsIsento.get -> bool
+BrDocs.InscricaoEstadual.ToString(string? format) -> string!
+BrDocs.InscricaoEstadual.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.InscricaoEstadual.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.InscricaoEstadual.Uf.get -> BrDocs.Uf
+BrDocs.ModeloDfe
+BrDocs.ModeloDfe.Cte = 57 -> BrDocs.ModeloDfe
+BrDocs.ModeloDfe.CteOs = 67 -> BrDocs.ModeloDfe
+BrDocs.ModeloDfe.Mdfe = 58 -> BrDocs.ModeloDfe
+BrDocs.ModeloDfe.Nfce = 65 -> BrDocs.ModeloDfe
+BrDocs.ModeloDfe.Nfe = 55 -> BrDocs.ModeloDfe
+BrDocs.Pis
+BrDocs.Pis.Equals(BrDocs.Pis other) -> bool
+BrDocs.Pis.Pis() -> void
+BrDocs.Pis.ToString(string? format) -> string!
+BrDocs.Pis.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Pis.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.PixKey
+BrDocs.PixKeyKind
+BrDocs.PixKeyKind.Cnpj = 2 -> BrDocs.PixKeyKind
+BrDocs.PixKeyKind.Cpf = 1 -> BrDocs.PixKeyKind
+BrDocs.PixKeyKind.Email = 3 -> BrDocs.PixKeyKind
+BrDocs.PixKeyKind.Evp = 5 -> BrDocs.PixKeyKind
+BrDocs.PixKeyKind.Phone = 4 -> BrDocs.PixKeyKind
+BrDocs.PixParseError
+BrDocs.PixParseError.Code.get -> BrDocs.PixParseErrorCode
+BrDocs.PixParseError.Code.init -> void
+BrDocs.PixParseError.Deconstruct(out BrDocs.PixParseErrorCode Code, out int Position, out string! Message) -> void
+BrDocs.PixParseError.Equals(BrDocs.PixParseError other) -> bool
+BrDocs.PixParseError.IsValid.get -> bool
+BrDocs.PixParseError.Message.get -> string!
+BrDocs.PixParseError.Message.init -> void
+BrDocs.PixParseError.PixParseError() -> void
+BrDocs.PixParseError.PixParseError(BrDocs.PixParseErrorCode Code, int Position, string! Message) -> void
+BrDocs.PixParseError.Position.get -> int
+BrDocs.PixParseError.Position.init -> void
+BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.AdditionalDataIdInvalid = 36 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.AdditionalDataInvalid = 23 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.AdditionalDataTooLong = 37 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.AmountInvalid = 29 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CountryInvalid = 31 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CountryMissing = 30 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CrcInvalidHex = 13 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CrcMismatch = 14 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CrcMissing = 11 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CrcNotLast = 12 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CurrencyInvalid = 28 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.CurrencyMissing = 27 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.DescriptionInvalid = 22 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.DuplicateId = 6 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.Empty = 1 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.FormatIndicatorInvalid = 8 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.FormatIndicatorNotFirst = 7 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.InitiationMethodInvalid = 9 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.InvalidId = 3 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.InvalidLength = 4 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.KeyAndLocationConflict = 19 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.KeyInvalid = 20 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.LocationInvalid = 21 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MccInvalid = 26 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MccMissing = 25 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantAccountGuiMissing = 16 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantAccountGuiTooLong = 17 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantAccountIncomplete = 18 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantAccountMissing = 15 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantCityInvalid = 35 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantCityMissing = 34 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantNameInvalid = 33 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.MerchantNameMissing = 32 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.None = 0 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.ReservedId = 10 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.TemplateTrailingData = 41 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.TruncatedHeader = 2 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.TruncatedValue = 5 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.TxidInvalid = 38 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.TxidMissing = 39 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.UnreservedGuiInvalid = 40 -> BrDocs.PixParseErrorCode
+BrDocs.PixParseErrorCode.WithdrawalFacilitatorInvalid = 24 -> BrDocs.PixParseErrorCode
+BrDocs.PixPayload
+BrDocs.PixPayload.AdditionalDataFields.get -> System.Collections.Generic.IReadOnlyList<BrDocs.PixTlv!>!
+BrDocs.PixPayload.Amount.get -> decimal?
+BrDocs.PixPayload.City.get -> string!
+BrDocs.PixPayload.Country.get -> string!
+BrDocs.PixPayload.Crc.get -> string!
+BrDocs.PixPayload.Currency.get -> string!
+BrDocs.PixPayload.Description.get -> string?
+BrDocs.PixPayload.EncodedLength.get -> int
+BrDocs.PixPayload.Equals(BrDocs.PixPayload? other) -> bool
+BrDocs.PixPayload.Fields.get -> System.Collections.Generic.IReadOnlyList<BrDocs.PixTlv!>!
+BrDocs.PixPayload.Gui.get -> string!
+BrDocs.PixPayload.InitiationMethod.get -> string?
+BrDocs.PixPayload.IsDynamic.get -> bool
+BrDocs.PixPayload.IsSingleUse.get -> bool
+BrDocs.PixPayload.IsStatic.get -> bool
+BrDocs.PixPayload.Key.get -> string?
+BrDocs.PixPayload.Location.get -> string?
+BrDocs.PixPayload.Mcc.get -> string!
+BrDocs.PixPayload.MerchantAccountFields.get -> System.Collections.Generic.IReadOnlyList<BrDocs.PixTlv!>!
+BrDocs.PixPayload.Name.get -> string!
+BrDocs.PixPayload.TryEncode(System.Span<char> destination, out int charsWritten) -> bool
+BrDocs.PixPayload.Txid.get -> string!
+BrDocs.PixPayload.UnreservedTemplates.get -> System.Collections.Generic.IReadOnlyList<BrDocs.PixTlv!>!
+BrDocs.PixPayloadBuilder
+BrDocs.PixPayloadBuilder.Build() -> BrDocs.PixPayload!
+BrDocs.PixPayloadBuilder.SingleUse(bool singleUse = true) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithAdditionalDataField(string! id, string! value) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithAdditionalDataTemplate(BrDocs.PixTlv! template) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithAmount(decimal amount) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithCity(string! city) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithCity(string! city, bool uppercase) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithCity(string! city, BrDocs.PixTextPolicy textPolicy, bool uppercase) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithDescription(string? description) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithMcc(string! mcc) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithName(string! name) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithName(string! name, bool uppercase) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithName(string! name, BrDocs.PixTextPolicy textPolicy, bool uppercase) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithTxid(string! txid) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithUnreservedTemplate(BrDocs.PixTlv! template) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixPayloadBuilder.WithWithdrawalFacilitator(string! ispb) -> BrDocs.PixPayloadBuilder!
+BrDocs.PixTextPolicy
+BrDocs.PixTextPolicy.Strict = 0 -> BrDocs.PixTextPolicy
+BrDocs.PixTextPolicy.Truncate = 1 -> BrDocs.PixTextPolicy
+BrDocs.PixTlv
+BrDocs.PixTlv.Children.get -> System.Collections.Generic.IReadOnlyList<BrDocs.PixTlv!>?
+BrDocs.PixTlv.Encode() -> string!
+BrDocs.PixTlv.EncodedLength.get -> int
+BrDocs.PixTlv.Equals(BrDocs.PixTlv? other) -> bool
+BrDocs.PixTlv.Id.get -> string!
+BrDocs.PixTlv.IsTemplate.get -> bool
+BrDocs.PixTlv.TryEncode(System.Span<char> destination, out int charsWritten) -> bool
+BrDocs.PixTlv.Value.get -> string!
+BrDocs.Placa
+BrDocs.Placa.Equals(BrDocs.Placa other) -> bool
+BrDocs.Placa.IsLegacy.get -> bool
+BrDocs.Placa.IsMercosul.get -> bool
+BrDocs.Placa.Placa() -> void
+BrDocs.Placa.ToMercosul() -> BrDocs.Placa
+BrDocs.Placa.ToString(string? format) -> string!
+BrDocs.Placa.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Placa.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.Renavam
+BrDocs.Renavam.Equals(BrDocs.Renavam other) -> bool
+BrDocs.Renavam.Renavam() -> void
+BrDocs.Renavam.ToString(string? format) -> string!
+BrDocs.Renavam.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.Renavam.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.TelefoneBr
+BrDocs.TelefoneBr.Ddd.get -> int
+BrDocs.TelefoneBr.Equals(BrDocs.TelefoneBr other) -> bool
+BrDocs.TelefoneBr.IsFixed.get -> bool
+BrDocs.TelefoneBr.IsMobile.get -> bool
+BrDocs.TelefoneBr.Kind.get -> BrDocs.TelefoneBrKind
+BrDocs.TelefoneBr.Subscriber.get -> string!
+BrDocs.TelefoneBr.TelefoneBr() -> void
+BrDocs.TelefoneBr.ToE164() -> string!
+BrDocs.TelefoneBr.ToString(string? format) -> string!
+BrDocs.TelefoneBr.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.TelefoneBr.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.TelefoneBrKind
+BrDocs.TelefoneBrKind.Fixed = 0 -> BrDocs.TelefoneBrKind
+BrDocs.TelefoneBrKind.Mobile = 1 -> BrDocs.TelefoneBrKind
+BrDocs.TelefoneBrKind.NonGeographic = 2 -> BrDocs.TelefoneBrKind
+BrDocs.TituloEleitor
+BrDocs.TituloEleitor.Equals(BrDocs.TituloEleitor other) -> bool
+BrDocs.TituloEleitor.TituloEleitor() -> void
+BrDocs.TituloEleitor.ToString(string? format) -> string!
+BrDocs.TituloEleitor.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+BrDocs.TituloEleitor.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+BrDocs.TituloEleitor.Uf.get -> string?
+BrDocs.TituloEleitor.UfCode.get -> int
+BrDocs.Uf
+BrDocs.Uf.AC = 12 -> BrDocs.Uf
+BrDocs.Uf.AL = 27 -> BrDocs.Uf
+BrDocs.Uf.AM = 13 -> BrDocs.Uf
+BrDocs.Uf.AP = 16 -> BrDocs.Uf
+BrDocs.Uf.BA = 29 -> BrDocs.Uf
+BrDocs.Uf.CE = 23 -> BrDocs.Uf
+BrDocs.Uf.DF = 53 -> BrDocs.Uf
+BrDocs.Uf.ES = 32 -> BrDocs.Uf
+BrDocs.Uf.GO = 52 -> BrDocs.Uf
+BrDocs.Uf.MA = 21 -> BrDocs.Uf
+BrDocs.Uf.MG = 31 -> BrDocs.Uf
+BrDocs.Uf.MS = 50 -> BrDocs.Uf
+BrDocs.Uf.MT = 51 -> BrDocs.Uf
+BrDocs.Uf.PA = 15 -> BrDocs.Uf
+BrDocs.Uf.PB = 25 -> BrDocs.Uf
+BrDocs.Uf.PE = 26 -> BrDocs.Uf
+BrDocs.Uf.PI = 22 -> BrDocs.Uf
+BrDocs.Uf.PR = 41 -> BrDocs.Uf
+BrDocs.Uf.RJ = 33 -> BrDocs.Uf
+BrDocs.Uf.RN = 24 -> BrDocs.Uf
+BrDocs.Uf.RO = 11 -> BrDocs.Uf
+BrDocs.Uf.RR = 14 -> BrDocs.Uf
+BrDocs.Uf.RS = 43 -> BrDocs.Uf
+BrDocs.Uf.SC = 42 -> BrDocs.Uf
+BrDocs.Uf.SE = 28 -> BrDocs.Uf
+BrDocs.Uf.SP = 35 -> BrDocs.Uf
+BrDocs.Uf.TO = 17 -> BrDocs.Uf
+BrDocs.UfExtensions
+const BrDocs.BrDocsOptions.IncludeValuesInExceptionsSwitch = "BrDocs.IncludeValuesInExceptions" -> string!
+const BrDocs.PixKey.MaxLength = 77 -> int
+override BrDocs.Arrecadacao.GetHashCode() -> int
+override BrDocs.Arrecadacao.ToString() -> string!
+override BrDocs.Boleto.GetHashCode() -> int
+override BrDocs.Boleto.ToString() -> string!
+override BrDocs.BoletoError.GetHashCode() -> int
+override BrDocs.Cep.GetHashCode() -> int
+override BrDocs.Cep.ToString() -> string!
+override BrDocs.ChaveAcesso.GetHashCode() -> int
+override BrDocs.ChaveAcesso.ToString() -> string!
+override BrDocs.Cnh.GetHashCode() -> int
+override BrDocs.Cnh.ToString() -> string!
+override BrDocs.Cnpj.GetHashCode() -> int
+override BrDocs.Cnpj.ToString() -> string!
+override BrDocs.Cns.GetHashCode() -> int
+override BrDocs.Cns.ToString() -> string!
+override BrDocs.Cpf.GetHashCode() -> int
+override BrDocs.Cpf.ToString() -> string!
+override BrDocs.DocumentTypeConverter<T>.CanConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Type! sourceType) -> bool
+override BrDocs.DocumentTypeConverter<T>.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+override BrDocs.DocumentTypeConverter<T>.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
+override BrDocs.DocumentTypeConverter<T>.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+override BrDocs.InscricaoEstadual.GetHashCode() -> int
+override BrDocs.InscricaoEstadual.ToString() -> string!
+override BrDocs.Pis.GetHashCode() -> int
+override BrDocs.Pis.ToString() -> string!
+override BrDocs.PixParseError.GetHashCode() -> int
+override BrDocs.PixPayload.Equals(object? obj) -> bool
+override BrDocs.PixPayload.GetHashCode() -> int
+override BrDocs.PixPayload.ToString() -> string!
+override BrDocs.PixTlv.Equals(object? obj) -> bool
+override BrDocs.PixTlv.GetHashCode() -> int
+override BrDocs.PixTlv.ToString() -> string!
+override BrDocs.Placa.GetHashCode() -> int
+override BrDocs.Placa.ToString() -> string!
+override BrDocs.Renavam.GetHashCode() -> int
+override BrDocs.Renavam.ToString() -> string!
+override BrDocs.TelefoneBr.GetHashCode() -> int
+override BrDocs.TelefoneBr.ToString() -> string!
+override BrDocs.TituloEleitor.GetHashCode() -> int
+override BrDocs.TituloEleitor.ToString() -> string!
+static BrDocs.Arrecadacao.Generate(System.Random? rng = null) -> BrDocs.Arrecadacao
+static BrDocs.Arrecadacao.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Arrecadacao.operator !=(BrDocs.Arrecadacao left, BrDocs.Arrecadacao right) -> bool
+static BrDocs.Arrecadacao.operator ==(BrDocs.Arrecadacao left, BrDocs.Arrecadacao right) -> bool
+static BrDocs.Arrecadacao.Parse(string! value) -> BrDocs.Arrecadacao
+static BrDocs.Arrecadacao.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Arrecadacao
+static BrDocs.Arrecadacao.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Arrecadacao result) -> bool
+static BrDocs.Arrecadacao.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Arrecadacao result) -> bool
+static BrDocs.Arrecadacao.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Arrecadacao result, out BrDocs.BoletoError error) -> bool
+static BrDocs.Arrecadacao.Validate(System.ReadOnlySpan<char> value) -> BrDocs.BoletoError
+static BrDocs.Boleto.Create(int bank, int currency, System.DateOnly? dueDate, decimal amount, string! freeField) -> BrDocs.Boleto
+static BrDocs.Boleto.Decode(int factor, System.DateOnly reference) -> System.DateOnly
+static BrDocs.Boleto.Encode(System.DateOnly dueDate) -> int
+static BrDocs.Boleto.Generate() -> BrDocs.Boleto
+static BrDocs.Boleto.Generate(int seed, System.DateOnly reference) -> BrDocs.Boleto
+static BrDocs.Boleto.Generate(System.Random? rng) -> BrDocs.Boleto
+static BrDocs.Boleto.Generate(System.Random? rng, System.DateOnly reference) -> BrDocs.Boleto
+static BrDocs.Boleto.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Boleto.operator !=(BrDocs.Boleto left, BrDocs.Boleto right) -> bool
+static BrDocs.Boleto.operator ==(BrDocs.Boleto left, BrDocs.Boleto right) -> bool
+static BrDocs.Boleto.Parse(string! value) -> BrDocs.Boleto
+static BrDocs.Boleto.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Boleto
+static BrDocs.Boleto.TryDecode(int factor, System.DateOnly reference, out System.DateOnly dueDate) -> bool
+static BrDocs.Boleto.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Boleto result) -> bool
+static BrDocs.Boleto.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Boleto result) -> bool
+static BrDocs.Boleto.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Boleto result, out BrDocs.BoletoError error) -> bool
+static BrDocs.Boleto.Validate(System.ReadOnlySpan<char> value) -> BrDocs.BoletoError
+static BrDocs.BoletoError.operator !=(BrDocs.BoletoError left, BrDocs.BoletoError right) -> bool
+static BrDocs.BoletoError.operator ==(BrDocs.BoletoError left, BrDocs.BoletoError right) -> bool
+static BrDocs.BrDocsOptions.IncludeValuesInExceptions.get -> bool
+static BrDocs.BrDocsOptions.IncludeValuesInExceptions.set -> void
+static BrDocs.Cep.Generate(System.Random? rng = null) -> BrDocs.Cep
+static BrDocs.Cep.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Cep.operator !=(BrDocs.Cep left, BrDocs.Cep right) -> bool
+static BrDocs.Cep.operator ==(BrDocs.Cep left, BrDocs.Cep right) -> bool
+static BrDocs.Cep.Parse(string! value) -> BrDocs.Cep
+static BrDocs.Cep.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Cep
+static BrDocs.Cep.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Cep result) -> bool
+static BrDocs.Cep.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Cep result) -> bool
+static BrDocs.ChaveAcesso.Generate(System.Random? rng = null) -> BrDocs.ChaveAcesso
+static BrDocs.ChaveAcesso.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.ChaveAcesso.operator !=(BrDocs.ChaveAcesso left, BrDocs.ChaveAcesso right) -> bool
+static BrDocs.ChaveAcesso.operator ==(BrDocs.ChaveAcesso left, BrDocs.ChaveAcesso right) -> bool
+static BrDocs.ChaveAcesso.Parse(string! value) -> BrDocs.ChaveAcesso
+static BrDocs.ChaveAcesso.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.ChaveAcesso
+static BrDocs.ChaveAcesso.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.ChaveAcesso result) -> bool
+static BrDocs.ChaveAcesso.TryParse(System.ReadOnlySpan<char> value, out BrDocs.ChaveAcesso result) -> bool
+static BrDocs.Cnh.Generate(System.Random? rng = null) -> BrDocs.Cnh
+static BrDocs.Cnh.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Cnh.IsValid(System.ReadOnlySpan<char> value, BrDocs.CnhCheckDigitRule rule) -> bool
+static BrDocs.Cnh.operator !=(BrDocs.Cnh left, BrDocs.Cnh right) -> bool
+static BrDocs.Cnh.operator ==(BrDocs.Cnh left, BrDocs.Cnh right) -> bool
+static BrDocs.Cnh.Parse(string! value) -> BrDocs.Cnh
+static BrDocs.Cnh.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Cnh
+static BrDocs.Cnh.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Cnh result) -> bool
+static BrDocs.Cnh.TryParse(System.ReadOnlySpan<char> value, BrDocs.CnhCheckDigitRule rule, out BrDocs.Cnh result) -> bool
+static BrDocs.Cnh.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Cnh result) -> bool
+static BrDocs.Cnpj.Generate(System.Random? rng = null) -> BrDocs.Cnpj
+static BrDocs.Cnpj.GenerateAlphanumeric(System.Random? rng = null) -> BrDocs.Cnpj
+static BrDocs.Cnpj.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Cnpj.operator !=(BrDocs.Cnpj left, BrDocs.Cnpj right) -> bool
+static BrDocs.Cnpj.operator ==(BrDocs.Cnpj left, BrDocs.Cnpj right) -> bool
+static BrDocs.Cnpj.Parse(string! value) -> BrDocs.Cnpj
+static BrDocs.Cnpj.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Cnpj
+static BrDocs.Cnpj.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Cnpj result) -> bool
+static BrDocs.Cnpj.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Cnpj result) -> bool
+static BrDocs.Cns.Generate(System.Random? rng = null) -> BrDocs.Cns
+static BrDocs.Cns.GenerateProvisional(System.Random? rng = null) -> BrDocs.Cns
+static BrDocs.Cns.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Cns.operator !=(BrDocs.Cns left, BrDocs.Cns right) -> bool
+static BrDocs.Cns.operator ==(BrDocs.Cns left, BrDocs.Cns right) -> bool
+static BrDocs.Cns.Parse(string! value) -> BrDocs.Cns
+static BrDocs.Cns.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Cns
+static BrDocs.Cns.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Cns result) -> bool
+static BrDocs.Cns.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Cns result) -> bool
+static BrDocs.Cpf.Generate(System.Random? rng = null) -> BrDocs.Cpf
+static BrDocs.Cpf.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Cpf.operator !=(BrDocs.Cpf left, BrDocs.Cpf right) -> bool
+static BrDocs.Cpf.operator ==(BrDocs.Cpf left, BrDocs.Cpf right) -> bool
+static BrDocs.Cpf.Parse(string! value) -> BrDocs.Cpf
+static BrDocs.Cpf.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Cpf
+static BrDocs.Cpf.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Cpf result) -> bool
+static BrDocs.Cpf.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Cpf result) -> bool
+static BrDocs.CpfFiscalRegionExtensions.Ufs(this BrDocs.CpfFiscalRegion region) -> string!
+static BrDocs.InscricaoEstadual.IsValid(System.ReadOnlySpan<char> value, BrDocs.Uf uf) -> bool
+static BrDocs.InscricaoEstadual.IsValid(System.ReadOnlySpan<char> value, BrDocs.Uf uf, bool allowIsento) -> bool
+static BrDocs.InscricaoEstadual.operator !=(BrDocs.InscricaoEstadual left, BrDocs.InscricaoEstadual right) -> bool
+static BrDocs.InscricaoEstadual.operator ==(BrDocs.InscricaoEstadual left, BrDocs.InscricaoEstadual right) -> bool
+static BrDocs.InscricaoEstadual.Parse(string! value, BrDocs.Uf uf) -> BrDocs.InscricaoEstadual
+static BrDocs.InscricaoEstadual.Parse(System.ReadOnlySpan<char> value, BrDocs.Uf uf) -> BrDocs.InscricaoEstadual
+static BrDocs.InscricaoEstadual.TryParse(string? value, BrDocs.Uf uf, out BrDocs.InscricaoEstadual result) -> bool
+static BrDocs.InscricaoEstadual.TryParse(System.ReadOnlySpan<char> value, BrDocs.Uf uf, out BrDocs.InscricaoEstadual result) -> bool
+static BrDocs.Pis.Generate(System.Random? rng = null) -> BrDocs.Pis
+static BrDocs.Pis.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Pis.operator !=(BrDocs.Pis left, BrDocs.Pis right) -> bool
+static BrDocs.Pis.operator ==(BrDocs.Pis left, BrDocs.Pis right) -> bool
+static BrDocs.Pis.Parse(string! value) -> BrDocs.Pis
+static BrDocs.Pis.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Pis
+static BrDocs.Pis.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Pis result) -> bool
+static BrDocs.Pis.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Pis result) -> bool
+static BrDocs.PixKey.Detect(System.ReadOnlySpan<char> key) -> BrDocs.PixKeyKind?
+static BrDocs.PixKey.IsCnpj(System.ReadOnlySpan<char> key) -> bool
+static BrDocs.PixKey.IsCpf(System.ReadOnlySpan<char> key) -> bool
+static BrDocs.PixKey.IsEmail(System.ReadOnlySpan<char> key) -> bool
+static BrDocs.PixKey.IsEvp(System.ReadOnlySpan<char> key) -> bool
+static BrDocs.PixKey.IsPhone(System.ReadOnlySpan<char> key) -> bool
+static BrDocs.PixKey.IsValid(System.ReadOnlySpan<char> key) -> bool
+static BrDocs.PixKey.Normalize(string! key) -> string!
+static BrDocs.PixKey.TryDetect(System.ReadOnlySpan<char> key, out BrDocs.PixKeyKind kind) -> bool
+static BrDocs.PixKey.TryNormalize(System.ReadOnlySpan<char> key, System.Span<char> destination, out int written) -> bool
+static BrDocs.PixParseError.operator !=(BrDocs.PixParseError left, BrDocs.PixParseError right) -> bool
+static BrDocs.PixParseError.operator ==(BrDocs.PixParseError left, BrDocs.PixParseError right) -> bool
+static BrDocs.PixPayload.CreateDynamic(string! location, string! name, string! city) -> BrDocs.PixPayloadBuilder!
+static BrDocs.PixPayload.CreateDynamic(string! location, string! name, string! city, BrDocs.PixTextPolicy textPolicy) -> BrDocs.PixPayloadBuilder!
+static BrDocs.PixPayload.CreateStatic(string! key, string! name, string! city) -> BrDocs.PixPayloadBuilder!
+static BrDocs.PixPayload.CreateStatic(string! key, string! name, string! city, BrDocs.PixTextPolicy textPolicy) -> BrDocs.PixPayloadBuilder!
+static BrDocs.PixPayload.IsValid(System.ReadOnlySpan<char> payload) -> bool
+static BrDocs.PixPayload.Parse(string! payload) -> BrDocs.PixPayload!
+static BrDocs.PixPayload.TryParse(string? payload, out BrDocs.PixPayload? result) -> bool
+static BrDocs.PixPayload.TryParse(System.ReadOnlySpan<char> payload, out BrDocs.PixPayload? result) -> bool
+static BrDocs.PixPayload.TryParse(System.ReadOnlySpan<char> payload, out BrDocs.PixPayload? result, out BrDocs.PixParseError error) -> bool
+static BrDocs.PixPayload.Validate(System.ReadOnlySpan<char> payload) -> BrDocs.PixParseError
+static BrDocs.PixTlv.Create(string! id, string! value) -> BrDocs.PixTlv!
+static BrDocs.PixTlv.CreateChild(string! id, string! value) -> BrDocs.PixTlv!
+static BrDocs.PixTlv.CreateChildTemplate(string! id, System.Collections.Generic.IEnumerable<BrDocs.PixTlv!>! children) -> BrDocs.PixTlv!
+static BrDocs.PixTlv.CreateTemplate(string! id, System.Collections.Generic.IEnumerable<BrDocs.PixTlv!>! children) -> BrDocs.PixTlv!
+static BrDocs.PixTlv.Parse(string! text) -> BrDocs.PixTlv!
+static BrDocs.PixTlv.ParseSequence(string! text) -> System.Collections.Generic.IReadOnlyList<BrDocs.PixTlv!>!
+static BrDocs.PixTlv.TryParse(System.ReadOnlySpan<char> text, out BrDocs.PixTlv? result) -> bool
+static BrDocs.PixTlv.TryParseSequence(System.ReadOnlySpan<char> text, out System.Collections.Generic.IReadOnlyList<BrDocs.PixTlv!>? fields) -> bool
+static BrDocs.Placa.Generate(System.Random? rng = null) -> BrDocs.Placa
+static BrDocs.Placa.GenerateLegacy(System.Random? rng = null) -> BrDocs.Placa
+static BrDocs.Placa.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Placa.operator !=(BrDocs.Placa left, BrDocs.Placa right) -> bool
+static BrDocs.Placa.operator ==(BrDocs.Placa left, BrDocs.Placa right) -> bool
+static BrDocs.Placa.Parse(string! value) -> BrDocs.Placa
+static BrDocs.Placa.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Placa
+static BrDocs.Placa.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Placa result) -> bool
+static BrDocs.Placa.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Placa result) -> bool
+static BrDocs.Renavam.Generate(System.Random? rng = null) -> BrDocs.Renavam
+static BrDocs.Renavam.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.Renavam.operator !=(BrDocs.Renavam left, BrDocs.Renavam right) -> bool
+static BrDocs.Renavam.operator ==(BrDocs.Renavam left, BrDocs.Renavam right) -> bool
+static BrDocs.Renavam.Parse(string! value) -> BrDocs.Renavam
+static BrDocs.Renavam.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.Renavam
+static BrDocs.Renavam.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.Renavam result) -> bool
+static BrDocs.Renavam.TryParse(System.ReadOnlySpan<char> value, out BrDocs.Renavam result) -> bool
+static BrDocs.TelefoneBr.Generate(System.Random? rng = null) -> BrDocs.TelefoneBr
+static BrDocs.TelefoneBr.GenerateFixed(System.Random? rng = null) -> BrDocs.TelefoneBr
+static BrDocs.TelefoneBr.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.TelefoneBr.operator !=(BrDocs.TelefoneBr left, BrDocs.TelefoneBr right) -> bool
+static BrDocs.TelefoneBr.operator ==(BrDocs.TelefoneBr left, BrDocs.TelefoneBr right) -> bool
+static BrDocs.TelefoneBr.Parse(string! value) -> BrDocs.TelefoneBr
+static BrDocs.TelefoneBr.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.TelefoneBr
+static BrDocs.TelefoneBr.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.TelefoneBr result) -> bool
+static BrDocs.TelefoneBr.TryParse(System.ReadOnlySpan<char> value, out BrDocs.TelefoneBr result) -> bool
+static BrDocs.TituloEleitor.Generate(System.Random? rng = null) -> BrDocs.TituloEleitor
+static BrDocs.TituloEleitor.IsValid(System.ReadOnlySpan<char> value) -> bool
+static BrDocs.TituloEleitor.operator !=(BrDocs.TituloEleitor left, BrDocs.TituloEleitor right) -> bool
+static BrDocs.TituloEleitor.operator ==(BrDocs.TituloEleitor left, BrDocs.TituloEleitor right) -> bool
+static BrDocs.TituloEleitor.Parse(string! value) -> BrDocs.TituloEleitor
+static BrDocs.TituloEleitor.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> BrDocs.TituloEleitor
+static BrDocs.TituloEleitor.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out BrDocs.TituloEleitor result) -> bool
+static BrDocs.TituloEleitor.TryParse(System.ReadOnlySpan<char> value, out BrDocs.TituloEleitor result) -> bool
+static BrDocs.UfExtensions.IsDefined(this BrDocs.Uf uf) -> bool
+static BrDocs.UfExtensions.ToAbbreviation(this BrDocs.Uf uf) -> string!
+static BrDocs.UfExtensions.TryFromIbgeCode(int code, out BrDocs.Uf uf) -> bool
+static BrDocs.UfExtensions.TryParseAbbreviation(System.ReadOnlySpan<char> value, out BrDocs.Uf uf) -> bool
+~override BrDocs.Arrecadacao.Equals(object obj) -> bool
+~override BrDocs.Boleto.Equals(object obj) -> bool
+~override BrDocs.BoletoError.Equals(object obj) -> bool
+~override BrDocs.BoletoError.ToString() -> string
+~override BrDocs.Cep.Equals(object obj) -> bool
+~override BrDocs.ChaveAcesso.Equals(object obj) -> bool
+~override BrDocs.Cnh.Equals(object obj) -> bool
+~override BrDocs.Cnpj.Equals(object obj) -> bool
+~override BrDocs.Cns.Equals(object obj) -> bool
+~override BrDocs.Cpf.Equals(object obj) -> bool
+~override BrDocs.InscricaoEstadual.Equals(object obj) -> bool
+~override BrDocs.Pis.Equals(object obj) -> bool
+~override BrDocs.PixParseError.Equals(object obj) -> bool
+~override BrDocs.PixParseError.ToString() -> string
+~override BrDocs.Placa.Equals(object obj) -> bool
+~override BrDocs.Renavam.Equals(object obj) -> bool
+~override BrDocs.TelefoneBr.Equals(object obj) -> bool
+~override BrDocs.TituloEleitor.Equals(object obj) -> bool

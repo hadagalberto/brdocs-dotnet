@@ -1,0 +1,3 @@
+#nullable enable
+BrDocs.OpenApi.BrDocsOpenApiOptionsExtensions
+static BrDocs.OpenApi.BrDocsOpenApiOptionsExtensions.AddBrDocsSchemas(this Microsoft.AspNetCore.OpenApi.OpenApiOptions! options) -> Microsoft.AspNetCore.OpenApi.OpenApiOptions!

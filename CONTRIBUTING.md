@@ -12,6 +12,10 @@ be complete, documented with XML docs, and covered by tests that assert real beh
 - All formatting and parsing is culture-invariant. Hot paths use `ReadOnlySpan<char>` and must not
   allocate; verify with `GC.GetAllocatedBytesForCurrentThread` and a `[MemoryDiagnoser]` benchmark.
 - Keep the core package dependency-free. New dependencies belong in a separate package.
+- Public API is tracked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`: every package has
+  `PublicAPI.Shipped.txt`/`PublicAPI.Unshipped.txt`, and an undeclared public API change fails the
+  build (RS0016/RS0017). Record additions in `PublicAPI.Unshipped.txt` (the IDE code fix, or
+  `dotnet format analyzers <project> --diagnostics RS0016 --severity info`, does it for you).
 
 ## Development setup
 

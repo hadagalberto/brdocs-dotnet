@@ -1,0 +1,54 @@
+#nullable enable
+BrDocs.QrCode.PixPayloadQrExtensions
+BrDocs.QrCode.QrCode
+BrDocs.QrCode.QrCode.BlockCount.get -> int
+BrDocs.QrCode.QrCode.DataCodewordCount.get -> int
+BrDocs.QrCode.QrCode.ErrorCorrection.get -> BrDocs.QrCode.QrErrorCorrection
+BrDocs.QrCode.QrCode.ErrorCorrectionCodewordCount.get -> int
+BrDocs.QrCode.QrCode.Mask.get -> int
+BrDocs.QrCode.QrCode.Matrix.get -> bool[,]!
+BrDocs.QrCode.QrCode.Mode.get -> BrDocs.QrCode.QrEncoding
+BrDocs.QrCode.QrCode.Size.get -> int
+BrDocs.QrCode.QrCode.ToPng(BrDocs.QrCode.QrRenderOptions? options = null) -> byte[]!
+BrDocs.QrCode.QrCode.ToSvg(BrDocs.QrCode.QrRenderOptions? options = null) -> string!
+BrDocs.QrCode.QrCode.Version.get -> int
+BrDocs.QrCode.QrEncoderOptions
+BrDocs.QrCode.QrEncoderOptions.Encoding.get -> BrDocs.QrCode.QrEncoding?
+BrDocs.QrCode.QrEncoderOptions.Encoding.init -> void
+BrDocs.QrCode.QrEncoderOptions.Mask.get -> int?
+BrDocs.QrCode.QrEncoderOptions.Mask.init -> void
+BrDocs.QrCode.QrEncoderOptions.QrEncoderOptions() -> void
+BrDocs.QrCode.QrEncoderOptions.Version.get -> int?
+BrDocs.QrCode.QrEncoderOptions.Version.init -> void
+BrDocs.QrCode.QrEncoding
+BrDocs.QrCode.QrEncoding.Alphanumeric = 1 -> BrDocs.QrCode.QrEncoding
+BrDocs.QrCode.QrEncoding.Byte = 0 -> BrDocs.QrCode.QrEncoding
+BrDocs.QrCode.QrErrorCorrection
+BrDocs.QrCode.QrErrorCorrection.H = 3 -> BrDocs.QrCode.QrErrorCorrection
+BrDocs.QrCode.QrErrorCorrection.L = 0 -> BrDocs.QrCode.QrErrorCorrection
+BrDocs.QrCode.QrErrorCorrection.M = 1 -> BrDocs.QrCode.QrErrorCorrection
+BrDocs.QrCode.QrErrorCorrection.Q = 2 -> BrDocs.QrCode.QrErrorCorrection
+BrDocs.QrCode.QrRenderOptions
+BrDocs.QrCode.QrRenderOptions.Background.get -> string!
+BrDocs.QrCode.QrRenderOptions.Background.init -> void
+BrDocs.QrCode.QrRenderOptions.Foreground.get -> string!
+BrDocs.QrCode.QrRenderOptions.Foreground.init -> void
+BrDocs.QrCode.QrRenderOptions.ModulePixels.get -> int
+BrDocs.QrCode.QrRenderOptions.ModulePixels.init -> void
+BrDocs.QrCode.QrRenderOptions.QrRenderOptions() -> void
+BrDocs.QrCode.QrRenderOptions.QuietZoneModules.get -> int
+BrDocs.QrCode.QrRenderOptions.QuietZoneModules.init -> void
+BrDocs.QrCode.ReedSolomon
+static BrDocs.QrCode.PixPayloadQrExtensions.ToQrCode(this BrDocs.PixPayload! payload, BrDocs.QrCode.QrErrorCorrection errorCorrection = BrDocs.QrCode.QrErrorCorrection.M) -> BrDocs.QrCode.QrCode!
+static BrDocs.QrCode.PixPayloadQrExtensions.ToQrSvg(this BrDocs.PixPayload! payload) -> string!
+static BrDocs.QrCode.PixPayloadQrExtensions.ToQrSvg(this BrDocs.PixPayload! payload, BrDocs.QrCode.QrErrorCorrection errorCorrection) -> string!
+static BrDocs.QrCode.PixPayloadQrExtensions.ToQrSvg(this BrDocs.PixPayload! payload, BrDocs.QrCode.QrErrorCorrection errorCorrection, BrDocs.QrCode.QrRenderOptions? renderOptions) -> string!
+static BrDocs.QrCode.QrCode.Encode(string! text, BrDocs.QrCode.QrErrorCorrection errorCorrection = BrDocs.QrCode.QrErrorCorrection.M) -> BrDocs.QrCode.QrCode!
+static BrDocs.QrCode.QrCode.Encode(string! text, BrDocs.QrCode.QrErrorCorrection errorCorrection, BrDocs.QrCode.QrEncoderOptions! options) -> BrDocs.QrCode.QrCode!
+static BrDocs.QrCode.QrCode.GetFormatInformationBits(BrDocs.QrCode.QrErrorCorrection level, int mask) -> int
+static BrDocs.QrCode.QrCode.GetVersionInformationBits(int version) -> int
+static BrDocs.QrCode.QrEncoderOptions.Default.get -> BrDocs.QrCode.QrEncoderOptions!
+static BrDocs.QrCode.ReedSolomon.ComputeErrorCorrectionCodewords(System.ReadOnlySpan<byte> data, int degree) -> byte[]!
+static BrDocs.QrCode.ReedSolomon.Divide(byte dividend, byte divisor) -> byte
+static BrDocs.QrCode.ReedSolomon.GeneratorPolynomial(int degree) -> byte[]!
+static BrDocs.QrCode.ReedSolomon.Multiply(byte left, byte right) -> byte

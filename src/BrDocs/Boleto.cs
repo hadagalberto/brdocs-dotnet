@@ -514,12 +514,19 @@ public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISp
     }
 
     /// <summary>Generates a random valid boleto, useful for tests and fake data.</summary>
-    /// <param name="rng">Optional source of randomness; defaults to <see cref="Random.Shared"/>.</param>
     /// <returns>
     /// A boleto with a random FEBRABAN bank code, the Real currency (9), a due date within the
     /// next 90 days, a random amount up to R$ 999.999,99 and a random 25-digit free field.
     /// </returns>
-    public static Boleto Generate(Random? rng = null)
+    public static Boleto Generate() => Generate(null);
+
+    /// <summary>Generates a random valid boleto, useful for tests and fake data.</summary>
+    /// <param name="rng">Source of randomness; <see langword="null"/> uses <see cref="Random.Shared"/>.</param>
+    /// <returns>
+    /// A boleto with a random FEBRABAN bank code, the Real currency (9), a due date within the
+    /// next 90 days, a random amount up to R$ 999.999,99 and a random 25-digit free field.
+    /// </returns>
+    public static Boleto Generate(Random? rng)
         => Generate(rng, DateOnly.FromDateTime(DateTime.Today));
 
     /// <summary>

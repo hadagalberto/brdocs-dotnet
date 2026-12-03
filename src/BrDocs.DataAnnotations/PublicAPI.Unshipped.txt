@@ -1,0 +1,72 @@
+#nullable enable
+abstract BrDocs.DataAnnotations.BrDocsValidationAttribute.IsValidText(System.ReadOnlySpan<char> value) -> bool
+BrDocs.DataAnnotations.BrDocsValidationAttribute
+BrDocs.DataAnnotations.BrDocsValidationAttribute.BrDocsValidationAttribute(string! messageKey) -> void
+BrDocs.DataAnnotations.BrDocsValidationAttribute.MessageKey.get -> string!
+BrDocs.DataAnnotations.BrDocsValidationAttribute.MessageKey.set -> void
+BrDocs.DataAnnotations.CepAttribute
+BrDocs.DataAnnotations.CepAttribute.CepAttribute() -> void
+BrDocs.DataAnnotations.ChaveAcessoAttribute
+BrDocs.DataAnnotations.ChaveAcessoAttribute.ChaveAcessoAttribute() -> void
+BrDocs.DataAnnotations.CnhAttribute
+BrDocs.DataAnnotations.CnhAttribute.CnhAttribute() -> void
+BrDocs.DataAnnotations.CnpjAttribute
+BrDocs.DataAnnotations.CnpjAttribute.AllowAlphanumeric.get -> bool
+BrDocs.DataAnnotations.CnpjAttribute.AllowAlphanumeric.set -> void
+BrDocs.DataAnnotations.CnpjAttribute.CnpjAttribute() -> void
+BrDocs.DataAnnotations.CnsAttribute
+BrDocs.DataAnnotations.CnsAttribute.CnsAttribute() -> void
+BrDocs.DataAnnotations.CpfAttribute
+BrDocs.DataAnnotations.CpfAttribute.CpfAttribute() -> void
+BrDocs.DataAnnotations.CpfOrCnpjAttribute
+BrDocs.DataAnnotations.CpfOrCnpjAttribute.CpfOrCnpjAttribute() -> void
+BrDocs.DataAnnotations.InscricaoEstadualAttribute
+BrDocs.DataAnnotations.InscricaoEstadualAttribute.AllowIsento.get -> bool
+BrDocs.DataAnnotations.InscricaoEstadualAttribute.AllowIsento.set -> void
+BrDocs.DataAnnotations.InscricaoEstadualAttribute.InscricaoEstadualAttribute() -> void
+BrDocs.DataAnnotations.InscricaoEstadualAttribute.InscricaoEstadualAttribute(BrDocs.Uf uf) -> void
+BrDocs.DataAnnotations.InscricaoEstadualAttribute.Uf.get -> BrDocs.Uf?
+BrDocs.DataAnnotations.InscricaoEstadualAttribute.UfProperty.get -> string?
+BrDocs.DataAnnotations.InscricaoEstadualAttribute.UfProperty.set -> void
+BrDocs.DataAnnotations.LinhaDigitavelAttribute
+BrDocs.DataAnnotations.LinhaDigitavelAttribute.LinhaDigitavelAttribute() -> void
+BrDocs.DataAnnotations.PisAttribute
+BrDocs.DataAnnotations.PisAttribute.PisAttribute() -> void
+BrDocs.DataAnnotations.PixKeyAttribute
+BrDocs.DataAnnotations.PixKeyAttribute.PixKeyAttribute() -> void
+BrDocs.DataAnnotations.PlacaAttribute
+BrDocs.DataAnnotations.PlacaAttribute.PlacaAttribute() -> void
+BrDocs.DataAnnotations.RenavamAttribute
+BrDocs.DataAnnotations.RenavamAttribute.RenavamAttribute() -> void
+BrDocs.DataAnnotations.TelefoneBrAttribute
+BrDocs.DataAnnotations.TelefoneBrAttribute.MobileOnly.get -> bool
+BrDocs.DataAnnotations.TelefoneBrAttribute.MobileOnly.set -> void
+BrDocs.DataAnnotations.TelefoneBrAttribute.TelefoneBrAttribute() -> void
+BrDocs.DataAnnotations.TituloEleitorAttribute
+BrDocs.DataAnnotations.TituloEleitorAttribute.TituloEleitorAttribute() -> void
+BrDocs.DataAnnotations.ValidationMessages
+override BrDocs.DataAnnotations.BrDocsValidationAttribute.FormatErrorMessage(string! name) -> string!
+override BrDocs.DataAnnotations.BrDocsValidationAttribute.IsValid(object? value) -> bool
+override BrDocs.DataAnnotations.CnpjAttribute.FormatErrorMessage(string! name) -> string!
+override BrDocs.DataAnnotations.InscricaoEstadualAttribute.RequiresValidationContext.get -> bool
+override BrDocs.DataAnnotations.TelefoneBrAttribute.FormatErrorMessage(string! name) -> string!
+static BrDocs.DataAnnotations.ValidationMessages.CepInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.ChaveAcessoInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.CnhInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.CnpjAlphanumericNotAllowed.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.CnpjInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.CnsInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.CpfInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.CpfOrCnpjInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.Get(string! key) -> string!
+static BrDocs.DataAnnotations.ValidationMessages.InscricaoEstadualInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.LinhaDigitavelInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.PisInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.PixKeyInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.PlacaInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.RenavamInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.ResourceManager.get -> System.Resources.ResourceManager!
+static BrDocs.DataAnnotations.ValidationMessages.SetMessage(string! key, string? message) -> void
+static BrDocs.DataAnnotations.ValidationMessages.TelefoneBrInvalid.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.TelefoneBrMobileOnly.get -> string!
+static BrDocs.DataAnnotations.ValidationMessages.TituloEleitorInvalid.get -> string!

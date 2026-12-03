@@ -1,0 +1,40 @@
+#nullable enable
+BrDocs.FluentValidation.BrDocsRuleExtensions
+BrDocs.FluentValidation.ValidationMessages
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeCep<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeChaveAcesso<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeCnh<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeCnpj<T>(this FluentValidation.IRuleBuilder<T, string?>! builder, bool allowAlphanumeric = false) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeCns<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeCpf<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeCpfOrCnpj<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeInscricaoEstadual<T>(this FluentValidation.IRuleBuilder<T, string?>! builder, BrDocs.Uf uf, bool allowIsento = false) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeInscricaoEstadual<T>(this FluentValidation.IRuleBuilder<T, string?>! builder, System.Func<T, BrDocs.Uf?>! ufSelector, bool allowIsento = false) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeInscricaoEstadual<T>(this FluentValidation.IRuleBuilder<T, string?>! builder, System.Func<T, string?>! ufAbbreviationSelector, bool allowIsento = false) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeLinhaDigitavel<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBePis<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBePixKey<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBePlaca<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeRenavam<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeTelefoneBr<T>(this FluentValidation.IRuleBuilder<T, string?>! builder, bool mobileOnly = false) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.BrDocsRuleExtensions.MustBeTituloEleitor<T>(this FluentValidation.IRuleBuilder<T, string?>! builder) -> FluentValidation.IRuleBuilderOptions<T, string?>!
+static BrDocs.FluentValidation.ValidationMessages.CepInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.ChaveAcessoInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.CnhInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.CnpjAlphanumericNotAllowed.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.CnpjInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.CnsInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.CpfInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.CpfOrCnpjInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.Get(string! key) -> string!
+static BrDocs.FluentValidation.ValidationMessages.InscricaoEstadualInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.LinhaDigitavelInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.PisInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.PixKeyInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.PlacaInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.RenavamInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.ResourceManager.get -> System.Resources.ResourceManager!
+static BrDocs.FluentValidation.ValidationMessages.SetMessage(string! key, string? message) -> void
+static BrDocs.FluentValidation.ValidationMessages.TelefoneBrInvalid.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.TelefoneBrMobileOnly.get -> string!
+static BrDocs.FluentValidation.ValidationMessages.TituloEleitorInvalid.get -> string!

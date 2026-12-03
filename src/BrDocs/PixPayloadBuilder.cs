@@ -54,6 +54,15 @@ public sealed class PixPayloadBuilder
     }
 
     /// <summary>
+    /// Overrides the merchant name (field 59) without uppercasing; see
+    /// <see cref="WithName(string, bool)"/>.
+    /// </summary>
+    /// <param name="name">The merchant name, 1..25 characters.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The name is empty, too long or holds an invalid character.</exception>
+    public PixPayloadBuilder WithName(string name) => WithName(name, PixTextPolicy.Strict, uppercase: false);
+
+    /// <summary>
     /// Overrides the merchant name (field 59). The text is normalized: diacritics are stripped
     /// and it is uppercased when <paramref name="uppercase"/> is <see langword="true"/>
     /// ("Fulano de Tal" is preserved as-is, matching the BCB example).
@@ -62,7 +71,7 @@ public sealed class PixPayloadBuilder
     /// <param name="uppercase">Upper-cases the normalized text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The name is empty, too long or holds an invalid character.</exception>
-    public PixPayloadBuilder WithName(string name, bool uppercase = false)
+    public PixPayloadBuilder WithName(string name, bool uppercase)
         => WithName(name, PixTextPolicy.Strict, uppercase);
 
     /// <summary>
@@ -74,11 +83,20 @@ public sealed class PixPayloadBuilder
     /// <param name="uppercase">Upper-cases the normalized text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The name is invalid under <paramref name="textPolicy"/>.</exception>
-    public PixPayloadBuilder WithName(string name, PixTextPolicy textPolicy, bool uppercase = false)
+    public PixPayloadBuilder WithName(string name, PixTextPolicy textPolicy, bool uppercase)
     {
         _name = PixPayload.NormalizeText(name, PixText.MaxNameLength, uppercase, nameof(name), textPolicy);
         return this;
     }
+
+    /// <summary>
+    /// Overrides the merchant city (field 60) without uppercasing; see
+    /// <see cref="WithCity(string, bool)"/>.
+    /// </summary>
+    /// <param name="city">The merchant city, 1..15 characters.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="city"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The city is empty, too long or holds an invalid character.</exception>
+    public PixPayloadBuilder WithCity(string city) => WithCity(city, PixTextPolicy.Strict, uppercase: false);
 
     /// <summary>
     /// Overrides the merchant city (field 60); see <see cref="WithName(string, bool)"/> for the
@@ -88,7 +106,7 @@ public sealed class PixPayloadBuilder
     /// <param name="uppercase">Upper-cases the normalized text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="city"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The city is empty, too long or holds an invalid character.</exception>
-    public PixPayloadBuilder WithCity(string city, bool uppercase = false)
+    public PixPayloadBuilder WithCity(string city, bool uppercase)
         => WithCity(city, PixTextPolicy.Strict, uppercase);
 
     /// <summary>
@@ -100,7 +118,7 @@ public sealed class PixPayloadBuilder
     /// <param name="uppercase">Upper-cases the normalized text.</param>
     /// <exception cref="ArgumentNullException"><paramref name="city"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The city is invalid under <paramref name="textPolicy"/>.</exception>
-    public PixPayloadBuilder WithCity(string city, PixTextPolicy textPolicy, bool uppercase = false)
+    public PixPayloadBuilder WithCity(string city, PixTextPolicy textPolicy, bool uppercase)
     {
         _city = PixPayload.NormalizeText(city, PixText.MaxCityLength, uppercase, nameof(city), textPolicy);
         return this;

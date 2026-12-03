@@ -1,0 +1,66 @@
+#nullable enable
+abstract BrDocs.Json.BrDocsJsonConverter<T>.DocumentName.get -> string!
+BrDocs.Json.ArrecadacaoJsonConverter
+BrDocs.Json.ArrecadacaoJsonConverter.ArrecadacaoJsonConverter() -> void
+BrDocs.Json.ArrecadacaoJsonConverter.ArrecadacaoJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.BoletoJsonConverter
+BrDocs.Json.BoletoJsonConverter.BoletoJsonConverter() -> void
+BrDocs.Json.BoletoJsonConverter.BoletoJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.BrDocsJsonConverter<T>
+BrDocs.Json.BrDocsJsonConverter<T>.BrDocsJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.BrDocsJsonConverter<T>.WriteFormatted.get -> bool
+BrDocs.Json.BrDocsJsonExtensions
+BrDocs.Json.BrDocsJsonOptions
+BrDocs.Json.BrDocsJsonOptions.BrDocsJsonOptions() -> void
+BrDocs.Json.BrDocsJsonOptions.WriteFormatted.get -> bool
+BrDocs.Json.BrDocsJsonOptions.WriteFormatted.init -> void
+BrDocs.Json.CepJsonConverter
+BrDocs.Json.CepJsonConverter.CepJsonConverter() -> void
+BrDocs.Json.CepJsonConverter.CepJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.ChaveAcessoJsonConverter
+BrDocs.Json.ChaveAcessoJsonConverter.ChaveAcessoJsonConverter() -> void
+BrDocs.Json.ChaveAcessoJsonConverter.ChaveAcessoJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.CnhJsonConverter
+BrDocs.Json.CnhJsonConverter.CnhJsonConverter() -> void
+BrDocs.Json.CnhJsonConverter.CnhJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.CnpjJsonConverter
+BrDocs.Json.CnpjJsonConverter.CnpjJsonConverter() -> void
+BrDocs.Json.CnpjJsonConverter.CnpjJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.CnsJsonConverter
+BrDocs.Json.CnsJsonConverter.CnsJsonConverter() -> void
+BrDocs.Json.CnsJsonConverter.CnsJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.CpfJsonConverter
+BrDocs.Json.CpfJsonConverter.CpfJsonConverter() -> void
+BrDocs.Json.CpfJsonConverter.CpfJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.InscricaoEstadualJsonConverter
+BrDocs.Json.InscricaoEstadualJsonConverter.InscricaoEstadualJsonConverter() -> void
+BrDocs.Json.InscricaoEstadualJsonConverter.InscricaoEstadualJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.InscricaoEstadualJsonConverter.WriteFormatted.get -> bool
+BrDocs.Json.PisJsonConverter
+BrDocs.Json.PisJsonConverter.PisJsonConverter() -> void
+BrDocs.Json.PisJsonConverter.PisJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.PixPayloadJsonConverter
+BrDocs.Json.PixPayloadJsonConverter.PixPayloadJsonConverter() -> void
+BrDocs.Json.PlacaJsonConverter
+BrDocs.Json.PlacaJsonConverter.PlacaJsonConverter() -> void
+BrDocs.Json.PlacaJsonConverter.PlacaJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.RenavamJsonConverter
+BrDocs.Json.RenavamJsonConverter.RenavamJsonConverter() -> void
+BrDocs.Json.RenavamJsonConverter.RenavamJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.TelefoneBrJsonConverter
+BrDocs.Json.TelefoneBrJsonConverter.TelefoneBrJsonConverter() -> void
+BrDocs.Json.TelefoneBrJsonConverter.TelefoneBrJsonConverter(bool writeFormatted) -> void
+BrDocs.Json.TituloEleitorJsonConverter
+BrDocs.Json.TituloEleitorJsonConverter.TituloEleitorJsonConverter() -> void
+BrDocs.Json.TituloEleitorJsonConverter.TituloEleitorJsonConverter(bool writeFormatted) -> void
+override BrDocs.Json.BrDocsJsonConverter<T>.HandleNull.get -> bool
+override BrDocs.Json.BrDocsJsonConverter<T>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> T
+override BrDocs.Json.BrDocsJsonConverter<T>.Write(System.Text.Json.Utf8JsonWriter! writer, T value, System.Text.Json.JsonSerializerOptions! options) -> void
+override BrDocs.Json.InscricaoEstadualJsonConverter.HandleNull.get -> bool
+override BrDocs.Json.InscricaoEstadualJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> BrDocs.InscricaoEstadual
+override BrDocs.Json.InscricaoEstadualJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, BrDocs.InscricaoEstadual value, System.Text.Json.JsonSerializerOptions! options) -> void
+override BrDocs.Json.PixPayloadJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> BrDocs.PixPayload?
+override BrDocs.Json.PixPayloadJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, BrDocs.PixPayload! value, System.Text.Json.JsonSerializerOptions! options) -> void
+static BrDocs.Json.BrDocsJsonExtensions.AddBrDocsConverters(this System.Text.Json.JsonSerializerOptions! options, BrDocs.Json.BrDocsJsonOptions? brDocsOptions = null) -> System.Text.Json.JsonSerializerOptions!
+static BrDocs.Json.BrDocsJsonOptions.Default.get -> BrDocs.Json.BrDocsJsonOptions!
+static BrDocs.Json.BrDocsJsonOptions.DigitsOnly.get -> BrDocs.Json.BrDocsJsonOptions!
