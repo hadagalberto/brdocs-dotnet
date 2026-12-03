@@ -1,11 +1,24 @@
 name: Release
 
-# Packs and publishes the seven packages to NuGet. It runs ONLY when a maintainer pushes a
-# version tag (v*); ordinary pushes and pull requests never publish anything. The NuGet API key is
-# read from the NUGET_API_KEY repository secret.
+# Manual only: this workflow never runs on push, pull request or tag. Every run builds, tests,
+# packs the seven packages, validates them (EnablePackageValidation runs during pack, and
+# PackagingTests checks README/icon metadata in the real nupkgs) and uploads them as a workflow
+# artifact: that is the dry run, and it is the default.
+#
+# Pushing to NuGet.org happens only when BOTH hold:
+#   - the person who starts the run sets "publish" to true, and
+#   - the run was started from a v* tag (Use workflow from: the tag); the version is the tag
+#     without its "v".
+# A run with publish=true from a branch fails instead of skipping silently. The NuGet API key is
+# read from the NUGET_API_KEY repository secret, and an empty key refuses to publish.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the packages to NuGet.org (only honoured on a v* tag)
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -16,7 +29,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  publish:
+  pack:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,21 +42,72 @@ jobs:
             8.0.x
             10.0.x
 
-      - name: Version from tag
+      # On a v* tag the version is the tag without "v"; anywhere else the run is a dry run of the
+      # version in Directory.Build.props with a "dryrun" prerelease suffix. Values go through the
+      # environment, never straight into the script.
+      - name: Version
         id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Build and test
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          dotnet build --configuration Release -warnaserror -p:Version=${{ steps.version.outputs.version }}
-          dotnet test --no-build --configuration Release
+          if [ "$REF_TYPE" = "tag" ] && [ "${REF_NAME#v}" != "$REF_NAME" ]; then
+            version="${REF_NAME#v}"
+            if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+              echo "::error::Tag $REF_NAME is not v<semver>" >&2
+              exit 1
+            fi
+            echo "property=-p:Version=$version" >> "$GITHUB_OUTPUT"
+          else
+            if [ "$PUBLISH" = "true" ]; then
+              echo "::error::publish=true is only allowed on a v* tag (this run is on $REF_TYPE $REF_NAME)" >&2
+              exit 1
+            fi
+            echo "property=-p:VersionSuffix=dryrun" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build (warnings as errors)
+        env:
+          VERSION_PROPERTY: ${{ steps.version.outputs.property }}
+        run: dotnet build --configuration Release -warnaserror "$VERSION_PROPERTY"
 
       - name: Pack
+        env:
+          VERSION_PROPERTY: ${{ steps.version.outputs.property }}
         run: |
           for project in BrDocs BrDocs.DataAnnotations BrDocs.FluentValidation BrDocs.Json BrDocs.QrCode BrDocs.EntityFrameworkCore BrDocs.OpenApi; do
             dotnet pack "src/$project/$project.csproj" --no-build --configuration Release \
-              -p:Version=${{ steps.version.outputs.version }} --output ./artifacts
+              "$VERSION_PROPERTY" --output ./artifacts
           done
+          count=$(find ./artifacts -maxdepth 1 -name '*.nupkg' | wc -l)
+          if [ "$count" -ne 7 ]; then
+            echo "::error::expected 7 packages, found $count" >&2
+            exit 1
+          fi
 
-      - name: Push to NuGet
-        run: dotnet nuget push "./artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      # Testing after packing lets PackagingTests inspect the real nupkgs instead of packing again.
+      - name: Test (net8.0 + net10.0)
+        run: dotnet test --no-build --configuration Release
+        env:
+          BRDOCS_PACKAGES_DIR: ${{ github.workspace }}/artifacts
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: brdocs-packages-${{ github.run_number }}
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          if-no-files-found: error
+
+      - name: Push to NuGet.org
+        if: ${{ inputs.publish && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::NUGET_API_KEY is not set; refusing to publish." >&2
+            exit 1
+          fi
+          dotnet nuget push "./artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
