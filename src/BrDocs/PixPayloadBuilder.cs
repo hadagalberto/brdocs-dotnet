@@ -268,16 +268,16 @@ public sealed class PixPayloadBuilder
 
     /// <summary>
     /// Adds an unreserved template (field 80–99) — the recurrence parameters of a QR code
-    /// composto, carrying the <c>br.gov.bcb.pix</c> GUI and the location URL of the parameters.
+    /// composto. The template must carry a GUI sub-field 00 (e.g. <c>br.gov.bcb.pix</c>); the
+    /// GUI identifies the arrangement and may be any DNS-reverse string, per EMV QRCPS-MPM.
     /// </summary>
     /// <param name="template">
     /// The template, built with <see cref="PixTlv.CreateTemplate(string, IEnumerable{PixTlv})"/>;
-    /// its ID must be 80–99 and it must start with the GUI sub-field 00.
+    /// its ID must be 80–99 and it must carry the GUI sub-field 00.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="template"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// The template ID is not 80–99, it has no <c>br.gov.bcb.pix</c> GUI sub-field 00, or its
-    /// ID is already in use.
+    /// The template ID is not 80–99, it has no GUI sub-field 00, or its ID is already in use.
     /// </exception>
     public PixPayloadBuilder WithUnreservedTemplate(PixTlv template)
     {
@@ -289,7 +289,7 @@ public sealed class PixPayloadBuilder
         bool hasGui = false;
         foreach (PixTlv child in template.Children!)
         {
-            if (child.Id == "00" && MemoryExtensions.Equals(child.Value.AsSpan(), PixBrCode.Gui, StringComparison.OrdinalIgnoreCase))
+            if (child.Id == "00" && child.Value.Length is > 0 and <= PixBrCode.MaxGuiLength)
             {
                 hasGui = true;
                 break;
@@ -297,7 +297,7 @@ public sealed class PixPayloadBuilder
         }
         if (!hasGui)
         {
-            throw new ArgumentException("An unreserved template must start with the 'br.gov.bcb.pix' GUI sub-field 00 (Manual de Padrões para Iniciação do Pix, section 2.5).", nameof(template));
+            throw new ArgumentException("An unreserved template must carry a non-empty GUI sub-field 00 of at most 32 characters (EMV QRCPS-MPM section 4.8).", nameof(template));
         }
         if (_unreserved.Exists(existing => existing.Id == template.Id))
         {

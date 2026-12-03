@@ -11,7 +11,9 @@ namespace BrDocs;
 /// <see cref="Children"/>: the merchant account information templates (IDs 26–51 — "the ID can
 /// be any one of the identifiers inside the 26-51 range", BCB, Manual de Padrões para Iniciação
 /// do Pix, section 2.5, footnote 12), the additional data field template (ID 62) and the
-/// unreserved templates (IDs 80–99). Nesting is one level deep: children are always leaves.
+/// unreserved templates (IDs 80–99). Nesting is one level deep for the merchant account and the
+/// unreserved templates; inside field 62, the payment-system-specific sub-fields 50–99 are
+/// themselves templates (EMV QRCPS-MPM section 4.8) and decode recursively.
 /// IDs 02–25 (MAI ranges of other payment systems) and 64 (language template) are outside the
 /// documented Pix usage and are treated as plain leaves, preserved verbatim.
 /// </para>
@@ -109,14 +111,16 @@ public sealed class PixTlv : IEquatable<PixTlv>
 
     /// <summary>
     /// Creates a template data object (IDs 26–51, 62 or 80–99) from its ordered children. Each
-    /// child must be a leaf and the encoded children must fit in 99 characters.
+    /// child must be a leaf — except the payment-system-specific sub-fields 50–99 of field 62,
+    /// which are themselves templates — and the encoded children must fit in 99 characters.
     /// </summary>
     /// <param name="id">The two-digit template ID.</param>
     /// <param name="children">The child data objects, in encoding order; may be empty.</param>
     /// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="children"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="id"/> is not exactly two ASCII digits or not a template ID, a child is
-    /// itself a template, or the encoded children exceed 99 characters.
+    /// itself a template where nesting is not allowed, or the encoded children exceed 99
+    /// characters.
     /// </exception>
     public static PixTlv CreateTemplate(string id, IEnumerable<PixTlv> children)
     {
@@ -131,9 +135,47 @@ public sealed class PixTlv : IEquatable<PixTlv>
         int contentLength = 0;
         foreach (PixTlv child in list)
         {
+            if (child.IsTemplate && !IsPaymentTemplateChild(numericId, child.Id))
+            {
+                throw new ArgumentException($"Child {child.Id} is a template; template children must be leaves (except 50-99 inside field 62).", nameof(children));
+            }
+            contentLength += child.EncodedLength;
+        }
+        if (contentLength > 99)
+        {
+            throw new ArgumentException("The template content holds at most 99 characters (two length digits).", nameof(children));
+        }
+        return new PixTlv(id, string.Empty, list, 4 + contentLength);
+    }
+
+    /// <summary>
+    /// Creates a payment-system-specific child template (IDs 50–99) for use inside the
+    /// additional data field template (field 62), e.g. <c>62-50</c> — the BCB payment-system
+    /// template <c>0017br.gov.bcb.brcode01051.0.0</c>. Its children are leaves.
+    /// </summary>
+    /// <param name="id">The two-digit sub-field ID, 50–99.</param>
+    /// <param name="children">The child data objects, in encoding order; may be empty.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="children"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="id"/> is not 50–99, a child is itself a template, or the encoded children
+    /// exceed 99 characters.
+    /// </exception>
+    public static PixTlv CreateChildTemplate(string id, IEnumerable<PixTlv> children)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(children);
+        ValidateId(id, out int numericId);
+        if (numericId is < 50 or > 99)
+        {
+            throw new ArgumentException($"ID {id} is not a payment-system-specific template (50-99).", nameof(id));
+        }
+        List<PixTlv> list = new(children);
+        int contentLength = 0;
+        foreach (PixTlv child in list)
+        {
             if (child.IsTemplate)
             {
-                throw new ArgumentException($"Child {child.Id} is a template; template children must be leaves (nesting is one level deep).", nameof(children));
+                throw new ArgumentException($"Child {child.Id} is a template; payment-system template children must be leaves.", nameof(children));
             }
             contentLength += child.EncodedLength;
         }
@@ -166,7 +208,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
     public static bool TryParse(ReadOnlySpan<char> text, out PixTlv? result)
     {
         result = null;
-        if (!TryDecodeOne(text, allowTemplate: true, out int consumed, out PixTlv? decoded) || consumed != text.Length)
+        if (!TryDecodeOne(text, allowTemplate: true, parentId: -1, out int consumed, out PixTlv? decoded) || consumed != text.Length)
         {
             return false;
         }
@@ -200,7 +242,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
     public static bool TryParseSequence(ReadOnlySpan<char> text, out IReadOnlyList<PixTlv>? fields)
     {
         fields = null;
-        if (text.IsEmpty || !TryDecodeLevel(text, allowTemplates: true, requireAtLeastOne: true, out List<PixTlv>? list) || list is null)
+        if (text.IsEmpty || !TryDecodeLevel(text, allowTemplates: true, requireAtLeastOne: true, parentId: -1, out List<PixTlv>? list) || list is null)
         {
             return false;
         }
@@ -298,9 +340,10 @@ public sealed class PixTlv : IEquatable<PixTlv>
     /// <summary>
     /// Decodes the first TLV of <paramref name="text"/>: header, bounds, value, and the children
     /// when the ID is a template and templates are allowed at this level. Child data objects are
-    /// leaves even when their ID belongs to a template range (nesting is one level deep).
+    /// leaves even when their ID belongs to a template range, except the payment-system-specific
+    /// sub-fields 50–99 of field 62, whose TLV content is decoded recursively.
     /// </summary>
-    private static bool TryDecodeOne(ReadOnlySpan<char> text, bool allowTemplate, out int consumed, out PixTlv? decoded)
+    private static bool TryDecodeOne(ReadOnlySpan<char> text, bool allowTemplate, int parentId, out int consumed, out PixTlv? decoded)
     {
         consumed = 0;
         decoded = null;
@@ -317,15 +360,23 @@ public sealed class PixTlv : IEquatable<PixTlv>
         }
         ReadOnlySpan<char> value = text.Slice(4, length);
         string idText = new string(text[..2]);
-        if (!allowTemplate || !IsTemplateId(id))
+        bool paymentChild = parentId == 62 && id is >= 50 and <= 99;
+        if (!allowTemplate || (!IsTemplateId(id) && !paymentChild))
         {
             consumed = 4 + length;
             decoded = new PixTlv(idText, new string(value), null, consumed);
             return true;
         }
-        if (!TryDecodeLevel(value, allowTemplates: false, requireAtLeastOne: false, out List<PixTlv>? children))
+        if (!TryDecodeLevel(value, allowTemplates: false, requireAtLeastOne: false, parentId: id, out List<PixTlv>? children))
         {
-            return false;
+            if (!paymentChild)
+            {
+                return false;
+            }
+            // Legacy issuers used 62-50..99 as free-text leaves; keep those parseable.
+            consumed = 4 + length;
+            decoded = new PixTlv(idText, new string(value), null, consumed);
+            return true;
         }
         consumed = 4 + length;
         decoded = new PixTlv(idText, string.Empty, children ?? new List<PixTlv>(), consumed);
@@ -340,15 +391,16 @@ public sealed class PixTlv : IEquatable<PixTlv>
     /// <param name="text">The level content: the whole stream at the root, a template value below it.</param>
     /// <param name="allowTemplates">Whether template objects may appear at this level.</param>
     /// <param name="requireAtLeastOne">Whether an empty level is invalid (root streams must hold objects).</param>
+    /// <param name="parentId">The numeric ID of the enclosing template, or -1 at the root.</param>
     /// <param name="list">The decoded objects; <see langword="null"/> for an empty template content.</param>
-    private static bool TryDecodeLevel(ReadOnlySpan<char> text, bool allowTemplates, bool requireAtLeastOne, out List<PixTlv>? list)
+    private static bool TryDecodeLevel(ReadOnlySpan<char> text, bool allowTemplates, bool requireAtLeastOne, int parentId, out List<PixTlv>? list)
     {
         list = null;
         Span<bool> seen = stackalloc bool[100];
         int position = 0;
         while (position < text.Length)
         {
-            if (!TryDecodeOne(text[position..], allowTemplates, out int consumed, out PixTlv? decoded) || decoded is null)
+            if (!TryDecodeOne(text[position..], allowTemplates, parentId, out int consumed, out PixTlv? decoded) || decoded is null)
             {
                 return false;
             }
@@ -366,5 +418,16 @@ public sealed class PixTlv : IEquatable<PixTlv>
             position += consumed;
         }
         return position == text.Length && (!requireAtLeastOne || list is not null);
+    }
+
+    /// <summary>True for a payment-system-specific template child (50–99) of field 62.</summary>
+    private static bool IsPaymentTemplateChild(int templateId, string childId)
+    {
+        if (templateId != 62)
+        {
+            return false;
+        }
+        int id = (childId[0] - '0') * 10 + (childId[1] - '0');
+        return id is >= 50 and <= 99;
     }
 }

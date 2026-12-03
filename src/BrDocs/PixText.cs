@@ -16,9 +16,10 @@ namespace BrDocs;
 /// "S\u0303ao Paulo" normalize to "Sao Paulo". Letters without a single-letter ASCII base
 /// (Æ, Ð, Ø, Þ, ß) are rejected, as are the multiplication and division signs.
 /// <para>
-/// Name and city allow ASCII letters, digits and spaces and must contain at least one letter or
-/// digit (a value of only spaces carries no merchant identity). Free-text fields additionally
-/// allow ASCII punctuation, which the BCB manual defines as "conjunto livre de caracteres".
+/// Name and city are EMV QRCPS-MPM "ans" fields: fields 59 and 60 may carry every printable
+/// ASCII character (0x20–0x7E), including punctuation such as ".", "&amp;", "-" and "/". A value
+/// of only spaces is still rejected because it carries no merchant identity. Free-text fields
+/// use the same printable ASCII set (the BCB manual's "conjunto livre de caracteres").
 /// </para>
 /// </remarks>
 internal static class PixText
@@ -32,8 +33,8 @@ internal static class PixText
     /// <summary>
     /// Normalizes <paramref name="source"/> into <paramref name="destination"/>: combining marks
     /// are dropped, precomposed accented letters are mapped to their base letter, the value is
-    /// optionally uppercased, and the result must hold 1..<paramref name="maxLength"/> allowed
-    /// characters — ASCII letters, digits and spaces, at least one of which is not a space.
+    /// optionally uppercased, and the result must hold 1..<paramref name="maxLength"/> printable
+    /// ASCII characters (0x20–0x7E), at least one of which is not a space.
     /// </summary>
     /// <param name="source">The raw merchant name or city text.</param>
     /// <param name="maxLength">The maximum accepted length (25 for names, 15 for cities).</param>
@@ -42,14 +43,14 @@ internal static class PixText
     /// <param name="written">The number of characters written; <c>0</c> when <see langword="false"/>.</param>
     /// <returns>
     /// <see langword="false"/> when the text is empty, holds only spaces, holds a character
-    /// outside the allowed set, or does not fit within <paramref name="maxLength"/> after
+    /// outside the printable ASCII set, or does not fit within <paramref name="maxLength"/> after
     /// normalization.
     /// </returns>
     /// <remarks>This method performs no allocations.</remarks>
     internal static bool TryNormalize(ReadOnlySpan<char> source, int maxLength, bool uppercase, Span<char> destination, out int written)
     {
         written = 0;
-        bool hasLetterOrDigit = false;
+        bool hasContent = false;
         foreach (char c in source)
         {
             if (c is >= '\u0300' and <= '\u036F')
@@ -70,12 +71,12 @@ internal static class PixText
             }
             if (mapped != ' ')
             {
-                hasLetterOrDigit = true;
+                hasContent = true;
             }
             destination[written++] = uppercase && mapped is >= 'a' and <= 'z' ? (char)(mapped - 32) : mapped;
         }
-        // A name/city of only spaces is not a value: it must contain a letter or digit.
-        return hasLetterOrDigit;
+        // A name/city of only spaces is not a value: it must contain at least one visible character.
+        return hasContent;
     }
 
     /// <summary>
@@ -140,34 +141,35 @@ internal static class PixText
     }
 
     /// <summary>
-    /// Validates an already-encoded merchant name/city: ASCII letters, digits and spaces with at
-    /// least one letter or digit (mirrors <see cref="TryNormalize"/> without uppercasing).
+    /// Validates an already-encoded merchant name/city: printable ASCII with at least one visible
+    /// character (mirrors <see cref="TryNormalize"/> without uppercasing). EMV QRCPS-MPM defines
+    /// fields 59 and 60 as "ans" (alphanumeric special), so punctuation is valid at parse time.
     /// </summary>
     /// <remarks>This method performs no allocations.</remarks>
     internal static bool IsAllowedText(ReadOnlySpan<char> value)
     {
-        bool hasLetterOrDigit = false;
+        bool hasContent = false;
         foreach (char c in value)
         {
-            if (!char.IsAsciiLetterOrDigit(c) && c != ' ')
+            if (c is < '\u0020' or > '\u007E')
             {
                 return false;
             }
             if (c != ' ')
             {
-                hasLetterOrDigit = true;
+                hasContent = true;
             }
         }
-        return hasLetterOrDigit;
+        return hasContent;
     }
 
     /// <summary>
-    /// Maps one name/city input character to its normalized form: ASCII letters, digits and
-    /// spaces pass through; precomposed Latin-1 accented letters map to their base letter;
-    /// everything else maps to '\0' (invalid).
+    /// Maps one name/city input character to its normalized form: printable ASCII (0x20–0x7E)
+    /// passes through; precomposed Latin-1 accented letters map to their base letter; everything
+    /// else maps to '\0' (invalid).
     /// </summary>
     private static char MapChar(char c)
-        => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or ' '
+        => c is >= '\u0020' and <= '\u007E'
             ? c
             : MapAccentedLetter(c);
 

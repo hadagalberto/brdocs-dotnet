@@ -26,7 +26,8 @@ internal static class PixBrCode
     internal const int AmountMaxLength = 13;     // EMV QRCPS-MPM: field 54 max length 13.
     internal const int CountryLength = 2;
     internal const int CrcLength = 4;
-    internal const int AdditionalDataMaxLength = 25;    // EMV QRCPS-MPM: field 62 sub-fields max 25.
+    internal const int AdditionalDataMaxLength = 25;    // EMV QRCPS-MPM: field 62 sub-fields 01-09 max 25.
+    internal const int TemplateMaxLength = 99;          // Two length digits.
 
     /// <summary>
     /// The full, ordered set of validation failures the walk can report, each mapped to a
@@ -411,14 +412,14 @@ internal static class PixBrCode
             Error.CountryMissing => "the country code (field 58) is missing",
             Error.CountryInvalid => "the country code (field 58) must be 'BR'",
             Error.MerchantNameMissing => "the merchant name (field 59) is missing",
-            Error.MerchantNameInvalid => "the merchant name (field 59) must hold 1..25 letters, digits and spaces",
+            Error.MerchantNameInvalid => "the merchant name (field 59) must hold 1..25 printable ASCII characters",
             Error.MerchantCityMissing => "the merchant city (field 60) is missing",
-            Error.MerchantCityInvalid => "the merchant city (field 60) must hold 1..15 letters, digits and spaces",
+            Error.MerchantCityInvalid => "the merchant city (field 60) must hold 1..15 printable ASCII characters",
             Error.AdditionalDataIdInvalid => "the additional data template (field 62) has an invalid sub-field ID (01-09 and 50-99 only)",
-            Error.AdditionalDataTooLong => "an additional data sub-field (field 62) exceeds the 25-character limit",
+            Error.AdditionalDataTooLong => "an additional data sub-field 01-09 (field 62) exceeds the 25-character limit",
             Error.TxidInvalid => "the txid (sub-field 05) must hold 1..25 letters or digits, or '***'",
             Error.TxidMissing => "a static payload must carry the Reference Label (field 62 sub-field 05, '***' when unused)",
-            Error.UnreservedGuiInvalid => "an unreserved template (80-99) must start with the 'br.gov.bcb.pix' GUI sub-field 00",
+            Error.UnreservedGuiInvalid => "an unreserved template (80-99) must carry a non-empty GUI sub-field 00 of at most 32 characters",
             Error.TemplateTrailingData => "a template value is not fully consumed by its child data objects",
             _ => "it is not a valid Pix BR Code",
         };
@@ -553,9 +554,10 @@ internal static class PixBrCode
     }
 
     /// <summary>
-    /// Walks the additional data field template (field 62): unique sub-fields 01–09 and 50–99
-    /// of up to 25 characters — 10–49 are reserved for future use — with the txid rules for the
-    /// Reference Label (sub-field 05).
+    /// Walks the additional data field template (field 62): unique sub-fields 01–09 and 50–99 —
+    /// 10–49 are reserved for future use — with the txid rules for the Reference Label
+    /// (sub-field 05). Sub-fields 01–09 hold up to 25 free-text characters; 50–99 are templates
+    /// (EMV QRCPS-MPM section 4.8) whose nested TLV may hold up to 99 characters.
     /// </summary>
     private static bool TryWalkAdditionalData(ReadOnlySpan<char> value, ref bool txidSeen, out Error error)
     {
@@ -593,25 +595,76 @@ internal static class PixBrCode
                 error = Error.AdditionalDataIdInvalid;
                 return false;
             }
-            if (subValue.Length > AdditionalDataMaxLength)
+            if (subId <= 9)
             {
-                error = Error.AdditionalDataTooLong;
-                return false;
-            }
-            if (!PixText.IsAllowedFreeText(subValue))
-            {
-                error = Error.AdditionalDataInvalid;
-                return false;
-            }
-            if (subId == 5)
-            {
-                txidSeen = true;
-                if (!IsValidTxid(subValue))
+                if (subValue.Length > AdditionalDataMaxLength)
                 {
-                    error = Error.TxidInvalid;
+                    error = Error.AdditionalDataTooLong;
                     return false;
                 }
+                if (!PixText.IsAllowedFreeText(subValue))
+                {
+                    error = Error.AdditionalDataInvalid;
+                    return false;
+                }
+                if (subId == 5)
+                {
+                    txidSeen = true;
+                    if (!IsValidTxid(subValue))
+                    {
+                        error = Error.TxidInvalid;
+                        return false;
+                    }
+                }
             }
+            else if (LooksLikeTlv(subValue) && !TryWalkNestedTemplate(subValue, out Error nestedError))
+            {
+                // Sub-fields 50-99 are payment-system-specific templates (EMV section 4.8):
+                // when the content is TLV, it must decompose fully into unique child objects.
+                error = nestedError;
+                return false;
+            }
+            cursor += 4 + subLength;
+        }
+        return true;
+    }
+
+    /// <summary>True when the value starts with a four-digit TLV header.</summary>
+    private static bool LooksLikeTlv(ReadOnlySpan<char> value)
+        => value.Length >= 4
+            && char.IsAsciiDigit(value[0]) && char.IsAsciiDigit(value[1])
+            && char.IsAsciiDigit(value[2]) && char.IsAsciiDigit(value[3]);
+
+    /// <summary>Walks a nested payment-system-specific template (field 62 sub-fields 50–99).</summary>
+    private static bool TryWalkNestedTemplate(ReadOnlySpan<char> value, out Error error)
+    {
+        error = Error.None;
+        Span<bool> seen = stackalloc bool[100];
+        int cursor = 0;
+        while (cursor < value.Length)
+        {
+            int remaining = value.Length - cursor;
+            if (remaining < 4)
+            {
+                error = Error.TemplateTrailingData;
+                return false;
+            }
+            if (!TryReadHeader(value.Slice(cursor, 4), out int subId, out int subLength))
+            {
+                error = Error.InvalidId;
+                return false;
+            }
+            if (remaining - 4 < subLength)
+            {
+                error = Error.TruncatedValue;
+                return false;
+            }
+            if (seen[subId])
+            {
+                error = Error.DuplicateId;
+                return false;
+            }
+            seen[subId] = true;
             cursor += 4 + subLength;
         }
         return true;
@@ -619,8 +672,9 @@ internal static class PixBrCode
 
     /// <summary>
     /// Walks an unreserved template (field 80–99, the recurrence parameters of QR codes
-    /// compostos): unique sub-fields, full consumption and — when not empty — the
-    /// <c>br.gov.bcb.pix</c> GUI sub-field 00.
+    /// compostos): unique sub-fields, full consumption and — when not empty — a GUI sub-field
+    /// 00. The GUI identifies the arrangement; only <c>br.gov.bcb.pix</c> carries the Pix
+    /// Automático semantics, and any other DNS-reverse GUI is a valid EMV template.
     /// </summary>
     private static bool TryWalkUnreserved(ReadOnlySpan<char> value, out Error error)
     {
@@ -661,9 +715,7 @@ internal static class PixBrCode
             }
             cursor += 4 + subLength;
         }
-        // A non-empty unreserved template of the Pix arrangement always starts with the GUI
-        // (Manual section 2.5: the 80-99 range carries "00 (GUI) obrigatório").
-        if (!value.IsEmpty && (!guiSeen || !MemoryExtensions.Equals(gui, Gui, StringComparison.OrdinalIgnoreCase) || gui.Length > MaxGuiLength))
+        if (!value.IsEmpty && (!guiSeen || gui.IsEmpty || gui.Length > MaxGuiLength))
         {
             error = Error.UnreservedGuiInvalid;
             return false;

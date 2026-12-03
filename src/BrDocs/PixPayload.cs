@@ -423,7 +423,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
         if (!PixText.TryNormalize(text.AsSpan(), maxLength, uppercase, buffer, out int written))
         {
             throw new ArgumentException(
-                $"'{DocumentText.Preview(text)}' is not valid BR Code text: 1..{maxLength.ToString(CultureInfo.InvariantCulture)} letters, digits and spaces (accents are stripped).",
+                $"'{DocumentText.Preview(text)}' is not valid BR Code text: 1..{maxLength.ToString(CultureInfo.InvariantCulture)} printable ASCII characters (accents are stripped).",
                 paramName);
         }
         return new string(buffer[..written]);
