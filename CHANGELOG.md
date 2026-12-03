@@ -28,7 +28,8 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
   CNPJ) with `ModeloDfe`, and `Cns` (Cartão Nacional de Saúde), with attributes, rules and JSON
   converters.
 - **Changed (packaging, P1-3):** every package now ships a README and an icon and runs NuGet
-  package validation; a tag-triggered `release.yml` is prepared (nothing is published on push).
+  package validation; a manual `release.yml` is prepared (nothing is published on push; see the
+  review follow-up below).
   The README explains how to build and consume the packages from source.
   The public API of every package is tracked with PublicApiAnalyzers (`PublicAPI.*.txt`).
   `Boleto.Generate()` and `PixPayloadBuilder.WithName(string)`/`WithCity(string)` are now explicit
@@ -53,6 +54,27 @@ See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-
 - **CI (P3-10):** `format`, `aot-smoke` (Native AOT publish that fails on IL warnings) and
   `package-consumption` (README tests built against the packed nupkgs) jobs; macOS in the
   matrix; Dependabot for NuGet and GitHub Actions.
+
+### 2026-12 review follow-up
+
+- **Fixed (tests):** the local test suite no longer hangs when `BRDOCS_PACKAGES_DIR` is unset.
+  `PackagingTests` read `dotnet pack` output to the end of the stream (and in the assert message
+  even on success), and the MSBuild reuse nodes kept that pipe open. Child `dotnet` processes now
+  run with `--disable-build-servers`, `-nodeReuse:false`, `UseSharedCompilation=false`,
+  `MSBUILDDISABLENODEREUSE=1` and `DOTNET_CLI_USE_MSBUILD_SERVER=0`, through a runner that reads
+  output asynchronously, waits for the child with a timeout and caps what it keeps.
+- **Changed (release):** `release.yml` no longer publishes on a `v*` tag push. It runs only by
+  manual dispatch; the default is a dry run (build, pack, test against the packed nupkgs, upload
+  artifacts). It pushes to NuGet.org only with `publish: true` on a `v*` tag, and fails if
+  `publish: true` is requested from a branch.
+- **Fixed (docs):** the README no longer tells users to run `dotnet nuget add source` without
+  `--configfile`, which changed their user-wide NuGet configuration. It now creates a project
+  `nuget.config` with `dotnet new nugetconfig` and adds the local feed to it; CI runs those
+  commands.
+- **Changed (LGPD, P3-12 extended to Pix):** invalid Pix keys in `PixKey.Normalize` and
+  `PixPayload.CreateStatic` are masked like CPFs (`'529.***.***-26' is not a valid Pix key ...`),
+  and the JSON `PixPayloadJsonConverter` reports the parse reason instead of echoing the whole BR
+  Code.
 
 ### Added
 
