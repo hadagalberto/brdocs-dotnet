@@ -11,10 +11,13 @@ write:
 ```
 
 ```csharp
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using BrDocs.OpenApi;
 
+var builder = WebApplication.CreateBuilder();
 builder.Services.AddOpenApi(options => options.AddBrDocsSchemas());
-// ...
+var app = builder.Build();
 app.MapOpenApi(); // GET /openapi/v1.json
 ```
 

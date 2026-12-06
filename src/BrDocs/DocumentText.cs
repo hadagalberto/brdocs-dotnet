@@ -7,7 +7,7 @@ namespace BrDocs;
 /// BrDocs accepts formatted or unformatted input: the standard punctuation (dot, dash, slash and
 /// space) is stripped in place; any other character makes the input invalid. All helpers are
 /// allocation-free: the caller provides a stack-allocated destination buffer sized to the expected
-/// normalized length, and inputs longer than that are rejected without scanning the whole string.
+/// normalized length. A value is rejected as soon as it has too many significant characters.
 /// </remarks>
 internal static class DocumentText
 {
@@ -117,51 +117,56 @@ internal static class DocumentText
     /// </summary>
     internal static string Preview(ReadOnlySpan<char> value, bool mask)
     {
-        if (mask && !BrDocsOptions.IncludeValuesInExceptions)
-        {
-            return Truncate(Mask(value));
-        }
-        return Truncate(value);
-    }
-
-    private static string Truncate(ReadOnlySpan<char> value)
-    {
-        if (value.Length <= 32)
-        {
-            return new string(value);
-        }
-        return string.Concat(new string(value[..16]), "...", new string(value[^8..]));
-    }
-
-    private static char[] Mask(ReadOnlySpan<char> value)
-    {
+        mask &= !BrDocsOptions.IncludeValuesInExceptions;
+        Span<char> preview = stackalloc char[32];
         int significant = 0;
-        foreach (char c in value)
+        if (mask)
         {
-            if (char.IsLetterOrDigit(c))
+            foreach (char c in value)
             {
-                significant++;
+                if (IsSensitiveCharacter(c))
+                {
+                    significant++;
+                }
             }
         }
-        // Keep 3 leading and 2 trailing characters only when at least 6 stay hidden.
         int keepStart = significant >= 11 ? 3 : 0;
         int keepEnd = significant >= 11 ? 2 : 0;
-        char[] masked = value.ToArray();
-        int index = 0;
-        for (int i = 0; i < masked.Length; i++)
+        if (value.Length <= 32)
         {
-            if (!char.IsLetterOrDigit(masked[i]))
-            {
-                continue;
-            }
-            if (index >= keepStart && index < significant - keepEnd)
-            {
-                masked[i] = '*';
-            }
-            index++;
+            WritePreview(value, preview, mask, keepStart, significant - keepEnd, significantIndex: 0);
+            return new string(preview[..value.Length]);
         }
-        return masked;
+        ReadOnlySpan<char> tail = value[^8..];
+        int tailIndex = significant;
+        foreach (char c in tail)
+        {
+            if (IsSensitiveCharacter(c))
+            {
+                tailIndex--;
+            }
+        }
+        WritePreview(value[..16], preview, mask, keepStart, significant - keepEnd, significantIndex: 0);
+        "...".CopyTo(preview[16..]);
+        WritePreview(tail, preview[19..], mask, keepStart, significant - keepEnd, tailIndex);
+        return new string(preview[..27]);
     }
+
+    private static void WritePreview(ReadOnlySpan<char> source, Span<char> destination, bool mask, int keepStart, int maskEnd, int significantIndex)
+    {
+        for (int i = 0; i < source.Length; i++)
+        {
+            char c = source[i];
+            if (mask && IsSensitiveCharacter(c))
+            {
+                c = significantIndex >= keepStart && significantIndex < maskEnd ? '*' : c;
+                significantIndex++;
+            }
+            destination[i] = char.IsControl(c) || c is '\u2028' or '\u2029' || char.IsSurrogate(c) ? '\uFFFD' : c;
+        }
+    }
+
+    private static bool IsSensitiveCharacter(char c) => char.IsLetterOrDigit(c) || char.IsSurrogate(c);
 
     private static char NormalizeAsciiUpper(char c)
     {

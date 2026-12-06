@@ -10,16 +10,15 @@ public static class BrDocsOptions
         AppContext.TryGetSwitch(IncludeValuesInExceptionsSwitch, out bool enabled) && enabled;
 
     /// <summary>
-    /// Whether <see cref="FormatException"/> messages for personal identifiers (CPF, CNH, Título de
-    /// Eleitor, PIS/PASEP/NIT, RENAVAM, CNS and phone numbers) contain the full input. Off by
-    /// default: the middle of the value is masked (<c>'529.***.***-26' is not a valid CPF</c>), so
-    /// messages that reach logs and APM tools do not carry personal data (LGPD). Turn it on only
-    /// for local debugging. The initial value comes from the
+    /// Whether diagnostics show an unmasked preview of personal identifiers (CPF, CNH, Título de
+    /// Eleitor, PIS/PASEP/NIT, RENAVAM, CNS, phone numbers and Pix keys) and Pix BR Codes.
+    /// By default, personal identifiers are masked (<c>'529.***.***-26' is not a valid CPF</c>)
+    /// and Pix BR Code diagnostics omit the input. The initial value comes from the
     /// <see cref="IncludeValuesInExceptionsSwitch"/> <see cref="AppContext"/> switch.
     /// </summary>
     /// <remarks>
-    /// Company and payment identifiers (CNPJ, CEP, Inscrição Estadual, boleto, arrecadação, DF-e
-    /// access keys, plates and Pix payloads) are not personal data and are always shown.
+    /// CNPJ, CEP, Inscrição Estadual, boleto, arrecadação, DF-e access keys and plates keep their
+    /// usual previews. Pix charge location errors omit the URL.
     /// </remarks>
     public static bool IncludeValuesInExceptions
     {

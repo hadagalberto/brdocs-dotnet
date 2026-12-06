@@ -472,7 +472,11 @@ public sealed class PixPayloadBuilder
         "6304".AsSpan().CopyTo(crcInput[position..]);
         position += 4;
         Span<char> hex = stackalloc char[4];
-        Crc16.WriteHex(hex, Crc16.Compute(crcInput[..position]));
+        if (!Crc16.TryCompute(crcInput[..position], out ushort crc))
+        {
+            throw new InvalidOperationException("The Pix payload contains malformed UTF-16 text.");
+        }
+        Crc16.WriteHex(hex, crc);
         fields.Add(PixTlv.Create("63", new string(hex)));
 
         return PixPayload.FromFields(fields);

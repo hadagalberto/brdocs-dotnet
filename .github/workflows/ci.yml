@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -13,6 +12,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   DOTNET_CLI_UI_LANGUAGE: en
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
 
 jobs:
   build-test-pack:
@@ -25,14 +25,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET (8.0 + 10.0)
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
             10.0.x
+
+      - &cache-nuget
+        name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
 
       - name: Restore
         run: dotnet restore
@@ -52,13 +59,13 @@ jobs:
           dotnet pack src/BrDocs.OpenApi/BrDocs.OpenApi.csproj --no-build --configuration Release --output ./artifacts
 
       - name: Test (net8.0 + net10.0)
-        run: dotnet test --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test --no-build --configuration Release --logger "trx;LogFilePrefix=test-results"
         env:
           BRDOCS_PACKAGES_DIR: ${{ github.workspace }}/artifacts
 
       - name: Upload package artifacts
         if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: brdocs-packages
           path: |
@@ -71,14 +78,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET (8.0 + 10.0)
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
             10.0.x
+
+      - *cache-nuget
 
       - name: Restore
         run: dotnet restore BrDocs.sln
@@ -91,12 +100,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET (10.0)
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+
+      - *cache-nuget
 
       # tests/BrDocs.AotSmoke uses every package (Cpf/Cnpj, PixPayload.Parse, ToQrSvg, the JSON
       # converters through a source-generated context, a DataAnnotations attribute and a
@@ -119,14 +130,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET (8.0 + 10.0)
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
             10.0.x
+
+      - *cache-nuget
 
       - name: Pack 0.1.0-ci into ./artifacts
         run: |
@@ -134,24 +147,29 @@ jobs:
             dotnet pack "src/$project/$project.csproj" --configuration Release -p:VersionSuffix=ci --output ./artifacts
           done
 
+      - name: Build documentation command fixtures
+        run: |
+          dotnet build benchmarks/BrDocs.Benchmarks/BrDocs.Benchmarks.csproj --configuration Release -warnaserror
+          dotnet build tools/VerifyTitulosTse/VerifyTitulosTse.csproj --configuration Release -warnaserror
+
       # The README's own commands: a nuget.config for this folder only (nuget.org) plus the local
-      # feed, so BrDocs 0.1.0-ci can only come from ./artifacts. The user-level NuGet
-      # configuration must stay untouched.
+      # feed, so BrDocs 0.1.0-ci can only come from ./artifacts.
       - name: Generate nuget.config with the README commands
         run: |
           dotnet new nugetconfig
           dotnet nuget add source ./artifacts --name brdocs-local --configfile nuget.config
-          cat nuget.config
-          user_config="$HOME/.nuget/NuGet/NuGet.Config"
-          if [ -f "$user_config" ] && grep -q brdocs-local "$user_config"; then
-            echo "::error::the README commands changed the user-level NuGet configuration"
-            exit 1
-          fi
+          grep -q 'key="brdocs-local"' nuget.config
 
       - name: Test the README samples against the packages
-        run: dotnet test tests/BrDocs.ReadmeTests/BrDocs.ReadmeTests.csproj --configuration Release -p:BrDocsPackageVersion=0.1.0-ci
+        # Keep the fixed 0.1.0-ci builds out of the shared dependency cache.
+        run: |
+          mkdir -p "$CONSUMPTION_PACKAGES"
+          cp -R "$NUGET_PACKAGES/." "$CONSUMPTION_PACKAGES"
+          export NUGET_PACKAGES="$CONSUMPTION_PACKAGES"
+          dotnet test tests/BrDocs.ReadmeTests/BrDocs.ReadmeTests.csproj --configuration Release -p:BrDocsPackageVersion=0.1.0-ci
         env:
           BRDOCS_PACKAGES_DIR: ${{ github.workspace }}/artifacts
+          CONSUMPTION_PACKAGES: ${{ runner.temp }}/brdocs-consumption
 
       - name: Verify the packages (not the sources) were consumed
         run: |

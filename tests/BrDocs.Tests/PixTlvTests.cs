@@ -217,7 +217,8 @@ public sealed class PixTlvTests
         PixTlv a = PixTlv.Create("00", "01");
         PixTlv b = PixTlv.Create("00", "01");
         PixTlv c = PixTlv.Create("00", "02");
-        PixTlv d = PixTlv.Create("00", "03");
+        // Distinct child IDs exercise ordering in a valid EMV template.
+        PixTlv d = PixTlv.Create("01", "03");
         PixTlv template1 = PixTlv.CreateTemplate("26", new[] { a, d });
         PixTlv template2 = PixTlv.CreateTemplate("26", new[] { d, a });
         PixTlv template3 = PixTlv.CreateTemplate("26", new[] { a, d });

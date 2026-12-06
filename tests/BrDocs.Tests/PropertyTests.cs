@@ -16,14 +16,14 @@ public sealed class PropertyTests
 
     // ---- CPF ---------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cpf_Matches_The_Oracle_For_Arbitrary_Eleven_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidCpf(value), Cpf.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cpf_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
@@ -31,14 +31,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidCpf(core), Cpf.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cpf_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidCpf(value), Cpf.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cpf_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -60,7 +60,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cpf_Generate_Produces_Valid_Documents(int seed)
     {
         Cpf cpf = Cpf.Generate(new Random(seed));
@@ -72,7 +72,7 @@ public sealed class PropertyTests
         Assert.NotEmpty(cpf.FiscalRegion.Ufs());
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cpf_Generate_Ignores_Punctuation_On_The_Way_Back(int seed)
     {
         Cpf original = Cpf.Generate(new Random(seed));
@@ -81,7 +81,7 @@ public sealed class PropertyTests
         Assert.Equal(original, parsed);
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cpf_Equality_Follows_The_Digits(int seedA, int seedB)
     {
         Cpf a = Cpf.Generate(new Random(seedA));
@@ -93,28 +93,28 @@ public sealed class PropertyTests
 
     // ---- CNPJ --------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_Matches_The_Oracle_For_Arbitrary_Numeric_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 14, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidCnpj(value), Cnpj.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_Matches_The_Oracle_For_Arbitrary_Upper_Alphanumeric_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 14, Oracles.UpperAlphanumericAlphabet);
         Assert.Equal(Oracles.IsValidCnpj(value), Cnpj.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_Matches_The_Oracle_For_Lowercase_Input(int seed)
     {
         string value = Oracles.RandomString(seed, 14, Oracles.LowerAlphanumericAlphabet);
         Assert.Equal(Oracles.IsValidCnpj(value), Cnpj.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 14, Oracles.UpperAlphanumericAlphabet);
@@ -122,14 +122,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidCnpj(core), Cnpj.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidCnpj(value), Cnpj.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -153,7 +153,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_Generate_Produces_Valid_Numeric_Documents(int seed)
     {
         Cnpj cnpj = Cnpj.Generate(new Random(seed));
@@ -165,7 +165,7 @@ public sealed class PropertyTests
         Assert.Equal(cnpj, Cnpj.Parse(digits));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnpj_GenerateAlphanumeric_Produces_Valid_Alphanumeric_Documents(int seed)
     {
         Cnpj cnpj = Cnpj.GenerateAlphanumeric(new Random(seed));
@@ -182,21 +182,21 @@ public sealed class PropertyTests
 
     // ---- CEP ---------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cep_Matches_The_Oracle_For_Arbitrary_Eight_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 8, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidCep(value), Cep.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cep_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidCep(value), Cep.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cep_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -218,7 +218,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cep_Generate_Produces_Valid_Ceps_With_A_Uf(int seed)
     {
         Cep cep = Cep.Generate(new Random(seed));
@@ -231,14 +231,14 @@ public sealed class PropertyTests
 
     // ---- PIS ---------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Pis_Matches_The_Oracle_For_Arbitrary_Eleven_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidPis(value), Pis.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Pis_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
@@ -246,14 +246,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidPis(core), Pis.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Pis_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidPis(value), Pis.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Pis_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -273,7 +273,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Pis_Generate_Produces_Valid_Documents(int seed)
     {
         Pis pis = Pis.Generate(new Random(seed));
@@ -284,7 +284,7 @@ public sealed class PropertyTests
         Assert.Equal(pis, Pis.Parse(digits));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Pis_Generate_Ignores_Punctuation_On_The_Way_Back(int seed)
     {
         Pis original = Pis.Generate(new Random(seed));
@@ -293,7 +293,7 @@ public sealed class PropertyTests
         Assert.Equal(original, parsed);
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Pis_Equality_Follows_The_Digits(int seedA, int seedB)
     {
         Pis a = Pis.Generate(new Random(seedA));
@@ -305,14 +305,14 @@ public sealed class PropertyTests
 
     // ---- Título de Eleitor ------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TituloEleitor_Matches_The_Oracle_For_Arbitrary_Twelve_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 12, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidTituloEleitor(value), TituloEleitor.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TituloEleitor_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 12, Oracles.DigitsAlphabet);
@@ -320,14 +320,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidTituloEleitor(core), TituloEleitor.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TituloEleitor_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidTituloEleitor(value), TituloEleitor.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TituloEleitor_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -351,7 +351,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TituloEleitor_Generate_Produces_Valid_Documents(int seed)
     {
         TituloEleitor titulo = TituloEleitor.Generate(new Random(seed));
@@ -364,7 +364,7 @@ public sealed class PropertyTests
         Assert.NotNull(titulo.Uf);
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TituloEleitor_Equality_Follows_The_Digits(int seedA, int seedB)
     {
         TituloEleitor a = TituloEleitor.Generate(new Random(seedA));
@@ -376,14 +376,14 @@ public sealed class PropertyTests
 
     // ---- CNH --------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnh_Matches_The_Oracle_For_Arbitrary_Eleven_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidCnh(value), Cnh.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnh_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
@@ -391,14 +391,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidCnh(core), Cnh.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnh_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidCnh(value), Cnh.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnh_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -418,7 +418,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnh_Generate_Produces_Valid_Documents(int seed)
     {
         Cnh cnh = Cnh.Generate(new Random(seed));
@@ -429,7 +429,7 @@ public sealed class PropertyTests
         Assert.Equal(cnh, Cnh.Parse(digits));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cnh_Equality_Follows_The_Digits(int seedA, int seedB)
     {
         Cnh a = Cnh.Generate(new Random(seedA));
@@ -441,21 +441,21 @@ public sealed class PropertyTests
 
     // ---- RENAVAM ----------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_Matches_The_Oracle_For_Arbitrary_Eleven_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidRenavam(value), Renavam.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_Matches_The_Oracle_For_Arbitrary_Nine_Digit_Legacy_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 9, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidRenavam(value), Renavam.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
@@ -463,14 +463,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidRenavam(core), Renavam.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidRenavam(value), Renavam.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -490,7 +490,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_Generate_Produces_Valid_Documents(int seed)
     {
         Renavam renavam = Renavam.Generate(new Random(seed));
@@ -501,7 +501,7 @@ public sealed class PropertyTests
         Assert.Equal(renavam, Renavam.Parse(digits));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_Legacy_And_Padded_Forms_Are_The_Same_Value(int seed)
     {
         // Any valid 11-digit RENAVAM can be written without its two leading zeros, when both
@@ -517,7 +517,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Renavam_Equality_Follows_The_Canonical_Digits(int seedA, int seedB)
     {
         Renavam a = Renavam.Generate(new Random(seedA));
@@ -529,21 +529,21 @@ public sealed class PropertyTests
 
     // ---- Placa ------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_Matches_The_Oracle_For_Arbitrary_Seven_Char_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 7, Oracles.UpperAlphanumericAlphabet);
         Assert.Equal(Oracles.IsValidPlaca(value), Placa.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_Matches_The_Oracle_For_Lowercase_Input(int seed)
     {
         string value = Oracles.RandomString(seed, 7, Oracles.LowerAlphanumericAlphabet);
         Assert.Equal(Oracles.IsValidPlaca(value), Placa.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 7, Oracles.UpperAlphanumericAlphabet);
@@ -551,14 +551,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidPlaca(core), Placa.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidPlaca(value), Placa.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 20, Oracles.GarbageAlphabet);
@@ -579,7 +579,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_ToMercosul_Is_Always_Valid_And_Idempotent(int seed)
     {
         Placa placa = Placa.GenerateLegacy(new Random(seed));
@@ -590,7 +590,7 @@ public sealed class PropertyTests
         Assert.Equal(placa, Placa.Parse(placa.ToString()));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_ToMercosul_Preserves_The_Other_Characters(int seed)
     {
         Placa placa = Placa.GenerateLegacy(new Random(seed));
@@ -601,7 +601,7 @@ public sealed class PropertyTests
         Assert.Equal(before[4] - '0', after[4] - 'A');
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_Generate_Produces_Valid_Mercosul_Documents(int seed)
     {
         Placa placa = Placa.Generate(new Random(seed));
@@ -613,7 +613,7 @@ public sealed class PropertyTests
         Assert.Equal(placa, Placa.Parse(chars));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_GenerateLegacy_Produces_Valid_Legacy_Documents(int seed)
     {
         Placa placa = Placa.GenerateLegacy(new Random(seed));
@@ -625,7 +625,7 @@ public sealed class PropertyTests
         Assert.Equal(placa, Placa.Parse(placa.ToString()));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Placa_Equality_Follows_The_Characters(int seedA, int seedB)
     {
         Placa a = Placa.Generate(new Random(seedA));
@@ -637,14 +637,14 @@ public sealed class PropertyTests
 
     // ---- Telefone BR ------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_Matches_The_Oracle_For_Arbitrary_Eleven_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidTelefoneBr(value), TelefoneBr.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 11, Oracles.DigitsAlphabet);
@@ -652,7 +652,7 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidTelefoneBr(core), TelefoneBr.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_Matches_The_Oracle_For_Plus_And_Digits(int seed)
     {
         string value = Oracles.RandomString(seed, 12, Oracles.PlusDigitsAlphabet);
@@ -661,7 +661,7 @@ public sealed class PropertyTests
 
     // P3-11: digit strings of every length the parser considers (8–14), half of them with the
     // trunk zero and some with a 0X00 service prefix, so the new branches are exercised.
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_Matches_The_Oracle_For_Prefixed_Digits(int seed)
     {
         Random random = new(seed);
@@ -676,14 +676,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidTelefoneBr(value), TelefoneBr.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidTelefoneBr(value), TelefoneBr.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 30, Oracles.GarbageAlphabet);
@@ -704,7 +704,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_Generate_Produces_Valid_Mobiles(int seed)
     {
         TelefoneBr phone = TelefoneBr.Generate(new Random(seed));
@@ -716,7 +716,7 @@ public sealed class PropertyTests
         Assert.Equal(phone, TelefoneBr.Parse(phone.ToE164()));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_GenerateFixed_Produces_Valid_Fixed_Lines(int seed)
     {
         TelefoneBr phone = TelefoneBr.GenerateFixed(new Random(seed));
@@ -728,7 +728,7 @@ public sealed class PropertyTests
         Assert.Equal(phone, TelefoneBr.Parse(phone.ToE164()));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void TelefoneBr_Equality_Follows_The_National_Digits(int seedA, int seedB)
     {
         TelefoneBr a = TelefoneBr.Generate(new Random(seedA));
@@ -740,21 +740,21 @@ public sealed class PropertyTests
 
     // ---- Boleto ------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Matches_The_Oracle_For_Arbitrary_44_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 44, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidBoleto(value), Boleto.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Matches_The_Oracle_For_Arbitrary_47_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 47, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidBoleto(value), Boleto.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 47, Oracles.DigitsAlphabet);
@@ -762,14 +762,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidBoleto(core), Boleto.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 60, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidBoleto(value), Boleto.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 60, Oracles.GarbageAlphabet);
@@ -796,7 +796,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Generate_Produces_Valid_Boletos(int seed)
     {
         Boleto boleto = Boleto.Generate(new Random(seed));
@@ -813,7 +813,7 @@ public sealed class PropertyTests
         Assert.InRange(boleto.DueDate!.Value.DayNumber, today.AddDays(-1).DayNumber, today.AddDays(91).DayNumber);
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Create_Produces_Boletos_The_Oracle_Accepts(int seed)
     {
         Random random = new(seed);
@@ -837,7 +837,7 @@ public sealed class PropertyTests
         Assert.Equal(boleto, Boleto.Parse(boleto.ToString()));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Equality_Follows_The_Barcode(int seedA, int seedB)
     {
         Boleto a = Boleto.Generate(new Random(seedA));
@@ -847,7 +847,7 @@ public sealed class PropertyTests
         Assert.Equal(a == b, a.GetHashCode() == b.GetHashCode());
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Fator_Encode_Matches_The_Oracle(int seed)
     {
         Random random = new(seed);
@@ -855,7 +855,7 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.EncodeFator(dueDate), Boleto.Encode(dueDate));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Fator_TryDecode_Matches_The_Oracle(int seed)
     {
         Random random = new(seed);
@@ -866,7 +866,7 @@ public sealed class PropertyTests
         Assert.Equal(oracleDate, decoded);
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Boleto_Fator_Encode_Decode_Round_Trips(int seed)
     {
         Random random = new(seed);
@@ -880,21 +880,21 @@ public sealed class PropertyTests
 
     // ---- Arrecadação ------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Arrecadacao_Matches_The_Oracle_For_Arbitrary_44_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 44, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidArrecadacao(value), Arrecadacao.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Arrecadacao_Matches_The_Oracle_For_Arbitrary_48_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 48, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidArrecadacao(value), Arrecadacao.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Arrecadacao_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 48, Oracles.DigitsAlphabet);
@@ -902,14 +902,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidArrecadacao(core), Arrecadacao.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Arrecadacao_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 60, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidArrecadacao(value), Arrecadacao.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Arrecadacao_TryParse_And_IsValid_Always_Agree(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 60, Oracles.GarbageAlphabet);
@@ -934,7 +934,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Arrecadacao_Generate_Produces_Valid_Codes(int seed)
     {
         Arrecadacao arrecadacao = Arrecadacao.Generate(new Random(seed));
@@ -951,7 +951,7 @@ public sealed class PropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Arrecadacao_Equality_Follows_The_Barcode(int seedA, int seedB)
     {
         Arrecadacao a = Arrecadacao.Generate(new Random(seedA));
@@ -970,14 +970,14 @@ public sealed class PropertyTests
         "29261100011144477735559200000000771192837467", // synthetic, CPF issuer
     };
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void ChaveAcesso_Matches_The_Oracle_For_Arbitrary_44_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 44, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidChaveAcesso(value), ChaveAcesso.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void ChaveAcesso_Matches_The_Oracle_For_Mutated_Valid_Keys(int seed)
     {
         // Random keys are almost never valid; mutating one or two characters of a valid key
@@ -995,7 +995,7 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidChaveAcesso(value), ChaveAcesso.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void ChaveAcesso_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = s_chaveSeeds[(int)((uint)seed % (uint)s_chaveSeeds.Length)];
@@ -1003,14 +1003,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidChaveAcesso(core), ChaveAcesso.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void ChaveAcesso_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 60, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidChaveAcesso(value), ChaveAcesso.IsValid(value));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void ChaveAcesso_Generate_Round_Trips(int seed)
     {
         ChaveAcesso chave = ChaveAcesso.Generate(new Random(seed));
@@ -1024,14 +1024,14 @@ public sealed class PropertyTests
 
     // ---- CNS -------------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cns_Matches_The_Oracle_For_Arbitrary_Fifteen_Digit_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 15, Oracles.DigitsAlphabet);
         Assert.Equal(Oracles.IsValidCns(value), Cns.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cns_Matches_The_Oracle_For_Scattered_Input(int seed)
     {
         string core = Oracles.RandomString(seed, 15, Oracles.DigitsAlphabet);
@@ -1039,14 +1039,14 @@ public sealed class PropertyTests
         Assert.Equal(Oracles.IsValidCns(core), Cns.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cns_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 40, Oracles.GarbageAlphabet);
         Assert.Equal(Oracles.IsValidCns(value), Cns.IsValid(value));
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Cns_Generators_Round_Trip(int seed)
     {
         foreach (Cns cns in new[] { Cns.Generate(new Random(seed)), Cns.GenerateProvisional(new Random(seed)) })

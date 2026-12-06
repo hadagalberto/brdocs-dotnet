@@ -240,7 +240,7 @@ internal static class PixBrCode
                         return false;
                     }
                     // CRC-16/CCITT-FALSE over everything up to and including "6304".
-                    if (ParseHex16(value) != Crc16.Compute(payload[..(cursor + 4)]))
+                    if (!Crc16.TryCompute(payload[..(cursor + 4)], out ushort crc) || ParseHex16(value) != crc)
                     {
                         position = cursor;
                         error = Error.CrcMismatch;
@@ -343,7 +343,7 @@ internal static class PixBrCode
             Error.MerchantAccountIncomplete => "the Pix merchant account information must carry either a key (sub-field 01) or a payload location URL (sub-field 25)",
             Error.KeyAndLocationConflict => "the Pix merchant account information cannot carry both a key (sub-field 01) and a payload location URL (sub-field 25)",
             Error.KeyInvalid => "the Pix key (sub-field 01) is not a valid CPF, CNPJ, e-mail, +55 phone or UUID",
-            Error.LocationInvalid => "the payload location URL (sub-field 25) must be 1..77 RFC 3986 characters without a protocol prefix",
+            Error.LocationInvalid => "the payload location URL (sub-field 25) must have a qualified hostname and a charge path, without a protocol prefix, and be at most 77 characters",
             Error.DescriptionInvalid => "the additional information (sub-field 02) must hold 1..72 characters",
             Error.AdditionalDataInvalid => "an additional data sub-field (field 62) must hold single-byte characters",
             Error.WithdrawalFacilitatorInvalid => "the withdrawal facilitator (sub-field 03, fss) must be exactly 8 digits (the ISPB)",
@@ -367,7 +367,10 @@ internal static class PixBrCode
             _ => "it is not a valid Pix BR Code",
         };
         string where = position >= 0 ? $" at position {position.ToString(CultureInfo.InvariantCulture)}" : string.Empty;
-        return $"'{DocumentText.Preview(payload)}' is not a valid Pix BR Code payload: {detail}{where}.";
+        string subject = BrDocsOptions.IncludeValuesInExceptions
+            ? $"'{DocumentText.Preview(payload)}' is not a valid Pix BR Code payload"
+            : "Invalid Pix BR Code payload";
+        return $"{subject}: {detail}{where}.";
     }
 
     /// <summary>

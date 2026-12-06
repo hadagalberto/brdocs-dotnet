@@ -15,32 +15,8 @@ internal static class PngWriter
 
     public static byte[] Write(bool[,] modules, int quietZone, int modulePixels)
     {
-        int moduleSize = modules.GetLength(0);
-        int pixelSize = (moduleSize + (2 * quietZone)) * modulePixels;
-        byte[] raw = new byte[pixelSize * (pixelSize + 1)]; // One filter byte plus one byte per pixel per row.
-
-        int position = 0;
-        for (int moduleRow = 0; moduleRow < moduleSize + (2 * quietZone); moduleRow++)
-        {
-            byte[] scanline = new byte[pixelSize];
-            for (int moduleCol = 0; moduleCol < moduleSize + (2 * quietZone); moduleCol++)
-            {
-                bool dark = moduleRow >= quietZone && moduleRow < quietZone + moduleSize
-                    && moduleCol >= quietZone && moduleCol < quietZone + moduleSize
-                    && modules[moduleRow - quietZone, moduleCol - quietZone];
-                byte value = dark ? (byte)0 : (byte)255;
-                for (int px = 0; px < modulePixels; px++)
-                {
-                    scanline[(moduleCol * modulePixels) + px] = value;
-                }
-            }
-            for (int py = 0; py < modulePixels; py++)
-            {
-                raw[position++] = 0; // Filter type: None.
-                scanline.CopyTo(raw, position);
-                position += pixelSize;
-            }
-        }
+        int modulesPerSide = modules.GetLength(0) + (2 * quietZone);
+        int pixelSize = modulesPerSide * modulePixels;
 
         using MemoryStream png = new();
         png.Write(Signature);
@@ -59,13 +35,33 @@ internal static class PngWriter
         {
             using (ZLibStream zlib = new(compressed, CompressionLevel.Optimal, leaveOpen: true))
             {
-                zlib.Write(raw);
+                WriteScanlines(zlib, modules, quietZone, modulePixels, modulesPerSide, pixelSize);
             }
             WriteChunk(png, "IDAT", compressed.ToArray());
         }
 
         WriteChunk(png, "IEND", ReadOnlySpan<byte>.Empty);
         return png.ToArray();
+    }
+
+    private static void WriteScanlines(Stream output, bool[,] modules, int quietZone, int modulePixels, int modulesPerSide, int pixelSize)
+    {
+        int moduleSize = modules.GetLength(0);
+        byte[] scanline = new byte[pixelSize + 1]; // Filter type 0 followed by grayscale pixels.
+        for (int moduleRow = 0; moduleRow < modulesPerSide; moduleRow++)
+        {
+            for (int moduleCol = 0; moduleCol < modulesPerSide; moduleCol++)
+            {
+                bool dark = moduleRow >= quietZone && moduleRow < quietZone + moduleSize
+                    && moduleCol >= quietZone && moduleCol < quietZone + moduleSize
+                    && modules[moduleRow - quietZone, moduleCol - quietZone];
+                scanline.AsSpan(1 + (moduleCol * modulePixels), modulePixels).Fill(dark ? (byte)0 : (byte)255);
+            }
+            for (int py = 0; py < modulePixels; py++)
+            {
+                output.Write(scanline);
+            }
+        }
     }
 
     private static void WriteChunk(Stream stream, string type, ReadOnlySpan<byte> data)

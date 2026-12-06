@@ -4,9 +4,9 @@
 [![Licença: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%2010.0-5127D8.svg)](https://dotnet.microsoft.com/)
 
-Biblioteca .NET de nível produção para documentos brasileiros e códigos de pagamento. Toda API
-pública é um value object com `IsValid`, `TryParse`, `Parse`, `ToString()` formatado,
-`ToString("N")` com apenas dígitos, suporte a `ISpanFormattable`/`ISpanParsable<T>`. A validação é
+Biblioteca .NET para documentos brasileiros e códigos de pagamento. Os objetos de valor oferecem
+`IsValid`, `TryParse`, `Parse`, `ToString()` formatado, `ToString("N")` sem formatação e suporte a
+`ISpanFormattable`/`ISpanParsable<T>`. A validação é
 baseada em `Span`, não aloca, é invariante de cultura, compatível com AOT e trimming, e o pacote
 principal não tem dependências em runtime.
 
@@ -79,9 +79,9 @@ Alvos: `net8.0` e `net10.0` (`BrDocs.OpenApi`: só `net10.0`).
 | Chave de acesso de DF-e (NF-e, NFC-e, CT-e, CT-e OS, MDF-e) | `ChaveAcesso` | `5206 0433 0099 1100 2506 5501 2000 0007 8002 6730 1615` | mod 11 (ASCII − 48 para CNPJ alfanumérico) | `Generate()` |
 | CNS (Cartão Nacional de Saúde) | `Cns` | `898 7654 3210 9870` | definitivo: reconstruído a partir da base; provisório: Σ × 15..1 mod 11 | `Generate()`, `GenerateProvisional()` |
 
-Os parsers ignoram `.`, `-`, `/` e espaços (além de parênteses e `+` inicial em telefones e da
-normalização de caixa em letras). Qualquer outro caractere é rejeitado. O valor `default` de cada
-value object é inválido, exceto em placas (o padrão zerado é estruturalmente válido).
+Os parsers de documentos ignoram `.`, `-`, `/` e espaços (além de parênteses e `+` inicial em telefones e da
+normalização de caixa em letras). Qualquer outro caractere é rejeitado. Os valores `default`
+zerados de `Cep` e `Placa` são estruturalmente válidos. Os demais valores padrão são inválidos.
 
 [^cnh]: A regra dos dígitos verificadores da CNH **não foi verificada contra documentos emitidos**:
     não há publicação da SENATRAN/Detran com os pesos nem base pública de números de CNH. Os
@@ -109,8 +109,10 @@ Console.WriteLine(Cpf.IsValid(Cpf.Generate().ToString())); // True (Generate cri
 normalizam em buffers `stackalloc`. `Parse` lança `FormatException` com mensagem que mostra o valor
 inválido; para identificadores pessoais (CPF, CNH, Título, PIS, RENAVAM, CNS e telefones) o meio do
 valor é mascarado (`'529.***.***-26' is not a valid CPF.`), para que logs não coletem dados pessoais
-(LGPD). Use `BrDocsOptions.IncludeValuesInExceptions = true` (ou o switch de AppContext
-`BrDocs.IncludeValuesInExceptions`) para ver o valor completo ao depurar. Todo objeto de valor tem
+(LGPD). Os diagnósticos do Pix BR Code informam o motivo e a posição. Use
+`BrDocsOptions.IncludeValuesInExceptions = true` (ou o switch de AppContext
+`BrDocs.IncludeValuesInExceptions`) para remover a máscara e incluir uma prévia curta do BR Code
+ao depurar. Todo objeto de valor tem
 também um `TypeConverter`, então o binding de `IConfiguration` e property grids aceitam as formas
 textuais.
 
@@ -295,8 +297,11 @@ Console.WriteLine(Boleto.Encode(new DateOnly(2025, 2, 22)));       // 1000
 
 ## Pix BR Code
 
-Pix estático leva a chave do recebedor; dinâmico leva a URL da cobrança (e não pode conter valor ou
-txid). O campo 26 é um template aninhado da conta do recebedor, o 62 contém dados adicionais e o 63
+Pix estático leva a chave do recebedor. Pix dinâmico leva um nome DNS qualificado e o caminho da
+cobrança. O valor e o txid vêm da resposta da URL. Caso um BR Code dinâmico contenha esses campos,
+o parser preserva o texto original e disponibiliza os valores brutos em `Fields`. A propriedade
+`Amount` retorna `null` e `Txid` retorna `***`. O campo 26 contém um template aninhado da conta
+do recebedor, o 62 contém dados adicionais e o 63
 é o CRC-16/CCITT-FALSE calculado sobre todo o payload, incluindo `6304`. Nome e cidade do
 recebedor aceitam ASCII imprimível (formato EMV "ans"), e os templates 50–99 dentro do campo 62
 (como o bloco de versão `br.gov.bcb.brcode` que alguns apps de banco adicionam) são lidos como
@@ -349,7 +354,8 @@ Console.WriteLine(longCity.City);       // SAO JOSE DOS CA
 ```
 
 Chaves Pix são detectadas como CPF, CNPJ (inclusive alfanumérico), e-mail, telefone `+55` ou EVP
-(UUID v4):
+(UUID v4). Os dois exemplos de EVP publicados pelo Banco Central no manual do BR Code e na
+documentação do DICT também são aceitos.
 
 ```csharp
 using BrDocs;
@@ -368,6 +374,7 @@ Uma string de 11 dígitos que não é um CPF válido é ambígua com um celular 
 
 O pacote principal não tem dependência de QR. `BrDocs.QrCode` é um codificador ISO/IEC 18004
 completo (modos byte e alfanumérico, versões 1–40, ECC L/M/Q/H, oito máscaras, saída SVG e PNG).
+A saída PNG tem limite de 8192 pixels por lado.
 
 ```csharp
 using BrDocs;
@@ -512,16 +519,18 @@ Console.WriteLine(cnpjConverter.ConvertFromProvider("12ABC34501DE35"));         
 O gerador OpenAPI do ASP.NET Core inspeciona as structs por reflexão; sem ajuda, um `Cpf` é
 documentado como `{"type": "object", "properties": {"fiscalRegion": ...}}` (e como um `{}` sem tipo
 quando os conversores JSON estão registrados). Com `builder.Services.AddOpenApi(options => options.AddBrDocsSchemas())`
-do `BrDocs.OpenApi`, todo value object vira a string que os conversores leem e escrevem:
+do `BrDocs.OpenApi`, os tipos de documento cobertos são descritos como as strings que seus
+conversores leem e escrevem:
 `{"type": "string", "pattern": "^(\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}|\\d{11})$", "example": "529.982.247-25"}`.
 O padrão aceita a forma formatada e a só com dígitos; os dígitos verificadores continuam sendo
 validados pelos parsers. Veja [src/BrDocs.OpenApi/README.md](src/BrDocs.OpenApi/README.md) e a API de exemplo.
 
 ## Performance
 
-`benchmarks/BrDocs.Benchmarks` contém classes BenchmarkDotNet com `[MemoryDiagnoser]` para todas
-as APIs `IsValid`, `TryParse`, `TryFormat` e `Parse`. Testes unitários com
-`GC.GetAllocatedBytesForCurrentThread` confirmam `0 B` alocados em `IsValid`/`TryParse`/`TryFormat`.
+`benchmarks/BrDocs.Benchmarks` contém classes BenchmarkDotNet com `[MemoryDiagnoser]` para
+validação, parsing e formatação. Os testes de alocação registram `0 B` em `IsValid`, `TryParse`
+e `TryFormat` com spans nas structs de documento e em `PixPayload.IsValid`.
+`PixPayload.TryParse` aloca a árvore de campos tipados.
 
 ```shell
 dotnet run -c Release --project benchmarks/BrDocs.Benchmarks -- --filter "*"

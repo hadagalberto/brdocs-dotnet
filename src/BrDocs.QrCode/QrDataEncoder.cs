@@ -6,6 +6,8 @@ namespace BrDocs.QrCode;
 internal static class QrDataEncoder
 {
     private const string AlphanumericAlphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+    private const int Utf8EciAssignment = 26;
+    private const int EciBitLength = 12;
 
     /// <summary>Returns -1 when the character cannot be represented in alphanumeric mode.</summary>
     public static int AlphanumericValue(char character)
@@ -35,17 +37,17 @@ internal static class QrDataEncoder
     }
 
     /// <summary>The number of bits used by the mode indicator, count indicator and payload.</summary>
-    public static int SegmentBitLength(string text, QrEncoding mode, int version)
+    public static int SegmentBitLength(int textLength, int byteCount, QrEncoding mode, int version)
     {
         int countBits = QrTables.CharacterCountBits(mode, version);
-        int count = mode == QrEncoding.Byte ? Encoding.UTF8.GetByteCount(text) : text.Length;
+        int count = mode == QrEncoding.Byte ? byteCount : textLength;
         if (count >= 1 << countBits)
         {
             return int.MaxValue;
         }
         int payloadBits = mode == QrEncoding.Byte
-            ? count * 8
-            : (text.Length / 2) * 11 + (text.Length % 2) * 6;
+            ? (count * 8) + (count != textLength ? EciBitLength : 0)
+            : (textLength / 2) * 11 + (textLength % 2) * 6;
         return 4 + countBits + payloadBits;
     }
 
@@ -55,9 +57,15 @@ internal static class QrDataEncoder
         int capacity = QrTables.DataCodewords(level, version);
         QrBitBuffer bits = new();
 
-        bits.AppendBits(mode == QrEncoding.Byte ? 0b0100 : 0b0010, 4);
         int countBits = QrTables.CharacterCountBits(mode, version);
         int count = mode == QrEncoding.Byte ? Encoding.UTF8.GetByteCount(text) : text.Length;
+        if (mode == QrEncoding.Byte && count != text.Length)
+        {
+            // ISO/IEC 18004 Extended Channel Interpretation, UTF-8 assignment 000026.
+            bits.AppendBits(0b0111, 4);
+            bits.AppendBits(Utf8EciAssignment, 8);
+        }
+        bits.AppendBits(mode == QrEncoding.Byte ? 0b0100 : 0b0010, 4);
         bits.AppendBits(count, countBits);
 
         if (mode == QrEncoding.Byte)

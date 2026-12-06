@@ -472,7 +472,7 @@ public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISp
 
         int referenceDay = reference.DayNumber;
         int windowLow = referenceDay - WindowPastDays;
-        int windowHigh = referenceDay + WindowFutureDays;
+        int windowHigh = Math.Min(referenceDay + WindowFutureDays, DateOnly.MaxValue.DayNumber);
         int bestCandidate = 0;
         int bestDistance = int.MaxValue;
 
@@ -497,7 +497,9 @@ public readonly record struct Boleto : IEquatable<Boleto>, ISpanFormattable, ISp
         if (factor >= ResetFactor)
         {
             int cycleStart = s_factorResetDate.DayNumber - ResetFactor;
-            int candidate = cycleStart + factor;
+            int first = cycleStart + factor;
+            int skippedCycles = Math.Max(0, (windowLow - first + CycleFactorCount - 1) / CycleFactorCount);
+            int candidate = first + (skippedCycles * CycleFactorCount);
             while (candidate <= windowHigh)
             {
                 Consider(candidate);

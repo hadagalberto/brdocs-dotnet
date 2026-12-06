@@ -11,12 +11,19 @@ namespace BrDocs.QrCode;
 /// the four standard penalty rules selecting the lowest-scoring one.
 /// </summary>
 /// <remarks>
-/// Byte-mode text is encoded as UTF-8. The <see cref="Matrix"/> is the symbol itself, without the
+/// Byte-mode text is encoded as UTF-8 with an ECI header for non-ASCII text.
+/// The <see cref="Matrix"/> is the symbol itself, without the
 /// quiet zone; the quiet zone (four modules by default) is added by <see cref="ToSvg"/> and
 /// <see cref="ToPng"/>, as ISO/IEC 18004 requires.
 /// </remarks>
 public sealed class QrCode
 {
+    private const int MaxPngSide = 8192;
+    // DENSO WAVE's capacity table: even version 40-L holds at most 4296
+    // alphanumeric characters or 2953 bytes. UTF-8 never uses fewer bytes
+    // than the number of UTF-16 code units in a well-formed string.
+    private const int MaxTextLength = 4296;
+    private static readonly Encoding s_utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
     private readonly bool[,] _matrix;
     private static readonly QrRenderOptions DefaultRenderOptions = new();
 
@@ -103,14 +110,27 @@ public sealed class QrCode
 
         int firstVersion = options.Version ?? 1;
         int lastVersion = options.Version ?? 40;
-        bool alphanumericAllowed = QrDataEncoder.CanEncodeAlphanumeric(text.AsSpan());
+        bool fitsLength = text.Length <= MaxTextLength;
+        bool alphanumericAllowed = fitsLength && QrDataEncoder.CanEncodeAlphanumeric(text.AsSpan());
+        int byteCount = 0;
+        if (fitsLength && options.Encoding != QrEncoding.Alphanumeric)
+        {
+            try
+            {
+                byteCount = s_utf8.GetByteCount(text);
+            }
+            catch (EncoderFallbackException exception)
+            {
+                throw new ArgumentException("QR text must contain well-formed UTF-16.", nameof(text), exception);
+            }
+        }
 
         QrEncoding? bestMode = null;
         int bestVersion = int.MaxValue;
         int bestBits = int.MaxValue;
         foreach (QrEncoding mode in new[] { QrEncoding.Alphanumeric, QrEncoding.Byte })
         {
-            if (options.Encoding is QrEncoding forced && forced != mode)
+            if (!fitsLength || (options.Encoding is QrEncoding forced && forced != mode))
             {
                 continue;
             }
@@ -120,7 +140,7 @@ public sealed class QrCode
             }
             for (int candidate = firstVersion; candidate <= lastVersion; candidate++)
             {
-                int bits = QrDataEncoder.SegmentBitLength(text, mode, candidate);
+                int bits = QrDataEncoder.SegmentBitLength(text.Length, byteCount, mode, candidate);
                 if (bits > QrTables.DataCodewords(errorCorrection, candidate) * 8)
                 {
                     continue;
@@ -161,7 +181,7 @@ public sealed class QrCode
     {
         QrRenderOptions effective = options ?? DefaultRenderOptions;
         ValidateRenderOptions(effective);
-        int side = Size + (2 * effective.QuietZoneModules);
+        long side = Size + (2L * effective.QuietZoneModules);
 
         StringBuilder path = new();
         for (int row = 0; row < Size; row++)
@@ -171,9 +191,9 @@ public sealed class QrCode
                 if (_matrix[row, col])
                 {
                     path.Append('M')
-                        .Append((col + effective.QuietZoneModules).ToString(CultureInfo.InvariantCulture))
+                        .Append((col + (long)effective.QuietZoneModules).ToString(CultureInfo.InvariantCulture))
                         .Append(' ')
-                        .Append((row + effective.QuietZoneModules).ToString(CultureInfo.InvariantCulture))
+                        .Append((row + (long)effective.QuietZoneModules).ToString(CultureInfo.InvariantCulture))
                         .Append("h1v1h-1z");
                 }
             }
@@ -197,10 +217,16 @@ public sealed class QrCode
     /// </summary>
     /// <param name="options">Quiet zone and module size; defaults apply when <see langword="null"/>.</param>
     /// <returns>The bytes of a complete PNG file.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The raster would exceed 8192 pixels per side, or a rendering option is out of range.</exception>
     public byte[] ToPng(QrRenderOptions? options = null)
     {
         QrRenderOptions effective = options ?? DefaultRenderOptions;
         ValidateRenderOptions(effective);
+        long modulesPerSide = Size + (2L * effective.QuietZoneModules);
+        if (modulesPerSide > MaxPngSide / effective.ModulePixels)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), "QR PNG output is limited to 8192 pixels per side.");
+        }
         return PngWriter.Write(_matrix, effective.QuietZoneModules, effective.ModulePixels);
     }
 
