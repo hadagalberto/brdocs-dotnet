@@ -73,8 +73,11 @@ Earlier reviews supplied context. This run used published examples and synthetic
 - The full source suite passed 8,416 cases with zero failures or skips: 4,189 on .NET 8 and 4,227 on
   .NET 10. All seven packages packed locally. The README suite also passed all 83 cases against the
   local packages. Restored asset metadata confirmed that BrDocs and BrDocs.OpenApi were packages.
-- The managed smoke app passed nine checks. Ubuntu, macOS, and Linux Native AOT verification for
-  this revision await the GitHub Actions run.
+- The managed smoke app passed nine checks.
+- Both GitHub Actions runs for audit commit `cb2467f` passed all six jobs. Build, pack, and tests
+  passed on Ubuntu, Windows, and macOS. Formatting, Native AOT, and package consumption passed on
+  Ubuntu. [Push run](https://github.com/hadagalberto/brdocs-dotnet/actions/runs/47687602307) ·
+  [Pull request run](https://github.com/hadagalberto/brdocs-dotnet/actions/runs/47687606932)
 
 ## References
 
