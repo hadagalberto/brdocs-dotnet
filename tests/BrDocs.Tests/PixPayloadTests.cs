@@ -474,7 +474,7 @@ public sealed class PixPayloadTests
 
         // Location rules for dynamic payloads.
         { Replace(DynamicVector, DynamicMai, Mai(GuiTlv + Oracles.Tlv("25", "https://pix.example.com/8b3da2f39a4140d1a91abd93113bd441"))), "protocol prefix" },
-        { Replace(DynamicVector, DynamicMai, Mai(GuiTlv + Oracles.Tlv("25", "pix example com/8b3da2f39a4140d1a91abd93113bd441"))), "1..77 RFC 3986 characters" },
+        { Replace(DynamicVector, DynamicMai, Mai(GuiTlv + Oracles.Tlv("25", "pix example com/8b3da2f39a4140d1a91abd93113bd441"))), "qualified hostname" },
     };
 
     private const string KeySub = "0136123e4567-e12b-12d1-a456-426655440000";
@@ -555,8 +555,8 @@ public sealed class PixPayloadTests
             Oracles.Tlv("62", Oracles.Tlv("05", "PEDIDO123")));
         PixPayload parsed = PixPayload.Parse(payload);
         Assert.True(parsed.IsDynamic);
-        Assert.Equal(100.50m, parsed.Amount);
-        Assert.Equal("PEDIDO123", parsed.Txid);
+        Assert.Null(parsed.Amount);
+        Assert.Equal("***", parsed.Txid);
         Assert.Equal(payload, parsed.ToString());
     }
 

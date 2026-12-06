@@ -65,6 +65,18 @@ public sealed partial class InscricaoEstadualConverterTests
     }
 
     [Fact]
+    public void A_large_malformed_IE_does_not_produce_an_unbounded_error()
+    {
+        // The document has a fixed-width presentation and cannot use this many digits.
+        // A diagnostic should have constant-size content, even for a large JSON input.
+        string invalid = new('2', 64 * 1024);
+        string json = $$"""{"uf":"SP","numero":"{{invalid}}"}""";
+        JsonException error = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<InscricaoEstadual>(json, s_formatted));
+        Assert.Contains("Inscrição Estadual for SP", error.Message, StringComparison.Ordinal);
+        Assert.InRange(error.Message.Length, 1, 256);
+    }
+
+    [Fact]
     public void Nullable_Property_Handles_Null_And_Values()
     {
         var empresa = new Empresa { Nome = "Exemplo", Ie = InscricaoEstadual.Parse("110042490114", Uf.SP) };

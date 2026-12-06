@@ -38,6 +38,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
         Id = id;
         _value = value;
         _children = children;
+        Children = children?.AsReadOnly();
         _encodedLength = encodedLength;
     }
 
@@ -48,7 +49,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
     public string Value => _value;
 
     /// <summary>The ordered child data objects of a template; <see langword="null"/> for a leaf.</summary>
-    public IReadOnlyList<PixTlv>? Children => _children;
+    public IReadOnlyList<PixTlv>? Children { get; }
 
     /// <summary>
     /// Returns <see langword="true"/> for the templates (IDs 26–51, 62 and 80–99), whose content
@@ -120,7 +121,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
     /// <exception cref="ArgumentException">
     /// <paramref name="id"/> is not exactly two ASCII digits or not a template ID, a child is
     /// itself a template where nesting is not allowed, or the encoded children exceed 99
-    /// characters.
+    /// characters, or a child ID appears more than once.
     /// </exception>
     public static PixTlv CreateTemplate(string id, IEnumerable<PixTlv> children)
     {
@@ -131,21 +132,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
         {
             throw new ArgumentException($"ID {id} is not a template (templates are 26-51, 62 and 80-99).", nameof(id));
         }
-        List<PixTlv> list = new(children);
-        int contentLength = 0;
-        foreach (PixTlv child in list)
-        {
-            if (child.IsTemplate && !IsPaymentTemplateChild(numericId, child.Id))
-            {
-                throw new ArgumentException($"Child {child.Id} is a template; template children must be leaves (except 50-99 inside field 62).", nameof(children));
-            }
-            contentLength += child.EncodedLength;
-        }
-        if (contentLength > 99)
-        {
-            throw new ArgumentException("The template content holds at most 99 characters (two length digits).", nameof(children));
-        }
-        return new PixTlv(id, string.Empty, list, 4 + contentLength);
+        return AssembleTemplate(id, children, numericId);
     }
 
     /// <summary>
@@ -158,7 +145,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
     /// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="children"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="id"/> is not 50–99, a child is itself a template, or the encoded children
-    /// exceed 99 characters.
+    /// exceed 99 characters, or a child ID appears more than once.
     /// </exception>
     public static PixTlv CreateChildTemplate(string id, IEnumerable<PixTlv> children)
     {
@@ -169,19 +156,33 @@ public sealed class PixTlv : IEquatable<PixTlv>
         {
             throw new ArgumentException($"ID {id} is not a payment-system-specific template (50-99).", nameof(id));
         }
-        List<PixTlv> list = new(children);
+        return AssembleTemplate(id, children, parentId: -1);
+    }
+
+    private static PixTlv AssembleTemplate(string id, IEnumerable<PixTlv> children, int parentId)
+    {
+        List<PixTlv> list = new();
+        Span<bool> seen = stackalloc bool[100];
         int contentLength = 0;
-        foreach (PixTlv child in list)
+        foreach (PixTlv child in children)
         {
-            if (child.IsTemplate)
+            ArgumentNullException.ThrowIfNull(child);
+            int childId = ((child.Id[0] - '0') * 10) + child.Id[1] - '0';
+            if (seen[childId])
             {
-                throw new ArgumentException($"Child {child.Id} is a template; payment-system template children must be leaves.", nameof(children));
+                throw new ArgumentException($"Child ID {child.Id} appears twice in the template.", nameof(children));
+            }
+            if (child.IsTemplate && !IsPaymentTemplateChild(parentId, child.Id))
+            {
+                throw new ArgumentException($"Child {child.Id} is a template; template children must be leaves (except 50-99 inside field 62).", nameof(children));
             }
             contentLength += child.EncodedLength;
-        }
-        if (contentLength > 99)
-        {
-            throw new ArgumentException("The template content holds at most 99 characters (two length digits).", nameof(children));
+            if (contentLength > 99)
+            {
+                throw new ArgumentException("The template content holds at most 99 characters (two length digits).", nameof(children));
+            }
+            seen[childId] = true;
+            list.Add(child);
         }
         return new PixTlv(id, string.Empty, list, 4 + contentLength);
     }
@@ -246,7 +247,7 @@ public sealed class PixTlv : IEquatable<PixTlv>
         {
             return false;
         }
-        fields = list;
+        fields = list.AsReadOnly();
         return true;
     }
 

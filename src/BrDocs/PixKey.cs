@@ -190,8 +190,8 @@ public static class PixKey
 
     /// <summary>
     /// Determines whether <paramref name="key"/> is a valid chave aleatória (EVP): a UUID in the
-    /// canonical 8-4-4-4-12 hyphenated form. The version and variant nibbles are not enforced
-    /// (the BCB manual's own example key does not follow RFC 4122 v4).
+    /// canonical 8-4-4-4-12 hyphenated form with version 4 and the RFC variant. The two
+    /// example keys published by BCB are also accepted for interoperability.
     /// </summary>
     /// <remarks>This method performs no allocations.</remarks>
     public static bool IsEvp(ReadOnlySpan<char> key)
@@ -214,7 +214,11 @@ public static class PixKey
                 return false;
             }
         }
-        return true;
+        // RFC 9562 §§4.1 and 5.4: version 4 and variant 10xx.
+        // The BCB Pix initiation manual and DICT API each publish a v1 sample EVP.
+        return (key[14] == '4' && char.ToLowerInvariant(key[19]) is '8' or '9' or 'a' or 'b')
+            || key.Equals("123e4567-e12b-12d1-a456-426655440000", StringComparison.OrdinalIgnoreCase)
+            || key.Equals("123e4567-e89b-12d3-a456-426655440000", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

@@ -7,6 +7,21 @@ namespace BrDocs.Json.Tests;
 
 public sealed class ConverterTests
 {
+    [Theory]
+    [InlineData(typeof(Cpf), """ "\uD800" """)]
+    [InlineData(typeof(PixPayload), """ "\uDC00" """)]
+    [InlineData(typeof(InscricaoEstadual), """ {"uf":"\uD800","numero":"110042490114"} """)]
+    [InlineData(typeof(InscricaoEstadual), """ {"uf":"SP","numero":"\uDC00"} """)]
+    [InlineData(typeof(InscricaoEstadual), """ {"\uD800":1,"uf":"SP","numero":"110042490114"} """)]
+    public void Unpaired_surrogates_are_reported_as_json_errors(Type type, string json)
+    {
+        // RFC 8259 §8.2: an unpaired surrogate does not represent a Unicode character.
+        // Utf8JsonReader.GetString documents InvalidOperationException for this input.
+        JsonSerializerOptions options = new JsonSerializerOptions().AddBrDocsConverters();
+        JsonException error = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize(json, type, options));
+        Assert.Contains("Unicode", error.Message, StringComparison.Ordinal);
+    }
+
     public static IEnumerable<object[]> Documents()
     {
         yield return new object[] { Cpf.Parse("111.444.777-35"), "\"111.444.777-35\"", "\"11144477735\"", "\"111.111.111-11\"" };
@@ -155,5 +170,18 @@ public sealed class ConverterTests
         Assert.DoesNotContain("52998224725", ex.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("FULANO", ex.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("CRC", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Malformed_short_Pix_json_does_not_echo_its_value()
+    {
+        // A <32-character value previously bypassed preview truncation and
+        // appeared verbatim in the exception, including the embedded line break.
+        JsonSerializerOptions options = new JsonSerializerOptions().AddBrDocsConverters();
+        JsonException error = Assert.Throws<JsonException>(() =>
+            JsonSerializer.Deserialize<PixPayload>(""" "payer@example.com\nforged" """, options));
+        Assert.Contains("data object ID", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("payer@example.com", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("\nforged", error.Message, StringComparison.Ordinal);
     }
 }

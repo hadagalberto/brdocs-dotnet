@@ -50,6 +50,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
     private PixPayload(List<PixTlv> fields)
     {
         _fields = fields;
+        Fields = fields.AsReadOnly();
         _merchantAccount = FindPixMerchantAccount(fields) ?? throw new InvalidOperationException("A Pix payload requires a merchant account information template (26-51) with the 'br.gov.bcb.pix' GUI.");
         _initiation = FindField(fields, "01");
         _amount = FindField(fields, "54");
@@ -59,11 +60,11 @@ public sealed class PixPayload : IEquatable<PixPayload>
         {
             EncodedLength += field.EncodedLength;
         }
-        UnreservedTemplates = FindUnreservedTemplates(fields);
+        UnreservedTemplates = FindUnreservedTemplates(fields).AsReadOnly();
     }
 
     /// <summary>The ordered root data objects of the payload, including the CRC (field 63).</summary>
-    public IReadOnlyList<PixTlv> Fields => _fields;
+    public IReadOnlyList<PixTlv> Fields { get; }
 
     /// <summary>The sub-fields of the Pix merchant account information template (field 26–51).</summary>
     public IReadOnlyList<PixTlv> MerchantAccountFields => _merchantAccount.Children!;
@@ -140,10 +141,10 @@ public sealed class PixPayload : IEquatable<PixPayload>
 
     /// <summary>
     /// The transaction amount (field 54) in reais, or <see langword="null"/> when the payload
-    /// leaves the amount open for the payer to type. The encoded text (with the exact original
-    /// formatting) is available through <see cref="Fields"/>.
+    /// leaves the amount open for the payer to type or obtains it from a dynamic location.
+    /// The exact encoded text is available through <see cref="Fields"/>.
     /// </summary>
-    public decimal? Amount => _amount is not null && decimal.TryParse(_amount.Value.AsSpan(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal amount) ? amount : null;
+    public decimal? Amount => !IsDynamic && _amount is not null && decimal.TryParse(_amount.Value.AsSpan(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal amount) ? amount : null;
 
     /// <summary>The country code (field 58): "BR".</summary>
     public string Country => FindField(_fields, "58")!.Value;
@@ -156,9 +157,10 @@ public sealed class PixPayload : IEquatable<PixPayload>
 
     /// <summary>
     /// The txid (field 62-05, the Reference Label) — "***" when absent, which per EMV QRCPS-MPM
-    /// section 4.8.1.2 means the payer's application generates it.
+    /// section 4.8.1.2 means the payer's application generates it. For dynamic codes the
+    /// property returns "***" because the reference is obtained from the location instead.
     /// </summary>
-    public string Txid => FindChild(_additionalData, "05")?.Value ?? "***";
+    public string Txid => IsDynamic ? "***" : FindChild(_additionalData, "05")?.Value ?? "***";
 
     /// <summary>The CRC-16/CCITT-FALSE of the payload (field 63), as four uppercase hex digits.</summary>
     public string Crc => FindField(_fields, "63")!.Value;
@@ -211,8 +213,8 @@ public sealed class PixPayload : IEquatable<PixPayload>
     /// Valor e Identificador da Transação (txid) não devem ser preenchidos no QR Code dinâmico").
     /// </summary>
     /// <param name="location">
-    /// The payload location URL of the charge, 1..77 RFC 3986 characters. A protocol prefix
-    /// ("https://") is stripped when given, as the BR Code must not carry it.
+    /// The payload location URL of the charge, up to 77 characters. It must have a qualified
+    /// DNS hostname and a charge path. A leading "https://" is stripped when given.
     /// </param>
     /// <param name="name">The merchant name, up to 25 characters; diacritics are stripped.</param>
     /// <param name="city">The merchant city, up to 15 characters; diacritics are stripped.</param>
@@ -245,7 +247,7 @@ public sealed class PixPayload : IEquatable<PixPayload>
         ReadOnlySpan<char> stripped = PixLocation.StripProtocolPrefix(location.AsSpan());
         if (!PixLocation.IsValid(stripped))
         {
-            throw new ArgumentException($"'{DocumentText.Preview(location)}' is not a valid payload location URL: 1..77 RFC 3986 characters, without a protocol prefix.", nameof(location));
+            throw new ArgumentException("The payload location URL must have a qualified hostname and a charge path and be at most 77 characters after removing any HTTPS prefix.", nameof(location));
         }
         (string normalizedName, string normalizedCity) = NormalizeNameAndCity(name, city, textPolicy);
         return new PixPayloadBuilder(null, new string(stripped), normalizedName, normalizedCity);

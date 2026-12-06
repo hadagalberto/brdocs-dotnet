@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace BrDocs;
 
 /// <summary>
@@ -11,7 +13,7 @@ namespace BrDocs;
 /// The EMV® QRCPS-MPM common character set limits these fields to simple text; the Banco
 /// Central do Brasil examples ("Fulano de Tal", "BRASILIA", "SAO PAULO") confirm that accented
 /// characters are expected to be normalized away, as Pix wallets reject diacritics in fields 59
-/// and 60. Precomposed Latin-1 accented letters (À–ÿ) are mapped to their base ASCII letter and
+/// and 60. Precomposed Latin accented letters with an ASCII base are mapped to that base and
 /// combining diacritical marks (U+0300–U+036F) are dropped, so both "São Paulo" and
 /// "S\u0303ao Paulo" normalize to "Sao Paulo". Letters without a single-letter ASCII base
 /// (Æ, Ð, Ø, Þ, ß) are rejected, as are the multiplication and division signs.
@@ -139,26 +141,8 @@ internal static class PixText
             {
                 continue;
             }
-            char mapped;
-            if (c < 0x80)
-            {
-                if (c is < '\u0020' or > '\u007E')
-                {
-                    written = 0;
-                    return false;
-                }
-                mapped = c;
-            }
-            else
-            {
-                mapped = MapAccentedLetter(c);
-                if (mapped == '\0')
-                {
-                    written = 0;
-                    return false;
-                }
-            }
-            if (written >= destination.Length)
+            char mapped = MapChar(c);
+            if (mapped == '\0' || written >= destination.Length)
             {
                 written = 0;
                 return false;
@@ -210,7 +194,7 @@ internal static class PixText
 
     /// <summary>
     /// Maps one name/city input character to its normalized form: printable ASCII (0x20–0x7E)
-    /// passes through; precomposed Latin-1 accented letters map to their base letter; everything
+    /// passes through; precomposed Latin accented letters map to their ASCII base letter; everything
     /// else maps to '\0' (invalid).
     /// </summary>
     private static char MapChar(char c)
@@ -218,12 +202,17 @@ internal static class PixText
             ? c
             : MapAccentedLetter(c);
 
-    /// <summary>Maps a precomposed Latin-1 accented letter to its single-letter ASCII base.</summary>
+    /// <summary>Maps a precomposed Latin accented letter to its single-letter ASCII base.</summary>
     private static char MapAccentedLetter(char c)
     {
         if (c < '\u00C0' || c > '\u00FF')
         {
-            return '\0';
+            return c switch
+            {
+                >= '\u0100' and <= '\u024F' => LatinDecomposition.Extended[c - '\u0100'],
+                >= '\u1E00' and <= '\u1EFF' => LatinDecomposition.Additional[c - '\u1E00'],
+                _ => '\0',
+            };
         }
         // U+00C0..U+00FF: the precomposed Latin-1 supplement letters. Accented vowels, Ç/ç and
         // Ñ/ñ map to their base letter; Æ Ð × Ø Þ ß ð ÷ ø þ have no single-letter ASCII base and
@@ -248,5 +237,28 @@ internal static class PixText
             '\u00FD' or '\u00FF' => 'y',          // ý ÿ
             _ => '\0',
         };
+    }
+
+    private static class LatinDecomposition
+    {
+        internal static readonly char[] Extended = BuildMap('\u0100', '\u024F');
+        internal static readonly char[] Additional = BuildMap('\u1E00', '\u1EFF');
+
+        private static char[] BuildMap(char first, char last)
+        {
+            // Unicode UAX #15 Form D. Cache this bounded set so validation and
+            // builders never allocate in proportion to the input text.
+            char[] map = new char[last - first + 1];
+            for (int index = 0; index < map.Length; index++)
+            {
+                string decomposed = new string((char)(first + index), 1).Normalize(NormalizationForm.FormD);
+                if (decomposed.Length > 1 && char.IsAsciiLetter(decomposed[0])
+                    && decomposed.AsSpan(1).IndexOfAnyExceptInRange('\u0300', '\u036F') < 0)
+                {
+                    map[index] = decomposed[0];
+                }
+            }
+            return map;
+        }
     }
 }

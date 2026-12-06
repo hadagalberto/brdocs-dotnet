@@ -27,6 +27,7 @@
     <PackageReference Include="BrDocs.FluentValidation" VersionOverride="$(BrDocsPackageVersion)" />
     <PackageReference Include="BrDocs.Json" VersionOverride="$(BrDocsPackageVersion)" />
     <PackageReference Include="BrDocs.QrCode" VersionOverride="$(BrDocsPackageVersion)" />
+    <PackageReference Include="BrDocs.OpenApi" VersionOverride="$(BrDocsPackageVersion)" Condition="'$(TargetFramework)' == 'net10.0'" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(BrDocsPackageVersion)' == ''">
@@ -36,6 +37,13 @@
     <ProjectReference Include="..\..\src\BrDocs.FluentValidation\BrDocs.FluentValidation.csproj" />
     <ProjectReference Include="..\..\src\BrDocs.Json\BrDocs.Json.csproj" />
     <ProjectReference Include="..\..\src\BrDocs.QrCode\BrDocs.QrCode.csproj" />
+    <ProjectReference Include="..\..\src\BrDocs.OpenApi\BrDocs.OpenApi.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\benchmarks\BrDocs.Benchmarks\BrDocs.Benchmarks.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\tools\VerifyTitulosTse\VerifyTitulosTse.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

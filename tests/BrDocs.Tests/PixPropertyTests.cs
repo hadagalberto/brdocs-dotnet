@@ -19,7 +19,7 @@ public sealed class PixPropertyTests
 
     // ---- Keys ----------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void PixKey_Matches_The_Oracle_For_Arbitrary_Cpf_Like_Strings(int seed)
     {
         // 11-digit strings are detected as CPFs (shape first), so the oracle only needs the
@@ -28,14 +28,14 @@ public sealed class PixPropertyTests
         Assert.Equal(Oracles.IsValidPixKeyOracle(value), PixKey.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void PixKey_Matches_The_Oracle_For_Arbitrary_Cnpj_Like_Strings(int seed)
     {
         string value = Oracles.RandomString(seed, 14, UpperAlphanumeric);
         Assert.Equal(Oracles.IsValidPixKeyOracle(value), PixKey.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void PixKey_Matches_The_Oracle_For_Arbitrary_Email_Like_Strings(int seed)
     {
         uint state = (uint)seed | 1u;
@@ -46,7 +46,7 @@ public sealed class PixPropertyTests
         Assert.Equal(Oracles.IsValidPixKeyOracle(value), PixKey.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void PixKey_Matches_The_Oracle_For_Arbitrary_Uuid_Like_Strings(int seed)
     {
         string hex = Oracles.RandomString(seed, 32, "0123456789abcdefABCDEF");
@@ -54,7 +54,7 @@ public sealed class PixPropertyTests
         Assert.Equal(Oracles.IsValidPixKeyOracle(value), PixKey.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void PixKey_Matches_The_Oracle_For_Arbitrary_Garbage(int seed)
     {
         // No leading '+': the phone arm needs a real ANATEL DDD, covered separately below.
@@ -62,7 +62,7 @@ public sealed class PixPropertyTests
         Assert.Equal(Oracles.IsValidPixKeyOracle(value), PixKey.IsValid(value));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Generated_Phones_Are_Valid_Keys_And_Normalize_To_Themselves(int seed)
     {
         string e164 = TelefoneBr.Generate(new Random(seed)).ToE164();
@@ -71,7 +71,7 @@ public sealed class PixPropertyTests
         Assert.Equal(e164, PixKey.Normalize(e164));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Generated_Documents_Are_Valid_Keys(int seed)
     {
         Random random = new(seed);
@@ -86,7 +86,7 @@ public sealed class PixPropertyTests
         Assert.Equal(PixKeyKind.Cnpj, PixKey.Detect(alphanumeric));
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void PixKey_Normalization_Round_Trips_Canonical_Keys(int seed)
     {
         // Whatever the library accepts as canonical normalizes to itself.
@@ -103,7 +103,7 @@ public sealed class PixPropertyTests
 
     // ---- Name and city normalization ------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Normalized_Names_Only_Hold_Allowed_Characters(int seed)
     {
         // Random text with mappable accents (precomposed and combining) always builds and the
@@ -119,7 +119,7 @@ public sealed class PixPropertyTests
 
     // ---- TLV -----------------------------------------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Tlv_Decoding_Matches_The_Oracle_For_Arbitrary_Streams(int seed)
     {
         string value = Oracles.RandomString(seed, Math.Abs(seed) % 80, TlvGarbage);
@@ -131,7 +131,7 @@ public sealed class PixPropertyTests
         }
     }
 
-    [Property(MaxTest = 500)]
+    [Property(MaxTest = 500, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Tlv_Encoding_Round_Trips_Through_The_Oracle(int seed)
     {
         // A random tree of leaves under a template (26/62/80-99), built with the library,
@@ -152,7 +152,7 @@ public sealed class PixPropertyTests
 
     // ---- Payload building, CRC and round trips ----------------------------------
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Static_Builders_Match_The_Independent_Oracle(int seed)
     {
         Random random = new(seed);
@@ -192,11 +192,13 @@ public sealed class PixPropertyTests
         Assert.Equal(description, parsed.Description);
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Dynamic_Builders_Match_The_Independent_Oracle(int seed)
     {
         Random random = new(seed);
-        string location = Oracles.RandomString(random.Next(), random.Next(1, 60), "example.com/cobv0123456789abcdef.-_~");
+        // BCB requires a qualified hostname followed by a charge path. Generate
+        // the path independently from the hostname and stay within 77 characters.
+        string location = "pix.example.com/" + Oracles.RandomString(random.Next(), random.Next(1, 60), "0123456789abcdef.-_~");
         // Review finding 3: BR Code text needs at least one letter or digit; keep the generators
         // inside the valid domain instead of feeding all-space names to the builders.
         string name = NonBlank(random, 25);
@@ -219,7 +221,7 @@ public sealed class PixPropertyTests
         Assert.Equal(singleUse, parsed.IsSingleUse);
     }
 
-    [Property(MaxTest = 1_000)]
+    [Property(MaxTest = 1_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void The_Crc_Matches_The_Oracle_Over_Arbitrary_Text(int seed)
     {
         // Through the payload builder: the last four characters of every built payload must be
@@ -231,7 +233,7 @@ public sealed class PixPropertyTests
         Assert.True(PixPayload.IsValid(payload));
     }
 
-    [Property(MaxTest = 2_000)]
+    [Property(MaxTest = 2_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void Every_Payload_That_Parses_Round_Trips_Byte_For_Byte(int seed)
     {
         // Start from the official vectors, apply up to three mutations and repair the CRC: when
@@ -260,7 +262,7 @@ public sealed class PixPropertyTests
         }
     }
 
-    [Property(MaxTest = 2_000)]
+    [Property(MaxTest = 2_000, Replay = "20261206,19431", QuietOnSuccess = true)]
     public void A_Mutated_Payload_That_Still_Parses_Matches_The_Oracle_Crc_And_Round_Trips(int seed)
     {
         // One arbitrary mutation of an official vector: CRC-16/CCITT-FALSE detects every

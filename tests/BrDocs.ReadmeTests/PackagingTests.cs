@@ -82,7 +82,7 @@ public sealed class PackagingTests
             // node reuse, the MSBuild server and the compiler server, which used to keep the pipe
             // open and hang the suite (2026-12 review follow-up).
             ChildProcess.Result result = ChildProcess.Run(
-                ChildProcess.DotnetStartInfo(new[] { "pack", Path.Combine(root, "src", id, id + ".csproj"), "-c", "Release", "-o", output, "--nologo" }),
+                ChildProcess.DotnetStartInfo(new[] { "pack", Path.Combine(root, "src", id, id + ".csproj"), "-c", "Release", "-o", output, "--nologo", "--no-restore" }),
                 TimeSpan.FromMinutes(5));
             if (result.TimedOut || result.ExitCode != 0)
             {
