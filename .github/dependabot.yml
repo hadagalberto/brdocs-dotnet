@@ -6,8 +6,21 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # Patch and minor updates travel together; each major update gets its own PR, so one
+      # breaking bump cannot hold back the safe ones.
       nuget:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # These majors follow the target framework (Directory.Packages.props pins 8.x for net8.0
+      # and 10.x for net10.0), so a new major (EF Core 9 on net8.0, Microsoft.Extensions 11)
+      # drops a supported target or leaves its LTS line. Move them when the targets change.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
