@@ -8,9 +8,12 @@ digits-only form (`ToString("N")`; boletos and arrecadação codes store the 44-
 barras). Each type gets a matching maximum length (11 for CPF, 14 for CNPJ, 44 for boletos, ...).
 
 ```csharp
+using System;
 using BrDocs;
 using BrDocs.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
+Console.WriteLine(new CpfValueConverter().ConvertToProvider(Cpf.Parse("529.982.247-25"))); // 52998224725
 
 public sealed class Customer
 {

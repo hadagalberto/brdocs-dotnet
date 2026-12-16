@@ -1,3 +1,6 @@
+using System.Buffers;
+using System.Text;
+
 namespace BrDocs;
 
 /// <summary>
@@ -13,24 +16,44 @@ namespace BrDocs;
 internal static class Crc16
 {
     /// <summary>
-    /// Computes the CRC-16/CCITT-FALSE of the given characters, allocation-free.
+    /// Computes the CRC-16/CCITT-FALSE of the UTF-8 bytes, allocation-free.
     /// </summary>
     /// <remarks>
-    /// Each character contributes its low byte. For the ASCII payloads that the BR Code
-    /// mandates (the EMV QRCPS-MPM common character set) this is exactly the byte-wise checksum
-    /// of the QR code content; characters above U+00FF are outside the specification and only
-    /// their low byte participates, which keeps the result deterministic for any input.
+    /// EMV QRCPS-MPM v1.1 §§4.4 and 4.11: the CRC also covers Unicode data in optional
+    /// language fields. An unpaired UTF-16 surrogate cannot be encoded losslessly.
     /// </remarks>
-    internal static ushort Compute(ReadOnlySpan<char> value)
+    internal static bool TryCompute(ReadOnlySpan<char> value, out ushort crc)
     {
-        ushort crc = 0xFFFF;
-        foreach (char c in value)
+        crc = 0xFFFF;
+        Span<byte> encoded = stackalloc byte[4];
+        while (!value.IsEmpty)
         {
-            crc ^= (ushort)((c & 0xFF) << 8);
-            for (int bit = 0; bit < 8; bit++)
+            if (char.IsAscii(value[0]))
             {
-                crc = (crc & 0x8000) != 0 ? (ushort)((crc << 1) ^ 0x1021) : (ushort)(crc << 1);
+                crc = Append(crc, (byte)value[0]);
+                value = value[1..];
+                continue;
             }
+            if (Rune.DecodeFromUtf16(value, out Rune rune, out int consumed) != OperationStatus.Done)
+            {
+                return false;
+            }
+            int written = rune.EncodeToUtf8(encoded);
+            foreach (byte octet in encoded[..written])
+            {
+                crc = Append(crc, octet);
+            }
+            value = value[consumed..];
+        }
+        return true;
+    }
+
+    private static ushort Append(ushort crc, byte octet)
+    {
+        crc ^= (ushort)(octet << 8);
+        for (int bit = 0; bit < 8; bit++)
+        {
+            crc = (crc & 0x8000) != 0 ? (ushort)((crc << 1) ^ 0x1021) : (ushort)(crc << 1);
         }
         return crc;
     }

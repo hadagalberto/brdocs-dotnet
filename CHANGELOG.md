@@ -7,6 +7,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### 2026-12 independent audit
+
+- Pix validates EVP version and variant, qualified charge locations, and CRCs over UTF-8. Dynamic
+  amount and txid come from the charge location. Original fields remain accessible and read-only.
+- Diagnostics bound personal-document previews and omit Pix BR Code text by default. JSON
+  converters report malformed Unicode as `JsonException`.
+- Boleto due dates stay within `DateOnly` bounds. QR rendering avoids size overflow and streams
+  PNG scanlines with an 8192-pixel side limit.
+- CI runs on all branches. Documentation examples now cover satellite packages, local NuGet
+  configuration and the TSE verification command with synthetic data.
+
 ### 2026-12 maintainer improvements
 
 See [`docs/IMPROVEMENTS-2026-12.md`](docs/IMPROVEMENTS-2026-12.md) for the item-by-item status.

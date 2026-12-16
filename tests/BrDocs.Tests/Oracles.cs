@@ -601,9 +601,9 @@ internal static class Oracles
             table[value] = current;
         }
         ushort crc = 0xFFFF;
-        foreach (char c in text)
+        foreach (byte octet in System.Text.Encoding.UTF8.GetBytes(text))
         {
-            crc = (ushort)((crc << 8) ^ table[(crc >> 8) ^ (c & 0xFF)]);
+            crc = (ushort)((crc << 8) ^ table[(crc >> 8) ^ octet]);
         }
         return crc.ToString("X4", CultureInfo.InvariantCulture);
     }
@@ -827,11 +827,15 @@ internal static class Oracles
         }
         if (key.Length == 36)
         {
-            string[] groups = key.Split('-');
-            return groups.Length == 5
-                && groups[0].Length == 8 && groups[1].Length == 4 && groups[2].Length == 4
-                && groups[3].Length == 4 && groups[4].Length == 12
-                && key.Replace("-", string.Empty).ToLowerInvariant().All(Uri.IsHexDigit);
+            if (!Guid.TryParseExact(key, "D", out Guid uuid))
+            {
+                return false;
+            }
+            // RFC 9562 §§4.1 and 5.4 specify these bits in network byte order.
+            byte[] bytes = uuid.ToByteArray(bigEndian: true);
+            return ((bytes[6] & 0xF0) == 0x40 && (bytes[8] & 0xC0) == 0x80)
+                || uuid == Guid.Parse("123e4567-e12b-12d1-a456-426655440000") // BCB BR Code
+                || uuid == Guid.Parse("123e4567-e89b-12d3-a456-426655440000"); // BCB DICT
         }
         if (key.Length == 11 && key.All(char.IsDigit))
         {

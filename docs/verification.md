@@ -11,8 +11,13 @@ Tool: [`tools/VerifyTitulosTse`](../tools/VerifyTitulosTse/Program.cs), run with
 file `consulta_cand_<year>.zip` (portal: <https://dadosabertos.tse.jus.br>, dataset "Candidatos"),
 reads the consolidated `consulta_cand_<year>_BRASIL.csv`, column `NR_TITULO_ELEITORAL_CANDIDATO`,
 and runs `TituloEleitor.IsValid` over every row. Independently of the library, it also recomputes
-the two weighted sums (weights 2–9 for DV1; 7, 8, 9 over UF + DV1 for DV2) and counts which DV the
-issued títulos actually carry in each disputed branch.
+the two weighted sums (weights 2–9 for DV1 and 7, 8, 9 over UF + DV1 for DV2) and counts which DV the
+issued títulos actually carry in each disputed branch. To run the same analysis offline, supply a
+local CSV or ZIP. The tests use a synthetic CSV.
+
+```shell
+dotnet run -c Release --project tools/VerifyTitulosTse -- --file ./synthetic.csv
+```
 
 | Dataset | Year | URL | Rows | Sentinel/non-numeric | Checked (12 digits) | Valid | Invalid |
 |---|---|---|---|---|---|---|---|

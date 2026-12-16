@@ -61,7 +61,7 @@ public sealed class InscricaoEstadualJsonConverter : JsonConverter<InscricaoEsta
             {
                 throw new JsonException($"Unexpected {reader.TokenType} in an Inscrição Estadual object.");
             }
-            string name = reader.GetString()!;
+            string name = JsonText.Read(ref reader);
             reader.Read();
             if (string.Equals(name, UfPropertyName, StringComparison.OrdinalIgnoreCase))
             {
@@ -73,7 +73,7 @@ public sealed class InscricaoEstadualJsonConverter : JsonConverter<InscricaoEsta
                 {
                     throw new JsonException($"Expected a JSON string for the Inscrição Estadual \"numero\", but found {reader.TokenType}.");
                 }
-                numero = reader.GetString();
+                numero = JsonText.Read(ref reader);
             }
             else
             {
@@ -88,11 +88,14 @@ public sealed class InscricaoEstadualJsonConverter : JsonConverter<InscricaoEsta
         {
             throw new JsonException("The Inscrição Estadual object has no \"numero\" property.");
         }
-        if (!InscricaoEstadual.TryParse(numero, resolved, out InscricaoEstadual result))
+        try
         {
-            throw new JsonException($"'{numero}' is not a valid Inscrição Estadual for {resolved.ToAbbreviation()}.");
+            return InscricaoEstadual.Parse(numero, resolved);
         }
-        return result;
+        catch (FormatException ex)
+        {
+            throw new JsonException(ex.Message, ex);
+        }
     }
 
     /// <inheritdoc />
@@ -114,12 +117,12 @@ public sealed class InscricaoEstadualJsonConverter : JsonConverter<InscricaoEsta
         switch (reader.TokenType)
         {
             case JsonTokenType.String:
-                string? text = reader.GetString();
+                string text = JsonText.Read(ref reader);
                 if (UfExtensions.TryParseAbbreviation(text, out Uf byAbbreviation))
                 {
                     return byAbbreviation;
                 }
-                throw new JsonException($"'{text}' is not a Brazilian UF abbreviation.");
+                throw new JsonException("The \"uf\" value is not a Brazilian UF abbreviation.");
             case JsonTokenType.Number:
                 if (reader.TryGetInt32(out int code) && UfExtensions.TryFromIbgeCode(code, out Uf byCode))
                 {

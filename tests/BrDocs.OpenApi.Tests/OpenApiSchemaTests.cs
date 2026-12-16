@@ -112,6 +112,19 @@ public sealed class OpenApiSchemaTests
         Assert.Throws<ArgumentNullException>(() => BrDocsOpenApiOptionsExtensions.AddBrDocsSchemas(null!));
     }
 
+    [Fact]
+    public async Task Plate_schema_accepts_the_documented_zero_default()
+    {
+        // BrDocs' default plate is explicitly a valid structural sentinel in both READMEs.
+        // OAS pattern must accept the same strings written by the JSON converter.
+        JsonObject document = await GetDocumentAsync(addBrDocsSchemas: true, addJsonConverters: true);
+        JsonObject schema = Resolve(document, PropertySchema(document, "placa"));
+        string pattern = schema["pattern"]!.GetValue<string>();
+        Assert.Matches(pattern, "000-0000");
+        Assert.Matches(pattern, "0000000");
+        Assert.DoesNotMatch(pattern, "000-0001");
+    }
+
     private static void AssertStringSchema(JsonObject schema)
     {
         Assert.Equal("string", schema["type"]!.GetValue<string>());

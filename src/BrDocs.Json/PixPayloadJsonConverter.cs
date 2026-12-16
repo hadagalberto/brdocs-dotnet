@@ -22,13 +22,9 @@ public sealed class PixPayloadJsonConverter : JsonConverter<PixPayload>
         {
             throw new JsonException($"Expected a JSON string for a Pix BR Code, but found {reader.TokenType}.");
         }
-        string? text = reader.GetString();
-        if (text is null)
-        {
-            throw new JsonException("Expected a Pix BR Code, but the JSON string was null.");
-        }
+        string text = JsonText.Read(ref reader);
         // The BR Code carries the receiver's key, name and city, so the message reports the parse
-        // reason with the core's shortened preview instead of echoing the whole payload.
+        // reason. The core includes an input preview only if the caller opts in.
         if (!PixPayload.TryParse(text.AsSpan(), out PixPayload? payload, out PixParseError error) || payload is null)
         {
             throw new JsonException(error.Message);

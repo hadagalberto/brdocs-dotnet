@@ -75,8 +75,28 @@ public sealed class ExecutableReadmeTests
 
     public static TheoryData<string> Readmes => new() { "README.md", "README.pt-BR.md" };
 
+    public static TheoryData<string> PackageReadmes
+    {
+        get
+        {
+            TheoryData<string> readmes = new()
+            {
+                "src/BrDocs.DataAnnotations/README.md",
+                "src/BrDocs.EntityFrameworkCore/README.md",
+                "src/BrDocs.FluentValidation/README.md",
+                "src/BrDocs.Json/README.md",
+                "src/BrDocs.QrCode/README.md",
+            };
+#if NET10_0_OR_GREATER
+            readmes.Add("src/BrDocs.OpenApi/README.md");
+#endif
+            return readmes;
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Readmes))]
+    [MemberData(nameof(PackageReadmes))]
     public async Task Readme_Comments_Match_Output(string readme)
     {
         IReadOnlyList<string> blocks = ReadmeFiles.Blocks(File.ReadAllText(ReadmeFiles.Find(readme)), "csharp");
@@ -95,6 +115,22 @@ public sealed class ExecutableReadmeTests
                 typeof(System.ComponentModel.DataAnnotations.Validator).Assembly,
                 typeof(System.Text.Json.JsonSerializer).Assembly)
             .AddImports("System", "System.Collections.Generic", "System.Linq");
+
+#if NET10_0_OR_GREATER
+        if (readme.Contains("BrDocs.OpenApi", StringComparison.Ordinal))
+        {
+            options = options.AddReferences(
+                typeof(BrDocs.OpenApi.BrDocsOpenApiOptionsExtensions).Assembly,
+                typeof(Microsoft.AspNetCore.Builder.WebApplication).Assembly,
+                typeof(Microsoft.AspNetCore.OpenApi.OpenApiOptions).Assembly,
+                typeof(Microsoft.AspNetCore.Builder.IApplicationBuilder).Assembly,
+                typeof(Microsoft.Extensions.DependencyInjection.IServiceCollection).Assembly,
+                typeof(Microsoft.Extensions.Hosting.IHost).Assembly,
+                typeof(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder).Assembly);
+            // Dispose the configured sample without binding to a real network socket.
+            blocks = [.. blocks, "await app.DisposeAsync();"];
+        }
+#endif
 
         CultureInfo culture = CultureInfo.CurrentCulture;
         CultureInfo uiCulture = CultureInfo.CurrentUICulture;

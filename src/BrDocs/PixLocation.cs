@@ -15,17 +15,23 @@ internal static class PixLocation
     internal const int MaxLength = 77;
 
     /// <summary>
-    /// Determines whether <paramref name="location"/> is a valid BR Code location URL: 1..77
-    /// characters of RFC 3986 URI characters (percent-escapes included) and no protocol prefix.
+    /// Determines whether <paramref name="location"/> is a valid BR Code location URL: up to
+    /// 77 characters, with a fully qualified DNS hostname and a nonempty charge path.
     /// </summary>
     /// <remarks>This method performs no allocations.</remarks>
     internal static bool IsValid(ReadOnlySpan<char> location)
     {
-        if (location.IsEmpty || location.Length > MaxLength || HasProtocolPrefix(location))
+        if (location.IsEmpty || location.Length > MaxLength)
         {
             return false;
         }
-        for (int i = 0; i < location.Length; i++)
+        int pathStart = location.IndexOf('/');
+        if (pathStart < 0 || pathStart == location.Length - 1
+            || location[pathStart + 1] == '?' || !IsQualifiedHost(location[..pathStart]))
+        {
+            return false;
+        }
+        for (int i = pathStart + 1; i < location.Length; i++)
         {
             char c = location[i];
             if (c == '%')
@@ -45,42 +51,51 @@ internal static class PixLocation
         return true;
     }
 
-    /// <summary>
-    /// Returns <see langword="true"/> when <paramref name="location"/> starts with an RFC 3986
-    /// scheme followed by "://" (e.g. "https://…"), which the BR Code must not carry.
-    /// </summary>
-    internal static bool HasProtocolPrefix(ReadOnlySpan<char> location)
+    // BCB Manual de Segurança do SFN, vol. II §4: fqdnPspRecebedor/[endpoint/]token,
+    // using HTTPS. RFC 1123 §2.1 permits letters, digits and interior hyphens in host labels.
+    private static bool IsQualifiedHost(ReadOnlySpan<char> host)
     {
-        int separator = location.IndexOf("://".AsSpan(), StringComparison.Ordinal);
-        if (separator <= 0)
+        if (!host.IsEmpty && host[^1] == '.')
         {
-            return false;
+            host = host[..^1];
         }
-        if (!char.IsAsciiLetter(location[0]))
+        bool hasDot = false;
+        while (true)
         {
-            return false;
-        }
-        for (int i = 1; i < separator; i++)
-        {
-            if (!char.IsAsciiLetterOrDigit(location[i]) && location[i] is not ('+' or '-' or '.'))
+            int dot = host.IndexOf('.');
+            ReadOnlySpan<char> label = dot < 0 ? host : host[..dot];
+            if (label.Length is 0 or > 63 || !char.IsAsciiLetterOrDigit(label[0]) || !char.IsAsciiLetterOrDigit(label[^1]))
             {
                 return false;
             }
+            bool hasLetter = false;
+            foreach (char c in label)
+            {
+                if (!char.IsAsciiLetterOrDigit(c) && c != '-')
+                {
+                    return false;
+                }
+                hasLetter |= char.IsAsciiLetter(c);
+            }
+            if (dot < 0)
+            {
+                return hasDot && hasLetter;
+            }
+            hasDot = true;
+            host = host[(dot + 1)..];
         }
-        return true;
     }
 
     /// <summary>
-    /// Strips a leading RFC 3986 scheme and "://" from <paramref name="location"/> — the BR Code
+    /// Strips a leading HTTPS scheme from <paramref name="location"/> — the BR Code
     /// must not include the protocol prefix, so builders accept "https://pix.example.com/…" and
     /// encode "pix.example.com/…".
     /// </summary>
     internal static ReadOnlySpan<char> StripProtocolPrefix(ReadOnlySpan<char> location)
-        => HasProtocolPrefix(location) ? location[(location.IndexOf("://".AsSpan(), StringComparison.Ordinal) + 3)..] : location;
+        => location.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? location[8..] : location;
 
-    // RFC 3986: unreserved (A–Z a–z 0–9 - . _ ~), gen-delims (: / ? # [ ] @) and
-    // sub-delims (! $ & ' ( ) * + , ; =); '%' is handled by the percent-escape rule above.
+    // RFC 3986 §§3.3–3.4: pchar, slash and question mark, with percent escapes checked above.
     private static bool IsUriChar(char c)
-        => char.IsAsciiLetterOrDigit(c) || c is '-' or '.' or '_' or '~' or ':' or '/' or '?' or '#' or '[' or ']' or '@'
+        => char.IsAsciiLetterOrDigit(c) || c is '-' or '.' or '_' or '~' or ':' or '/' or '?' or '@'
             or '!' or '$' or '&' or '\'' or '(' or ')' or '*' or '+' or ',' or ';' or '=';
 }

@@ -109,10 +109,9 @@ public sealed class PixKeyTests
     }
 
     [Fact]
-    public void Evp_Does_Not_Require_Rfc4122_Version_Nibbles()
+    public void The_Bcb_manual_example_remains_accepted_as_an_Evp()
     {
-        // The BCB manual's own example key (and the SPEC vector) does not carry the RFC 4122 v4
-        // version/variant bits, so only the canonical 8-4-4-4-12 form is enforced.
+        // The BCB manual's own example key (and the SPEC vector) is a published v1 exception.
         Assert.True(PixKey.IsEvp(ValidEvp));
         Assert.Equal(PixKeyKind.Evp, PixKey.Detect(ValidEvp));
     }

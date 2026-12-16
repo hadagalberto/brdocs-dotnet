@@ -22,7 +22,7 @@ internal sealed class BrDocsSchemaTransformer : IOpenApiSchemaTransformer
         // RENAVAM has no punctuation; legacy 9-digit numbers are accepted and zero-padded.
         [typeof(Renavam)] = (@"^(\d{11}|\d{9})$", "00639884962"),
         // Legacy plates are written "ABC-1234"; Mercosul plates have no dash.
-        [typeof(Placa)] = (@"^([A-Za-z]{3}-?\d{4}|[A-Za-z]{3}\d[A-Za-z]\d{2})$", "ABC1D23"),
+        [typeof(Placa)] = (@"^([A-Za-z]{3}-?\d{4}|[A-Za-z]{3}\d[A-Za-z]\d{2}|000-?0000)$", "ABC1D23"),
         // Geographic display form, non-geographic display forms ("0800 123 4567", "4004-0001"),
         // E.164 (+55...) or digits only (8 to 11 digits: nationwide, fixed, mobile and 0800 numbers).
         [typeof(TelefoneBr)] = (@"^(\(\d{2}\) \d{4,5}-\d{4}|0[3589]00 \d{3} \d{4}|\d{4}-\d{4}|\+55\d{8,11}|\d{8,11})$", "(11) 91234-5678"),

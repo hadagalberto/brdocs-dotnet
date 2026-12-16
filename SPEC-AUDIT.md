@@ -1,5 +1,7 @@
 # SPEC audit
 
+A later independent audit is recorded in [docs/AUDIT-CODEX-2026-12.md](docs/AUDIT-CODEX-2026-12.md).
+
 Full audit of the repository against [SPEC.md](SPEC.md), performed at milestone 7.
 Every requirement below is implemented and covered by tests. **No gaps remain.**
 

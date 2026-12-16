@@ -37,8 +37,8 @@ public abstract class BrDocsJsonConverter<T> : JsonConverter<T>
         {
             throw new JsonException($"Expected a JSON string for {DocumentName}, but found {reader.TokenType}.");
         }
-        string? text = reader.GetString();
-        if (text is null || !T.TryParse(text.AsSpan(), CultureInfo.InvariantCulture, out T result))
+        string text = JsonText.Read(ref reader);
+        if (!T.TryParse(text.AsSpan(), CultureInfo.InvariantCulture, out T result))
         {
             throw ParseFailure(text);
         }
@@ -47,18 +47,15 @@ public abstract class BrDocsJsonConverter<T> : JsonConverter<T>
 
     // Reuses the core FormatException message, which masks personal identifiers (CPF, phone, ...)
     // unless BrDocsOptions.IncludeValuesInExceptions is on, so the JSON layer never echoes more.
-    private JsonException ParseFailure(string? text)
+    private JsonException ParseFailure(string text)
     {
-        if (text is not null)
+        try
         {
-            try
-            {
-                _ = T.Parse(text, CultureInfo.InvariantCulture);
-            }
-            catch (FormatException ex)
-            {
-                return new JsonException($"{ex.Message} (JSON value for {DocumentName})", ex);
-            }
+            _ = T.Parse(text, CultureInfo.InvariantCulture);
+        }
+        catch (FormatException ex)
+        {
+            return new JsonException($"{ex.Message} (JSON value for {DocumentName})", ex);
         }
         return new JsonException($"The JSON value is not a valid {DocumentName}.");
     }
