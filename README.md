@@ -1,6 +1,7 @@
 # BrDocs
 
 [![CI](https://github.com/hadagalberto/brdocs-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/hadagalberto/brdocs-dotnet/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/BrDocs.svg)](https://www.nuget.org/packages/BrDocs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%2010.0-5127D8.svg)](https://dotnet.microsoft.com/)
 
