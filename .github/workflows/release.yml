@@ -9,8 +9,11 @@ name: Release
 #   - the person who starts the run sets "publish" to true, and
 #   - the run was started from a v* tag (Use workflow from: the tag); the version is the tag
 #     without its "v".
-# A run with publish=true from a branch fails instead of skipping silently. The NuGet API key is
-# read from the NUGET_API_KEY repository secret, and an empty key refuses to publish.
+# A run with publish=true from a branch fails instead of skipping silently.
+#
+# The push uses NuGet Trusted Publishing: the publish job exchanges a GitHub OIDC token for a
+# short-lived API key (NuGet/login), so no NuGet secret is stored. The nuget.org policy trusts this
+# repository, this workflow file and the "nuget" environment, which only v* tags can deploy to.
 on:
   workflow_dispatch:
     inputs:
@@ -101,13 +104,58 @@ jobs:
             artifacts/*.snupkg
           if-no-files-found: error
 
+  publish:
+    needs: pack
+    if: ${{ inputs.publish && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          name: brdocs-packages-${{ github.run_number }}
+          path: artifacts
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Log in to nuget.org (Trusted Publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: hadagalberto
+
+      # Pushing a .nupkg also pushes the matching .snupkg. --skip-duplicate reports every 409 as
+      # "already exists", including an ID that is reserved by or belongs to another owner, so a
+      # 409 only passes when that version can really be downloaded from nuget.org.
       - name: Push to NuGet.org
         if: ${{ inputs.publish && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error::NUGET_API_KEY is not set; refusing to publish." >&2
-            exit 1
-          fi
-          dotnet nuget push "./artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          version="${REF_NAME#v}"
+          failed=0
+          for package in artifacts/*.nupkg; do
+            id=$(basename "$package" ".$version.nupkg")
+            if ! output=$(dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate 2>&1); then
+              echo "$output"
+              exit 1
+            fi
+            echo "$output"
+            if printf '%s' "$output" | grep -q 'Conflict'; then
+              lower=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
+              if curl -sf -o /dev/null "https://api.nuget.org/v3-flatcontainer/$lower/$version/$lower.$version.nupkg"; then
+                echo "$id $version is already on nuget.org"
+              else
+                echo "::error::nuget.org answered 409 for $id $version, but that version is not on nuget.org: the ID is reserved or owned by another account (or the version is still being validated)" >&2
+                failed=1
+              fi
+            fi
+          done
+          exit "$failed"
