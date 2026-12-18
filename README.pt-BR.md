@@ -14,8 +14,30 @@ English: [README.md](README.md).
 
 ## Instalação
 
-Os pacotes **ainda não foram publicados no NuGet**. Até o primeiro release, gere-os a partir do
-código-fonte e consuma-os de um feed local:
+Os pacotes estão no NuGet ([`BrDocs`](https://www.nuget.org/packages/BrDocs)):
+
+```bash
+dotnet add package BrDocs
+```
+
+Adicione da mesma forma os pacotes satélites que usar (por exemplo `dotnet add package BrDocs.Json`):
+
+| Pacote | Conteúdo |
+|---|---|
+| `BrDocs` | núcleo: documentos, boletos, Pix |
+| `BrDocs.DataAnnotations` | `[Cpf]`, `[Cnpj]`, `[Cep]`, ... |
+| `BrDocs.FluentValidation` | `MustBeCpf()`, `MustBeCnpj()`, ... |
+| `BrDocs.Json` | conversores System.Text.Json |
+| `BrDocs.QrCode` | QR Code ISO/IEC 18004 + SVG do Pix |
+| `BrDocs.EntityFrameworkCore` | value converters do EF Core + `AddBrDocsConventions()` |
+| `BrDocs.OpenApi` | schemas OpenAPI como string (`AddBrDocsSchemas()`, só `net10.0`) |
+
+Alvos: `net8.0` e `net10.0` (`BrDocs.OpenApi`: só `net10.0`).
+
+### Compilar a partir do código-fonte
+
+Para testar mudanças ainda não publicadas, gere os pacotes a partir do código-fonte e consuma-os de
+um feed local:
 
 ```shell
 git clone https://github.com/hadagalberto/brdocs-dotnet.git
@@ -40,23 +62,8 @@ dotnet nuget add source /caminho/para/brdocs-dotnet/artifacts --name brdocs-loca
 dotnet add package BrDocs --version 0.1.0
 ```
 
-Referencie assim os pacotes necessários — ou referencie os projetos `src/*` diretamente com
-`<ProjectReference>`:
-
-| Pacote | Conteúdo |
-|---|---|
-| `BrDocs` | núcleo: documentos, boletos, Pix |
-| `BrDocs.DataAnnotations` | `[Cpf]`, `[Cnpj]`, `[Cep]`, ... |
-| `BrDocs.FluentValidation` | `MustBeCpf()`, `MustBeCnpj()`, ... |
-| `BrDocs.Json` | conversores System.Text.Json |
-| `BrDocs.QrCode` | QR Code ISO/IEC 18004 + SVG do Pix |
-| `BrDocs.EntityFrameworkCore` | value converters do EF Core + `AddBrDocsConventions()` |
-| `BrDocs.OpenApi` | schemas OpenAPI como string (`AddBrDocsSchemas()`, só `net10.0`) |
-
-Quando os pacotes forem publicados, `dotnet add package BrDocs` (e os nomes dos pacotes satélites
-acima) passará a ser a forma de instalação.
-
-Alvos: `net8.0` e `net10.0` (`BrDocs.OpenApi`: só `net10.0`).
+Referencie da mesma forma os outros pacotes, ou referencie os projetos `src/*` diretamente com
+`<ProjectReference>`.
 
 ## Documentos suportados
 

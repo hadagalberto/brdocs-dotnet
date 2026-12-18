@@ -2,10 +2,22 @@
 
 All notable changes to this project are documented in this file. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Package metadata currently uses
-`0.1.0`; no package has been published.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.1.0] — 2026-12-18
+
+First release published on NuGet: `BrDocs`, `BrDocs.DataAnnotations`, `BrDocs.FluentValidation`,
+`BrDocs.Json`, `BrDocs.QrCode`, `BrDocs.EntityFrameworkCore` and `BrDocs.OpenApi`.
+
+### Release workflow
+
+- `release.yml` publishes with NuGet Trusted Publishing (GitHub OIDC, no stored API key). The
+  push runs in a separate job in the `nuget` environment, which only `v*` tags can deploy to. It
+  is still manual and gated as before: `publish` must be true and the run must be on a `v*` tag.
+- The push step fails when nuget.org rejects a package. `--skip-duplicate` reports every 409 as
+  "already exists", including a reserved ID; the step now checks that the version really exists.
 
 ### 2026-12 independent audit
 

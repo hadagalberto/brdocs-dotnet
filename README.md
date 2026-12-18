@@ -13,8 +13,29 @@ Português: [README.pt-BR.md](README.pt-BR.md).
 
 ## Install
 
-The packages are **not yet published on NuGet**. Until the first release, build them from source
-and consume them from a local feed:
+The packages are on NuGet ([`BrDocs`](https://www.nuget.org/packages/BrDocs)):
+
+```bash
+dotnet add package BrDocs
+```
+
+Add the satellite packages you need the same way (for example `dotnet add package BrDocs.Json`):
+
+| Package | Contents |
+|---|---|
+| `BrDocs` | core: documents, boletos, Pix |
+| `BrDocs.DataAnnotations` | `[Cpf]`, `[Cnpj]`, `[Cep]`, ... |
+| `BrDocs.FluentValidation` | `MustBeCpf()`, `MustBeCnpj()`, ... |
+| `BrDocs.Json` | System.Text.Json converters |
+| `BrDocs.QrCode` | ISO/IEC 18004 QR Code + Pix SVG |
+| `BrDocs.EntityFrameworkCore` | EF Core value converters + `AddBrDocsConventions()` |
+| `BrDocs.OpenApi` | OpenAPI string schemas (`AddBrDocsSchemas()`, `net10.0` only) |
+
+Targets `net8.0` and `net10.0` (`BrDocs.OpenApi`: `net10.0` only).
+
+### Build from source
+
+To try unreleased changes, build the packages from source and consume them from a local feed:
 
 ```shell
 git clone https://github.com/hadagalberto/brdocs-dotnet.git
@@ -39,23 +60,8 @@ dotnet nuget add source /path/to/brdocs-dotnet/artifacts --name brdocs-local --c
 dotnet add package BrDocs --version 0.1.0
 ```
 
-Reference the packages you need that way — or reference the `src/*` projects directly with
-`<ProjectReference>`:
-
-| Package | Contents |
-|---|---|
-| `BrDocs` | core: documents, boletos, Pix |
-| `BrDocs.DataAnnotations` | `[Cpf]`, `[Cnpj]`, `[Cep]`, ... |
-| `BrDocs.FluentValidation` | `MustBeCpf()`, `MustBeCnpj()`, ... |
-| `BrDocs.Json` | System.Text.Json converters |
-| `BrDocs.QrCode` | ISO/IEC 18004 QR Code + Pix SVG |
-| `BrDocs.EntityFrameworkCore` | EF Core value converters + `AddBrDocsConventions()` |
-| `BrDocs.OpenApi` | OpenAPI string schemas (`AddBrDocsSchemas()`, `net10.0` only) |
-
-Once the packages are published, `dotnet add package BrDocs` (and the satellite package names
-above) will be the way to install them.
-
-Targets `net8.0` and `net10.0` (`BrDocs.OpenApi`: `net10.0` only).
+Reference the other packages the same way, or reference the `src/*` projects directly with
+`<ProjectReference>`.
 
 ## Supported documents
 
