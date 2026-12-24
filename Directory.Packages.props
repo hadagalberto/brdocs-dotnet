@@ -9,7 +9,7 @@
   -->
   <PropertyGroup>
     <AspNetCoreMvcTestingVersion>10.0.14</AspNetCoreMvcTestingVersion>
-    <AspNetCoreMvcTestingVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.33</AspNetCoreMvcTestingVersion>
+    <AspNetCoreMvcTestingVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.34</AspNetCoreMvcTestingVersion>
   </PropertyGroup>
 
   <!--
@@ -37,10 +37,10 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EntityFrameworkCoreVersion)" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(EntityFrameworkCoreVersion)" />
     <!-- Test-only: IConfiguration binding through the BrDocs TypeConverters. -->
-    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.404" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.405" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
